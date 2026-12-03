@@ -174,13 +174,13 @@ editor until 6.0.1. To tell types apart, use a test only that type passes:
 If you need "is it a string?" without those, `set string` and then `set from` over the copy: the
 second changes nothing only when the value was a string already (`DataHandlerList.isText`).
 
-## Kore's `compute { }` can hoist a provider out of a macro line
+## Kore's `compute { }` and macro lines
 
-Kore's own `compute { }` command may move an inline context int provider into a registry file
-and reference it by id. A provider whose storage path holds `$(id)` then loses its macro
-substitution. Build `/compute` lines with `ra/core/Compute.kt` (`computeScore`, `computeInto`,
-`computeStorage`), which render the provider as SNBT in the command itself and add the `$`
-prefix when the line contains `$(`. See
+Kore's provider hoisting (`HoistContextProvidersPass`, which moves an inline context int provider
+into a registry file) is optional and never matches a line that starts with `$`, so a macro line's
+`$(id)` is kept. This pack still builds `/compute` lines with `ra/core/Compute.kt`
+(`computeScore`, `computeInto`, `computeStorage`), which render the provider as SNBT in the
+command and add the `$` prefix when the line contains `$(`. See
 [Arithmetic with `/compute`](developer-guide.md#arithmetic-with-compute).
 
 ## `/compute` cancels where a scoreboard operation wraps
@@ -227,6 +227,8 @@ but nothing is drawn. The game log has `[EntityType] Serialization errors: Faile
 pre-26.3 `{Name:"…",Properties:{…}}` no longer decodes, the field falls back to air, and the
 command still succeeds. The emulator accepts the old shape too, so only the game log shows it
 (the Gauge Bar and the Text Screen's panel shipped invisible in an early 6.0.3 build this way).
+That came from SNBT written by hand in this pack, not from Kore: Kore's `BlockDisplay` helpers
+write `{id:…,properties:…}`.
 
 **Fix:** write `block_state:{id:"minecraft:…"}`, and change it by replacing the whole field
 (`data modify entity … block_state set value {id:"…"}`) rather than one key inside it.

@@ -3,6 +3,31 @@
 Status on 2026-12-03: v6.0.3 is released (tag `v6.0.3`, GitHub Release, Modrinth). The v6.0.3
 milestone is closed. Everything still open is in the v6.0.4 milestone or has no milestone.
 
+## 0. High priority: Kore follow-ups
+
+Ayfri (Kore's author) fixed most of the Kore issues this pack hit and pushed them to Kore's
+master; a release is due soon. Do these first:
+
+1. **Move to the new Kore.** The SNAPSHOT now, the release when it is out
+   (`redstone_additions/gradle/libs.versions.toml`, currently `2.28.0-26.3`). Then remove the
+   workarounds that are no longer needed:
+   - `itemName` / `entityData` crashing in a recipe result;
+   - `locationChanged { }` unable to write the `attribute` effect (Soul Speed);
+   - `execute { run { } }` putting the generated function in the default namespace;
+   - the cast into `generators` (now a public `addGenerator` and `rawResource { }`);
+   - `numberProvider { }` now public, `FillOption.REPLACE`, repeated selector filters.
+   Strict `koreBuild` must give the same pack (`tools/compare_reference.py` against v6.0.3).
+2. **Compare Kore's validation with our PackValidator.** Kore now checks, on by default:
+   references to missing functions, `$` lines without `$(var)`, command syntax against the
+   target version's command tree, unknown ids; each rule can be an error, a warning or off, and it
+   also runs on an external pack (folder or zip). Turn it on, keep our checks that it does not
+   cover (item summons without an Item, ungated load messages, 26.3 traps such as a command ending
+   in `if function`), and drop the rest. Its command-tree check may catch what minecode missed.
+3. **`docs/gotchas.md`:** the two notes Ayfri corrected are fixed (compute hoisting skips `$`
+   lines; the invisible block display was our hand-written SNBT).
+4. **Ideas back to Kore:** long `execute` chains still go through `raw(...)`. Think about
+   extension functions on our side first; send Kore an issue if a general API comes out of it.
+
 ## 1. Start v6.0.4
 
 - Cut `release/6.0.4` off `main` and bump `version` in `redstone_additions/gradle.properties`.

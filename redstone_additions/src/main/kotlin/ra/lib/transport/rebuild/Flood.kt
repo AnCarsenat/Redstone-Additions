@@ -37,6 +37,8 @@ internal object Flood {
 	val meet = lib("transport/rebuild/meet")
 	val conflict = lib("transport/rebuild/conflict")
 	val conflictIds = lib("transport/rebuild/conflict_ids")
+	val meetSettle = lib("transport/rebuild/meet_settle")
+	val meetPend = lib("transport/rebuild/meet_pend")
 	val spreadKept = lib("transport/rebuild/spread_kept")
 	val claimKept = lib("transport/rebuild/claim_kept")
 
@@ -187,15 +189,18 @@ internal object Flood {
 		}
 
 		// Internal: [spread] during the adoption flood. rebuild/meet runs FIRST, so a node refused
-		// for joining two networks past the maximum size (NetCap) has claimed nothing yet and
-		// carries nothing into either. Meeting first changes nothing else: meet only looks at
+		// for joining networks past the maximum size (NetCap) has claimed nothing yet and carries
+		// nothing into any of them. Meeting first changes nothing else: meet only looks at
 		// neighbours that already have a network, and claim only takes neighbours that have none.
 		pack.define(spreadKept) {
 			raw("scoreboard players operation #cur_class ${Obj.TR_TMP} = @s ${Obj.TR_CLASS}")
 			raw("scoreboard players operation #cur_net ${Obj.TR_TMP} = @s ${Obj.TR_NET}")
-			raw("tag @s add ${TrTag.MEETING}")
+			raw("scoreboard players set #met ${Obj.TR_TMP} 0")
+			raw("scoreboard players operation #cap_m0 ${Obj.TR_TMP} = #cap_m ${Obj.TR_TMP}")
+			raw("data remove storage ra:transport rb.mq")
+			raw("data remove storage ra:transport rb.mnew")
 			function(meet)
-			raw("tag @s remove ${TrTag.MEETING}")
+			raw("execute if score #met ${Obj.TR_TMP} matches 1 run function ${meetSettle.asId()}")
 			raw("execute unless entity @s[tag=${TrTag.NODE}] run return 0")
 			for (offset in offsets) raw(
 				"execute positioned $offset as @e[type=marker,tag=${TrTag.NODE},distance=..0.75,limit=1,scores={${Obj.TR_NET}=0}] " +
@@ -203,13 +208,14 @@ internal object Flood {
 			)
 		}
 
-		// Internal: [claim] into a kept network, as the unassigned neighbour. A new node is counted
-		// against the maximum network size (NetCap) and refused when the network is full. A node of
-		// a network this rebuild took apart is never refused: it was already part of a network, and
-		// an existing network is never cut down to the cap, only stopped from growing.
+		// Internal: [claim] into a kept network, as the unassigned neighbour. A new node (ra.tr.new)
+		// is counted against the maximum network size (NetCap) and refused when the network is full.
+		// Any other node (one of a network this rebuild took apart) is counted but never refused: it
+		// was already part of a network, and an existing network is never cut down to the cap.
 		pack.define(claimKept) {
-			raw("execute if entity @s[tag=${TrTag.SCOPE}] run return run function ${claim.asId()}")
 			raw("execute store result storage ra:transport rb.ck.id int 1 run scoreboard players get #cur_net ${Obj.TR_TMP}")
+			raw("execute unless entity @s[tag=${TrTag.NEW}] run function ${NetCap.count.asId()} with storage ra:transport rb.ck")
+			raw("execute unless entity @s[tag=${TrTag.NEW}] run return run function ${claim.asId()}")
 			function(NetCap.check, TR, "rb.ck")
 			raw("execute if score #cap_ok ${Obj.TR_TMP} matches 0 run return run function ${NetCap.refuse.asId()}")
 			function(claim)
@@ -223,7 +229,10 @@ internal object Flood {
 		}
 
 		// Internal: as an unassigned node, at it. Join the first network of its own class found on
-		// one of its six sides, if any -- a kept network, or one a node before it just joined.
+		// one of its six sides, if any, that it touches through a node that was already in it. Not
+		// through a node adopted just before it (ra.tr.claimed): that one may still be refused
+		// (NetCap), and this one would be left in a network it does not touch. The flood out of
+		// that node (rebuild/spread_kept) takes this one in afterwards, checked the same way.
 		//
 		// This is how a network the rebuild is not taking apart still grows: the new node is
 		// counted into the existing record (rebuild/accumulate_node), and nothing else about that
@@ -236,15 +245,16 @@ internal object Flood {
 			raw("scoreboard players operation #cur_class ${Obj.TR_TMP} = @s ${Obj.TR_CLASS}")
 			raw("scoreboard players set #adopt ${Obj.TR_TMP} 0")
 			for (offset in offsets) raw(
-				"execute if score #adopt ${Obj.TR_TMP} matches 0 positioned $offset as @e[type=marker,tag=${TrTag.NODE},distance=..0.75,scores={${Obj.TR_NET}=1..}] " +
+				"execute if score #adopt ${Obj.TR_TMP} matches 0 positioned $offset as @e[type=marker,tag=${TrTag.NODE},tag=!${TrTag.CLAIMED},distance=..0.75,scores={${Obj.TR_NET}=1..}] " +
 					"if score @s ${Obj.TR_CLASS} = #cur_class ${Obj.TR_TMP} run scoreboard players operation #adopt ${Obj.TR_TMP} = @s ${Obj.TR_NET}"
 			)
 			raw("execute if score #adopt ${Obj.TR_TMP} matches 0 run return 0")
 			// The maximum network size (NetCap): a new node is counted, and refused when the network
-			// is full. A node of a network this rebuild took apart is never refused (see claim_kept).
-			raw("execute unless entity @s[tag=${TrTag.SCOPE}] store result storage ra:transport rb.ck.id int 1 run scoreboard players get #adopt ${Obj.TR_TMP}")
-			raw("execute unless entity @s[tag=${TrTag.SCOPE}] run function ${NetCap.check.asId()} with storage ra:transport rb.ck")
-			raw("execute unless entity @s[tag=${TrTag.SCOPE}] if score #cap_ok ${Obj.TR_TMP} matches 0 run return run function ${NetCap.refuse.asId()}")
+			// is full. Any other node is counted and never refused (see claim_kept).
+			raw("execute store result storage ra:transport rb.ck.id int 1 run scoreboard players get #adopt ${Obj.TR_TMP}")
+			raw("execute unless entity @s[tag=${TrTag.NEW}] run function ${NetCap.count.asId()} with storage ra:transport rb.ck")
+			raw("execute if entity @s[tag=${TrTag.NEW}] run function ${NetCap.check.asId()} with storage ra:transport rb.ck")
+			raw("execute if entity @s[tag=${TrTag.NEW}] if score #cap_ok ${Obj.TR_TMP} matches 0 run return run function ${NetCap.refuse.asId()}")
 			raw("scoreboard players operation @s ${Obj.TR_NET} = #adopt ${Obj.TR_TMP}")
 			tag(self()) { add(TrTag.FRONTIER) }
 			tag(self()) { add(TrTag.CLAIMED) }
@@ -267,28 +277,55 @@ internal object Flood {
 
 		// Internal: as the neighbour found by meet.
 		pack.define(conflict) {
+			raw("scoreboard players set #met ${Obj.TR_TMP} 1")
 			raw("execute store result storage ra:transport rb.c.a int 1 run scoreboard players get @s ${Obj.TR_NET}")
-			raw("execute store result storage ra:transport rb.c.b int 1 run scoreboard players get #cur_net ${Obj.TR_TMP}")
 			function(conflictIds, TR, "rb.c")
 		}
 
-		// `conflict_ids {a, b}`, internal.
+		// `conflict_ids {a}`, internal: note network <a> as one the meeting node touches, once, and
+		// add its size (record `nodes` plus what this rebuild added) to #cap_m. Nothing is asked for
+		// until rebuild/meet_settle has seen every neighbour.
 		//
-		// The maximum network size (NetCap): when the two together, with what this rebuild added to
-		// each, are over it, the node that made them meet (b's, tagged ra.tr.meeting) is refused
-		// instead and they stay two networks. Not for a meeting node of a network this rebuild took
-		// apart: that one was already in a network, and is merged as before.
+		// #cap_m is the total of every network asked to merge in this whole rebuild, not only of
+		// this node's: two meetings in one rebuild can chain (a node joins A to B, another B to C),
+		// and the again pass merges them all at once. Counting them together keeps the result under
+		// the cap. It can refuse a second, unrelated merge made in the same rebuild (within 5 ticks).
 		pack.define(conflictIds) {
-			raw("scoreboard players set #cap_n ${Obj.TR_TMP} 0")
-			for (side in listOf("a", "b")) for (path in listOf("nets.n\$($side).nodes", "rb.add.n\$($side)")) {
+			raw("\$execute if data storage ra:transport rb.mseen.n\$(a) run return 0")
+			raw("\$execute if data storage ra:transport rb.mnew.n\$(a) run return 0")
+			raw("\$data modify storage ra:transport rb.mnew.n\$(a) set value 1b")
+			raw("\$data modify storage ra:transport rb.mq append value \$(a)")
+			for (path in listOf("nets.n\$(a).nodes", "rb.add.n\$(a)")) {
 				raw("scoreboard players set #cap_a ${Obj.TR_TMP} 0")
 				raw("\$execute store result score #cap_a ${Obj.TR_TMP} run data get storage ra:transport $path")
-				raw("scoreboard players operation #cap_n ${Obj.TR_TMP} += #cap_a ${Obj.TR_TMP}")
+				raw("scoreboard players operation #cap_m ${Obj.TR_TMP} += #cap_a ${Obj.TR_TMP}")
 			}
-			raw("execute if score #cap_n ${Obj.TR_TMP} > #max_net ${Obj.TR_TMP} unless entity @e[type=marker,tag=${TrTag.MEETING},tag=${TrTag.SCOPE},limit=1] run return run function ${NetCap.refuseMeeting.asId()} with storage ra:transport rb.c")
-			raw("\$${macroCall(Scope.pend, "{id:\$(a)}")}")
-			raw("\$${macroCall(Scope.pend, "{id:\$(b)}")}")
+		}
+
+		// Internal: as a node of the adoption flood that touches other kept networks, once meet has
+		// listed them. Its own network is counted too, then either all of them are asked to merge
+		// (`pending`, and #conflict makes rebuild/run go round once more), or, past the maximum
+		// network size, this node is refused and nothing is asked for, so they stay apart. Only a
+		// new node (ra.tr.new) is refused; any other merges as before, even past the cap.
+		pack.define(meetSettle) {
+			raw("execute store result storage ra:transport rb.c.a int 1 run scoreboard players get #cur_net ${Obj.TR_TMP}")
+			function(conflictIds, TR, "rb.c")
+			raw("scoreboard players set #cap_no ${Obj.TR_TMP} 0")
+			raw("execute if score #cap_m ${Obj.TR_TMP} > #max_net ${Obj.TR_TMP} if entity @s[tag=${TrTag.NEW}] run scoreboard players set #cap_no ${Obj.TR_TMP} 1")
+			raw("execute if score #cap_no ${Obj.TR_TMP} matches 1 run scoreboard players operation #cap_m ${Obj.TR_TMP} = #cap_m0 ${Obj.TR_TMP}")
+			raw("execute if score #cap_no ${Obj.TR_TMP} matches 1 run return run function ${NetCap.refuseMeeting.asId()} with storage ra:transport rb.c")
+			raw("data modify storage ra:transport rb.mseen merge from storage ra:transport rb.mnew")
+			function(meetPend)
 			scoreboard.players.set(tr("#conflict"), Obj.TR_TMP, 1)
+		}
+
+		// Internal: put every network rebuild/meet_settle listed (`rb.mq`) on `pending`.
+		pack.define(meetPend) {
+			raw("execute unless data storage ra:transport rb.mq[0] run return 0")
+			raw("execute store result storage ra:transport rb.p.id int 1 run data get storage ra:transport rb.mq[0]")
+			function(Scope.pend, TR, "rb.p")
+			raw("data remove storage ra:transport rb.mq[0]")
+			function(meetPend)
 		}
 	}
 }

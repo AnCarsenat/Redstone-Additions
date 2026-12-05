@@ -55,12 +55,14 @@ object Rebuild {
 			// seeding. None of them means anything between rebuilds, so they all go first. The
 			// nodes it left on network 0 need nothing: every rebuild takes in unassigned nodes, and
 			// transport/tick asks for one when `running` shows the last was cut.
-			for (tag in listOf(TrTag.SCOPE, TrTag.CLAIMED, TrTag.FRESH, TrTag.FRONTIER, TrTag.WAVE, TrTag.MEETING)) raw("tag ${sel(tag)} remove $tag")
+			for (tag in listOf(TrTag.SCOPE, TrTag.CLAIMED, TrTag.FRESH, TrTag.FRONTIER, TrTag.WAVE)) raw("tag ${sel(tag)} remove $tag")
 			raw("data modify storage ra:transport running set value 1b")
 
 			scoreboard.players.set(tr("#meet"), Obj.TR_TMP, 0)
 			scoreboard.players.set(tr("#conflict"), Obj.TR_TMP, 0)
 			scoreboard.players.set(tr("#next_net"), Obj.TR_TMP, 0)
+			// Total size of every network asked to merge in this rebuild (rebuild/meet_settle).
+			scoreboard.players.set(tr("#cap_m"), Obj.TR_TMP, 0)
 
 			// The server's maximum network size, for rebuild/net_cap. Once per rebuild.
 			function(NetCap.read)
@@ -109,6 +111,8 @@ object Rebuild {
 			raw("scoreboard players set $claimed ${Obj.TR_CARRY} 0")
 			raw("scoreboard players set $claimed ${Obj.TR_OLD} 0")
 			for (tag in listOf(TrTag.SCOPE, TrTag.CLAIMED, TrTag.FRESH)) raw("tag ${sel(tag)} remove $tag")
+			// A node with a network is no longer new (NetCap): it can never be refused from now on.
+			raw("tag ${sel(TrTag.NEW, ",scores={${Obj.TR_NET}=1..}")} remove ${TrTag.NEW}")
 			for (scratch in listOf("arg", "snapq", "snapi", "absq", "rb")) raw("data remove storage ra:transport $scratch")
 			raw("data remove storage ra:transport running")
 

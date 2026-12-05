@@ -32,13 +32,19 @@ internal object TrTag {
 
 	/**
 	 * A node kept off every network because joining would have taken a network past the server's
-	 * maximum network size (rebuild/net_cap). It has no [NODE] tag, so no rebuild sees it, until the
-	 * block is broken and placed again (or a switch puts it back with net/rejoin).
+	 * maximum network size (rebuild/net_cap). It has no [NODE] tag, so no rebuild sees it, and the
+	 * blocks that re-enrol nodes missing [NODE] (old electric nodes, powered switches, Ender Fluid
+	 * Vaults) skip it, until the block is placed again or net/leave or net/rejoin runs on it
+	 * (a switch turned off and on again).
 	 */
 	const val REFUSED = "ra.tr.refused"
 
-	/** Rebuild only: the node rebuild/meet is running as, for rebuild/conflict_ids to refuse. */
-	const val MEETING = "ra.tr.meeting"
+	/**
+	 * A node that joined (net/join, net/rejoin) and has not been in a network since. Only such a
+	 * node can be refused for the maximum network size: a node that was already part of a network
+	 * (one a rebuild took apart, even one cut short) never is. Removed once the node has a network.
+	 */
+	const val NEW = "ra.tr.new"
 }
 
 /** `@e[type=marker,tag=<tag>]`, optionally narrowed further. */

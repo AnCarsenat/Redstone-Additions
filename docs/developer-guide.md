@@ -342,19 +342,23 @@ A rebuild now works on a **scope**:
   and adopted by the other.
 - **Maximum network size** (since 6.0.4, `rebuild/NetCap.kt`). The rebuild reads
   the server setting `max_network_size` once (`#max_net`, default 10000, fail
-  open). `rebuild/adopt` and the adoption flood (`rebuild/spread_kept`,
+  open). Only a node tagged `ra.tr.new` (set by `net/join` and `net/rejoin`,
+  removed once it has a network) can be refused; any other node is counted but
+  never refused, so an existing network over a lowered cap is rebuilt whole.
+  `rebuild/adopt` and the adoption flood (`rebuild/spread_kept`,
   `rebuild/claim_kept`) ask `rebuild/net_cap {id}` before giving a new node a
   kept network's number: the record's `nodes` plus what this rebuild already
-  added (`rb.add.n<id>`) must be below the cap. `rebuild/conflict_ids` adds both
-  meeting networks up and, past the cap, refuses the node that made them meet
-  instead of asking for the merge; `spread_kept` runs `meet` before claiming, so
-  a refused node never carried anything. A refused node
-  (`net_cap_refuse`) loses `ra.tr.node`, gets `ra.tr.refused` and network 0,
-  and the players within 16 blocks are told. No rebuild sees it again until it
-  is placed again (or rejoined by `net/rejoin`). Nodes of a network the rebuild
-  took apart (`ra.tr.scope`) are never refused, so an existing network over a
-  lowered cap is rebuilt whole. Not covered: a node placed within 5 ticks of a
-  break in the same network is flooded fresh with it, unchecked.
+  added (`rb.add.n<id>`) must be below the cap. `adopt` only joins through a node
+  that was already in the network, not one adopted just before it. Meetings:
+  `spread_kept` runs `meet` before claiming; `conflict_ids` adds every network
+  touched, once each, onto `#cap_m` (the total of all merges asked for in this
+  rebuild), and `meet_settle` either pends them all or, past the cap, refuses the
+  node and pends nothing. A refused node (`net_cap_refuse`) loses `ra.tr.node`,
+  gets `ra.tr.refused` and network 0, and the players within 16 blocks are told;
+  the blocks that re-enrol nodes without `ra.tr.node` skip it, and `net/join`,
+  `net/rejoin` and `net/leave` clear it. Not covered: nodes placed within 5 ticks
+  of a break or load in the network they join, brand-new networks (flooded
+  fresh), and records without `nodes`.
 - **A root leaving with no loaded survivor** marks the record `rootless`; the
   next rebuild that sees one of its nodes makes it the root.
 

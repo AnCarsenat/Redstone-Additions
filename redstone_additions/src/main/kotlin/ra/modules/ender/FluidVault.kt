@@ -117,7 +117,7 @@ object FluidVault {
 			defaultProperty(block, "channel", "\"default\"")
 			defaultProperty(block, "mode", "\"link\"")
 			defaultProperty(block, "transfer_rate", "200")
-			executeRun("as ${block.markerSel("tag=!ra.tr.node")}", RaLib.Transport.Net.rejoin, "{class:\"fluid\"}")
+			executeRun("as ${block.markerSel("tag=!ra.tr.node,tag=!ra.tr.refused")}", RaLib.Transport.Net.rejoin, "{class:\"fluid\"}")
 
 			raw("tag @e[type=marker,tag=${EnderIds.RECV_FLUID}] remove ${EnderIds.RECV_FLUID}")
 			tagUnlessMode(block, "send", EnderIds.RECV_FLUID)

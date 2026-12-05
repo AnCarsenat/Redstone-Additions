@@ -19,23 +19,39 @@ import ra.lib.transport.TrTag
  * a line of pipes laid faster than the 5-tick debounce, whose later pipes have no network yet at
  * placement time.
  *
+ * ONLY NEW NODES ARE REFUSED. net/join and net/rejoin tag a node [TrTag.NEW]; the end of the
+ * rebuild that gives it a network removes the tag. A node without it (one of a network a rebuild
+ * took apart, even a rebuild cut short by the command limit, or one placed before 6.0.4) is
+ * counted but never refused.
+ *
  * - **Growing one network**: rebuild/adopt and the adoption flood (rebuild/claim_kept) ask
- *   [check] before giving a node a kept network's number. The count is the record's `nodes` plus
- *   the nodes already added to it in this rebuild (`rb.add.n<id>`, gone with `rb` at the end).
- * - **Two networks meeting**: rebuild/conflict_ids compares the two networks' sizes added together
- *   with the cap before asking for the merge. Over it, the node that made them meet is refused
- *   instead, so they stay two networks. rebuild/spread_kept runs rebuild/meet BEFORE the node claims
- *   its own neighbours, so a refused node never carries anything into the network.
+ *   [check] before giving a new node a kept network's number. The count is the record's `nodes`
+ *   plus the nodes already added to it in this rebuild (`rb.add.n<id>`, gone with `rb` at the
+ *   end). adopt only joins through a node that was already in the network, never through one
+ *   adopted just before (which might still be refused); the flood takes such nodes in, checked.
+ * - **Networks meeting**: rebuild/spread_kept runs rebuild/meet BEFORE the node claims its own
+ *   neighbours. rebuild/conflict_ids adds up every network it touches, once each, onto #cap_m,
+ *   the total of every network asked to merge in this rebuild (so A-B and B-C met in one rebuild
+ *   count as one merge). rebuild/meet_settle then asks for the merge, or, past the cap, refuses
+ *   the node and asks for nothing: they stay apart, and the node never carried anything into any
+ *   of them. Two unrelated merges made in the same rebuild (within 5 ticks) are counted together,
+ *   so the second can be refused although it alone would fit.
  * - **Networks already over the cap** (the cap was lowered): never taken apart. A rebuild of one
  *   (after a break, or after a load) floods it whole, as before; only adding to it is refused.
  *
  * A refused node loses [TrTag.NODE] and gets [TrTag.REFUSED]: no rebuild sees it, nothing floods
- * through it, machines on it read no network. Breaking it runs net/leave as for any node. It is
- * not retried on its own: break and place it again once the network is smaller or the cap higher.
+ * through it, machines on it read no network, and the blocks that re-enrol nodes without
+ * [TrTag.NODE] skip it. Breaking it runs net/leave as for any node. It is not retried on its own:
+ * place it again (or turn a switch off and on) once the network is smaller or the cap higher.
  *
- * Not covered: a node placed within 5 ticks of a break in the same network is flooded together
- * with that network (both are on network 0 in the same rebuild), without a check. The network
- * can grow past the cap by at most what was placed in those ticks.
+ * Not covered, so a network can pass the cap:
+ * - Nodes placed within 5 ticks of a break or a load in the network they join (or in a network
+ *   a new node joins to a kept one): the network is taken apart and flooded whole, unchecked.
+ * - A brand-new network: nodes that touch no kept network are flooded fresh, unchecked, so a line
+ *   longer than the cap laid within 5 ticks forms one network.
+ * - A record written before node counts existed (no `nodes`) counts as empty until a break or a
+ *   load rebuilds it.
+ * - A meeting through a node that is not new merges, whatever the total.
  */
 object NetCap {
 	/** The `ra:settings global` key, on the Networks page (Power & Fluids › Networks, NetworksPage). */
@@ -51,6 +67,7 @@ object NetCap {
 
 	val read = lib("transport/rebuild/net_cap_read")
 	val check = lib("transport/rebuild/net_cap")
+	val count = lib("transport/rebuild/net_cap_count")
 	val refuse = lib("transport/rebuild/net_cap_refuse")
 	val refuseMeeting = lib("transport/rebuild/net_cap_refuse_meeting")
 
@@ -78,11 +95,20 @@ object NetCap {
 			raw("\$execute store result storage ra:transport rb.add.n\$(id) int 1 run scoreboard players get #cap_a $T")
 		}
 
+		// `net_cap_count {id}`: one more node on network <id>, with no check. For a node that is
+		// never refused (not ra.tr.new), so later checks in the same rebuild still see it.
+		pack.define(count) {
+			raw("scoreboard players set #cap_a $T 0")
+			raw("\$execute store result score #cap_a $T run data get storage ra:transport rb.add.n\$(id)")
+			raw("scoreboard players add #cap_a $T 1")
+			raw("\$execute store result storage ra:transport rb.add.n\$(id) int 1 run scoreboard players get #cap_a $T")
+		}
+
 		// As a node being refused, at it: off every network, and say so to the players around it
 		// (the placer is one of them: the rebuild runs within 5 ticks of the placement). A refusal,
 		// so it is not filtered on the chat notices setting.
 		pack.define(refuse) {
-			for (tag in listOf(TrTag.NODE, TrTag.CLAIMED, TrTag.FRONTIER, TrTag.WAVE, TrTag.MEETING, TrTag.ROOT)) raw("tag @s remove $tag")
+			for (tag in listOf(TrTag.NODE, TrTag.NEW, TrTag.CLAIMED, TrTag.FRONTIER, TrTag.WAVE, TrTag.ROOT)) raw("tag @s remove $tag")
 			raw("tag @s add ${TrTag.REFUSED}")
 			raw("scoreboard players set @s ${Obj.TR_NET} 0")
 			raw(
@@ -91,14 +117,14 @@ object NetCap {
 			)
 		}
 
-		// `net_cap_refuse_meeting {b}`: refuse the node rebuild/meet is running as, which network
-		// <b> counted in this rebuild.
+		// `net_cap_refuse_meeting {a}`: as a new node of network <a> that would join it to others
+		// past the cap. Network <a> counted it in this rebuild (net_cap): uncount it, then refuse it.
 		pack.define(refuseMeeting) {
 			raw("scoreboard players set #cap_a $T 0")
-			raw("\$execute store result score #cap_a $T run data get storage ra:transport rb.add.n\$(b)")
+			raw("\$execute store result score #cap_a $T run data get storage ra:transport rb.add.n\$(a)")
 			raw("scoreboard players remove #cap_a $T 1")
-			raw("\$execute store result storage ra:transport rb.add.n\$(b) int 1 run scoreboard players get #cap_a $T")
-			raw("execute as @e[type=marker,tag=${TrTag.MEETING},limit=1] at @s run function ${refuse.asId()}")
+			raw("\$execute store result storage ra:transport rb.add.n\$(a) int 1 run scoreboard players get #cap_a $T")
+			raw("function ${refuse.asId()}")
 		}
 	}
 }

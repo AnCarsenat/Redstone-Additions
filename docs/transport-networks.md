@@ -414,7 +414,9 @@ you extend it.
   16 to 10000) caps how many blocks one network may have. A pipe, wire or Item Pipe that would take
   a network past it, or that would join two networks whose total is past it, stays unconnected:
   it carries nothing, machines on it see no network, and the players within 16 blocks get a red
-  message saying so. Break it and place it again once the network is smaller or the limit higher.
+  message saying so. Break it and place it again once the network is smaller or the limit higher
+  (an Electric Switch: turn it off and on again). A line of new blocks laid within a quarter of a
+  second that touches no network is built as one new network, and is not cut down to the limit.
   A network already over the limit (because it was lowered) keeps working and is never split up;
   it just cannot grow.
 - **Out of view.** A rebuild only touches the networks a change concerns; every other network,

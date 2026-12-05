@@ -18,7 +18,9 @@ import ra.api.ModulesApi
 import ra.api.RaLib
 import ra.api.Settings
 import ra.api.Tools
+import ra.core.Ns
 import ra.core.Ra
+import ra.core.hook
 import ra.core.define
 import ra.core.raw
 import ra.hub.placement.detectBats
@@ -31,8 +33,24 @@ import ra.hub.placement.detectBats
 private val ACTIVE_TOOLS = listOf("cdh", "dh", "wrench", "clip", "meter", "remote", "pager", "lens")
 
 internal fun Ra.registerTick() {
+	// OWN TICK ENTRIES, BEFORE ra:tick. The game gives every function in #minecraft:tick, and every
+	// scheduled function, its own budget of max_command_sequence_length commands (65,536 by
+	// default; called maxCommandChainLength before 1.21.11). Everything one call runs shares that
+	// budget, so a transport rebuild too big for it used to stop every module tick, the Goggles and
+	// the menu triggers behind it in ra:tick, one tick in five. In its own entry a cut rebuild only
+	// cuts itself (#42).
+	//
+	// #minecraft:tick runs before the scheduled functions of the same tick, so these still run
+	// before the module ticks, as they did inside ra:tick. The purge clean-up and the migration
+	// pass come with the rebuild, in the same order as before, so a rebuild never sees a marker
+	// from before a purge or one an older version saved. Each is its own entry: tag entries are
+	// separate calls, each with its own budget.
+	pack.hook(Ns.MINECRAFT, "tick", Settings.Purge.tick)
+	pack.hook(Ns.MINECRAFT, "tick", ModulesApi.Migrations.entities)
+	pack.hook(Ns.MINECRAFT, "tick", RaLib.Transport.tick)
+
 	pack.define(tick) {
-		// RESCHEDULE FIRST. A tick that runs past maxCommandChainLength is cut off where it
+		// RESCHEDULE FIRST. A tick that runs past max_command_sequence_length is cut off where it
 		// stands, and when this line sat near the end, the cut took the reschedule with it: the
 		// whole pack stopped until somebody ran /reload. Up here it has already happened. Nothing
 		// below depends on it running late -- `replace` only moves the next run, and the next run
@@ -41,23 +59,13 @@ internal fun Ra.registerTick() {
 
 		toolTagCleanup()
 
-		// After an admin purge: remove Redstone Additions markers from before the purge as their
-		// chunks load, before the migration pass or any block tick sees them. One score test while
-		// no clean-up is running. See ra.settings.purge.
-		function(Settings.Purge.tick)
-
-		// Custom blocks saved by an older version, migrated before anything below reads them --
-		// including blocks in a chunk that has just loaded. One selector when there are none.
-		// See ra.migrations.MigrationsPart.
-		function(ModulesApi.Migrations.entities)
+		// The purge clean-up, the migration pass and the transport rebuild ran here until 6.0.4.
+		// They are now their own #minecraft:tick entries (above), which run before this function
+		// in the same tick.
 
 		// Settings: seed per-player defaults and collect menu clicks. Early, because the module
 		// ticks below emit sounds and particles that are filtered on those scores.
 		function(Settings.tick)
-
-		// Rebuild transport networks if any were placed or broken. Debounced, so this is a single
-		// storage check on a tick where nothing changed.
-		function(RaLib.Transport.tick)
 
 		function(RaLib.Input.tick)
 

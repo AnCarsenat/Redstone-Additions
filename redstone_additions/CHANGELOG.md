@@ -4,6 +4,11 @@
 
 ### Changed
 
+- **Unchanged networks are no longer rebuilt after a load** (#42). A network whose loaded blocks
+  match its record (same block count, same total capacity, its root loaded) is left as it is;
+  only the others are rebuilt. A world settles faster after a load, and a network too big to
+  rebuild in one tick keeps working after a `/reload` or a restart.
+
 ### Fixed
 
 - **A transport rebuild too big for one tick no longer stops the rest of the pack** (#42). The

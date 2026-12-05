@@ -182,7 +182,9 @@ object Transport {
 		// scope for that one rebuild instead of only the ones named in `dirtyq`; a network reaching
 		// out of the loaded area is still held back (rebuild/scope), and one wholly out of it is
 		// not seen at all, so its record survives the load untouched. The loaded networks are taken
-		// a batch at a time (rebuild/full_batch), so a big world does not run into the command limit.
+		// a batch at a time (rebuild/full_batch), so a big world does not run into the command limit,
+		// and a network whose loaded nodes still match its record is not rebuilt at all
+		// (rebuild/full_same).
 		data(TR) { modify("dirty") { set(NbtByte(1)) } }
 		data(TR) { modify("full") { set(NbtByte(1)) } }
 	}

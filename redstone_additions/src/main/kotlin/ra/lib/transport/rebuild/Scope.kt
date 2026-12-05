@@ -55,6 +55,7 @@ internal object Scope {
 	val fullBatch = lib("transport/rebuild/full_batch")
 	val fullPop = lib("transport/rebuild/full_pop")
 	val fullOne = lib("transport/rebuild/full_one")
+	val fullSame = lib("transport/rebuild/full_same")
 
 	/**
 	 * Loaded nodes put in scope per rebuild while working through `fullq` after a load. A scoped
@@ -76,8 +77,9 @@ internal object Scope {
 			}
 			for (list in listOf("dirtyq", "dirtyset", "pending")) raw("data remove storage ra:transport $list")
 
-			// After a load nobody knows what changed while the pack was off: everything loaded is
-			// rebuilt, but a batch at a time (rebuild/full_batch). Not on the second pass of a
+			// After a load nobody knows what changed while the pack was off: everything loaded that
+			// does not match its record (rebuild/full_same) is rebuilt, a batch at a time
+			// (rebuild/full_batch). Not on the second pass of a
 			// rebuild that goes round again, which would double the batch in one tick.
 			raw("execute if data storage ra:transport {full:1b} run function ${fullCollect.asId()}")
 			raw("execute unless score #rb_again ${Obj.TR_TMP} matches 1 if data storage ra:transport fullq[0] run function ${fullBatch.asId()}")
@@ -189,10 +191,57 @@ internal object Scope {
 
 		// `full_one {id}`, internal: network <id> in scope, its loaded nodes off the budget. A
 		// network that merged away or unloaded since the list was made has no nodes and costs nothing.
+		//
+		// UNCHANGED NETWORKS ARE LEFT ALONE (#42, option G). A network whose loaded nodes match its
+		// record (rebuild/full_same) is not put in scope and costs nothing off the budget: rebuilding
+		// it would give back exactly what it has. That is most networks after most loads, so a world
+		// settles in one rebuild instead of one per 512 nodes, and a network too big to rebuild in one
+		// tick still keeps working after a load.
 		pack.define(fullOne) {
 			raw("\$execute store result score #full_n ${Obj.TR_TMP} if entity @e[type=marker,tag=${TrTag.NODE},scores={${Obj.TR_NET}=\$(id)}]")
+			raw("scoreboard players set #full_skip ${Obj.TR_TMP} 0")
+			function(fullSame, TR, "rb.fb")
+			raw("execute if score #full_skip ${Obj.TR_TMP} matches 1 run return 0")
 			raw("scoreboard players operation #full_budget ${Obj.TR_TMP} -= #full_n ${Obj.TR_TMP}")
 			raw("\$tag @e[type=marker,tag=${TrTag.NODE},scores={${Obj.TR_NET}=\$(id)}] add ${TrTag.SCOPE}")
+		}
+
+		// `full_same {id}`, internal: #full_skip 1 when network <id> has visibly not changed since
+		// its record was written. All of these must hold:
+		//
+		// - the record exists, has no `rootless` flag, and one of its loaded nodes is the root. A
+		//   network without a loaded root needs the rebuild to give it one before its contents can be
+		//   parked anywhere;
+		// - the loaded node count (#full_n, from full_one) equals the record's `nodes`;
+		// - the loaded nodes' capacities (ra.tr.cap) add up to the record's `capacity`.
+		//
+		// Equal counts also mean the network is wholly loaded: a network partly out of view has fewer
+		// loaded nodes than its record counts (and the old path would only have held it back anyway).
+		//
+		// WHAT THE CAPACITY TEST IS FOR. A pipe removed and another added while the pack was off
+		// keeps the count. Breaking a block with the pack off leaves its marker, which the block's own
+		// tick removes (and names the network in `dirtyq`) once the pack is back, so that case is
+		// caught anyway; what the count alone misses is markers added or removed by commands or world
+		// editing tools. Comparing capacity too catches any swap between node types (a pipe for a
+		// tank, a wire for a battery). A same-type swap that also keeps the count still goes
+		// unnoticed until the next break in that network or the next load where something differs:
+		// until then the network may hold a split that is not applied, and its parts share one pool,
+		// exactly as for a network that reached out of view. Nothing is lost.
+		//
+		// The record values are read into scores preset to -1, so a missing field (an old record
+		// without `nodes`) never compares equal to what the network before it left behind.
+		pack.define(fullSame) {
+			raw("\$execute if data storage ra:transport nets.n\$(id).rootless run return 0")
+			raw("scoreboard players set #full_rn ${Obj.TR_TMP} -1")
+			raw("\$execute store result score #full_rn ${Obj.TR_TMP} run data get storage ra:transport nets.n\$(id).nodes")
+			raw("execute unless score #full_n ${Obj.TR_TMP} = #full_rn ${Obj.TR_TMP} run return 0")
+			raw("\$execute unless entity @e[type=marker,tag=${TrTag.ROOT},scores={${Obj.TR_NET}=\$(id)},limit=1] run return 0")
+			raw("scoreboard players set #full_cap ${Obj.TR_TMP} 0")
+			raw("\$scoreboard players operation #full_cap ${Obj.TR_TMP} += @e[type=marker,tag=${TrTag.NODE},scores={${Obj.TR_NET}=\$(id)}] ${Obj.TR_CAP}")
+			raw("scoreboard players set #full_rc ${Obj.TR_TMP} -1")
+			raw("\$execute store result score #full_rc ${Obj.TR_TMP} run data get storage ra:transport nets.n\$(id).capacity")
+			raw("execute unless score #full_cap ${Obj.TR_TMP} = #full_rc ${Obj.TR_TMP} run return 0")
+			raw("scoreboard players set #full_skip ${Obj.TR_TMP} 1")
 		}
 
 		// `pend {id}`, internal: retry network <id> at a later rebuild, once per rebuild.

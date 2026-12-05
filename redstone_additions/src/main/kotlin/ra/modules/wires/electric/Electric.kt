@@ -157,7 +157,7 @@ object Electric : PackPart {
 
 			// Enrols anything placed before electric moved onto the network engine, and costs
 			// one tag test per node on every tick after that.
-			executeRun("as @e[type=marker,tag=ra.wires.electric_node,tag=!ra.tr.node,tag=!ra.custom_block.electric_switch] at @s", Electric.adopt)
+			executeRun("as @e[type=marker,tag=ra.wires.electric_node,tag=!ra.tr.node,tag=!ra.tr.refused,tag=!ra.custom_block.electric_switch] at @s", Electric.adopt)
 
 			// A switch is the exception: its enabled state decides whether it conducts, so it
 			// joins and leaves as that changes, however it was changed — wrench, Data
@@ -174,7 +174,10 @@ object Electric : PackPart {
 			// to work a switch was to open a menu -- in a redstone pack. Powered conducts,
 			// unpowered cuts, the same convention the EU Breaker and the valves already use,
 			// so a lever wired to it does what a lever obviously should.
-			line("execute as @e[type=marker,tag=ra.custom_block.electric_switch,tag=!ra.tr.node] at @s if function", RaLib.Redstone.any, "run function", Electric.adopt)
+			// A switch refused for the maximum network size (ra.tr.refused) waits for its power to
+			// go off; turned on again, it asks once more.
+			line("execute as @e[type=marker,tag=ra.custom_block.electric_switch,tag=!ra.tr.node,tag=!ra.tr.refused] at @s if function", RaLib.Redstone.any, "run function", Electric.adopt)
+			line("execute as @e[type=marker,tag=ra.custom_block.electric_switch,tag=ra.tr.refused] at @s unless function", RaLib.Redstone.any, "run tag @s remove ra.tr.refused")
 			line("execute as @e[type=marker,tag=ra.custom_block.electric_switch,tag=ra.tr.node] at @s unless function", RaLib.Redstone.any, "run function", RaLib.Transport.Net.leave)
 
 			// Production, then draw. Order matters only in that a generator's output is

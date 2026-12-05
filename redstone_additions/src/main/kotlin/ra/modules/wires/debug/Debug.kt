@@ -60,7 +60,8 @@ object Debug : PackPart {
 			// A node with grid 0 is on no network at all: either a switch that has been
 			// turned off, or something that never joined.
 			raw("""execute if score @s ra.tr.net matches ..0 run tellraw @s [{text:"   not on a grid — switched off, or it never joined",color:"red"}]""")
-			raw("""execute unless entity @s[tag=ra.tr.node] run tellraw @s [{text:"   missing ra.tr.node — ra_wires:electric/adopt should have enrolled it",color:"red"}]""")
+			raw("""execute if entity @s[tag=ra.tr.refused] run tellraw @s [{text:"   refused: joining would pass the server's maximum network size",color:"red"}]""")
+			raw("""execute unless entity @s[tag=ra.tr.node] unless entity @s[tag=ra.tr.refused] run tellraw @s [{text:"   missing ra.tr.node — ra_wires:electric/adopt should have enrolled it",color:"red"}]""")
 
 			// The enabled flag has to be a byte. An int reads the same in chat and behaves
 			// the opposite way.

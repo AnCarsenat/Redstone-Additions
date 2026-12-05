@@ -11,6 +11,7 @@ import ra.lib.transport.TrTag
 import ra.lib.transport.rebuild.Absorb.registerAbsorb
 import ra.lib.transport.rebuild.Clamp.registerClamp
 import ra.lib.transport.rebuild.Flood.registerFlood
+import ra.lib.transport.rebuild.NetCap.registerNetCap
 import ra.lib.transport.rebuild.Scope.registerScope
 import ra.lib.transport.rebuild.Snapshot.registerSnapshot
 import ra.lib.transport.tr
@@ -60,6 +61,11 @@ object Rebuild {
 			scoreboard.players.set(tr("#meet"), Obj.TR_TMP, 0)
 			scoreboard.players.set(tr("#conflict"), Obj.TR_TMP, 0)
 			scoreboard.players.set(tr("#next_net"), Obj.TR_TMP, 0)
+			// Total size of every network asked to merge in this rebuild (rebuild/meet_settle).
+			scoreboard.players.set(tr("#cap_m"), Obj.TR_TMP, 0)
+
+			// The server's maximum network size, for rebuild/net_cap. Once per rebuild.
+			function(NetCap.read)
 
 			// --- Which networks may be taken apart ---
 			function(Scope.scope)
@@ -105,6 +111,8 @@ object Rebuild {
 			raw("scoreboard players set $claimed ${Obj.TR_CARRY} 0")
 			raw("scoreboard players set $claimed ${Obj.TR_OLD} 0")
 			for (tag in listOf(TrTag.SCOPE, TrTag.CLAIMED, TrTag.FRESH)) raw("tag ${sel(tag)} remove $tag")
+			// A node with a network is no longer new (NetCap): it can never be refused from now on.
+			raw("tag ${sel(TrTag.NEW, ",scores={${Obj.TR_NET}=1..}")} remove ${TrTag.NEW}")
 			for (scratch in listOf("arg", "snapq", "snapi", "absq", "rb")) raw("data remove storage ra:transport $scratch")
 			raw("data remove storage ra:transport running")
 
@@ -122,6 +130,7 @@ object Rebuild {
 
 		registerScope()
 		registerFlood()
+		registerNetCap()
 		registerSnapshot()
 		registerAbsorb()
 		registerClamp()

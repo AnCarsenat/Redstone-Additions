@@ -178,7 +178,7 @@ own tick already detects that and runs its break.
 `#sweep ra.purge` is 1 while the clean-up runs. Once a world has been purged, every persistent
 marker is stamped `ra.pe.<epoch>` when it is summoned (`Settings.Purge.stampLine`, called beside
 `stampNew` in placement and the infinite cauldrons, and in multiblock `setup_marker`). While
-`#sweep` is 1, `ra_settings:purge/tick` (in `ra:tick`, before the migration pass) runs one
+`#sweep` is 1, `ra_settings:purge/tick` (the first `#minecraft:tick` entry, before the migration pass) runs one
 selector, `@e[type=marker,tag=ra,tag=!ra.pe.<epoch>]`: a marker never stamped and one stamped by
 an older purge alike. Each one found releases its forceload, takes the displays within 0.6 with
 it and dies (`purge/sweep_one`). Idle, the tick is one score test.
@@ -192,8 +192,9 @@ tick.
 
 - `ra_settings:init` runs in `ra:load` **after** every module's load; it creates the purge
   objectives (`ra_settings:purge/init`).
-- `ra_settings:purge/tick` runs right after the tool tag cleanup in `ra:tick`, before
-  `ra_migrations:entities`: a leftover marker is removed before anything migrates or ticks it.
+- `ra_settings:purge/tick` is the first `#minecraft:tick` entry, before `ra_migrations:entities`,
+  the transport rebuild and `ra:tick`: a leftover marker is removed before anything migrates,
+  rebuilds or ticks it.
 - `ra_settings:tick` (seeding, menu clicks) runs early in `ra:tick`, before module ticks filter
   sounds and particles on `ra.u.snd` / `ra.u.par`.
 - `ra_settings:input_tick` runs **after** `ra_lib:input/tick`, so a form submitted this tick is

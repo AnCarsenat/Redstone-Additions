@@ -25,8 +25,8 @@ import ra.migrations.DataVersion.OBJ
  *   world with no version (anything older than 6.0.1, when it started being recorded) runs every
  *   world part once.
  * - Each custom block marker's, in its `ra.ver` score, plus a tag `ra.ver.<current>`. Placement
- *   stamps both ([DataVersion.stampNew]). `ra_migrations:entities`, run at the top of every
- *   `ra:tick`, finds the markers without the current tag -- never stamped, or stamped by an older
+ *   stamps both ([DataVersion.stampNew]). `ra_migrations:entities`, its own `#minecraft:tick`
+ *   entry (before `ra:tick` and the transport rebuild), finds the markers without the current tag -- never stamped, or stamped by an older
  *   version -- in ONE selector, and runs `ra_migrations:entity` as each: the entity parts of every
  *   step whose target is above the marker's score, then the stamp. A marker in a chunk that was
  *   unloaded at load is caught the first tick it is loaded, before any block tick sees it. When
@@ -107,7 +107,7 @@ object MigrationsPart : PackPart {
 			raw("data modify storage ra:migrations version set value $CURRENT")
 		}
 
-		// ra:tick: every custom block marker not in the current shape. One selector when there
+		// #minecraft:tick, before ra:tick: every custom block marker not in the current shape. One selector when there
 		// are none.
 		pack.define(ModulesApi.Migrations.entities) {
 			raw("execute as @e[type=minecraft:marker,tag=${Tag.CUSTOM_BLOCK},tag=!${DataVersion.tag()}] run function ${entity.asId()}")

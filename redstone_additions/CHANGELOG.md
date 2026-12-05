@@ -11,6 +11,8 @@
 
 ### Fixed
 
+- **Input Data Handler**: its menu buttons did nothing (their trigger was never created, as in the
+  beet version), and after the first use the tool stopped responding. Both work now.
 - **A transport rebuild too big for one tick no longer stops the rest of the pack** (#42). The
   rebuild (`ra_lib:transport/tick`) now runs as its own `#minecraft:tick` entry, with its own
   budget of `max_command_sequence_length` commands, instead of inside `ra:tick`. Before, a rebuild

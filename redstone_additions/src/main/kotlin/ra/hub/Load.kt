@@ -129,7 +129,8 @@ private fun Function.scoreboards() {
 	scoreboard.objectives.add(ra.tools.goggles.lens.GogglesLens.TRIGGER, ScoreboardCriteria.TRIGGER)
 	// Clipboard slot number, assigned on first use. See ra:tools/clipboard/ensure_id.
 	scoreboard.objectives.add(CLIP_ID)
-	// The debug-only input handler objective (ra.input_handler.action) stays disabled, as in beet.
+	// The Input Data Handler menu. Enabled for a player when the menu is shown to them.
+	scoreboard.objectives.add(ra.tools.inputdatahandler.InputDataHandler.ACTION, ScoreboardCriteria.TRIGGER)
 }
 
 /**

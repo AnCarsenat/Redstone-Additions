@@ -96,7 +96,7 @@ internal fun Ra.registerLoad() {
 		function(Tools.DataHandler.initRegistry)
 
 		// Bring a world saved by an older version up to date: the world steps it has not had yet.
-		// Its blocks are brought up to date one by one from ra:tick. See ra.migrations.MigrationsPart.
+		// Its blocks are brought up to date one by one from #minecraft:tick (ra_migrations:entities). See ra.migrations.MigrationsPart.
 		function(ModulesApi.Migrations.run)
 
 		// Next tick rather than now, to avoid a load-time command burst. `replace` is what a bare

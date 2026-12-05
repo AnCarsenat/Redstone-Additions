@@ -1,6 +1,7 @@
 # Design note: oversized network rebuilds (#42)
 
-Status: proposal for v6.0.3. No code has changed yet.
+Status: decided (B, G, F, E, D). B landed in v6.0.4: the rebuild is its own `#minecraft:tick`
+entry, so the "where the time goes" section below describes the code before that change.
 
 ## The problem
 

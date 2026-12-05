@@ -271,7 +271,7 @@ internal val m6_0_0 = migration("6.0.0", "6.0.1") {
 - `ra_migrations:run` (from `ra:load`): each world part whose target is above the stored version,
   in order, then the current version. A world with no stored version (older than 6.0.1, when it
   started being recorded) runs every world part once.
-- `ra_migrations:entities` (from `ra:tick`, before the module ticks):
+- `ra_migrations:entities` (from `#minecraft:tick`, before the transport rebuild and `ra:tick`):
   `execute as @e[type=marker,tag=ra.custom_block,tag=!ra.ver.<current>] run function ra_migrations:entity`.
   The version tag is what makes this one selector: `tag=!` matches a marker never stamped and one
   stamped by an older version alike, which a `scores=` filter cannot (it never matches an entity

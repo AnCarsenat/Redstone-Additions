@@ -11,6 +11,7 @@ import ra.lib.transport.TrTag
 import ra.lib.transport.rebuild.Absorb.registerAbsorb
 import ra.lib.transport.rebuild.Clamp.registerClamp
 import ra.lib.transport.rebuild.Flood.registerFlood
+import ra.lib.transport.rebuild.NetCap.registerNetCap
 import ra.lib.transport.rebuild.Scope.registerScope
 import ra.lib.transport.rebuild.Snapshot.registerSnapshot
 import ra.lib.transport.tr
@@ -54,12 +55,15 @@ object Rebuild {
 			// seeding. None of them means anything between rebuilds, so they all go first. The
 			// nodes it left on network 0 need nothing: every rebuild takes in unassigned nodes, and
 			// transport/tick asks for one when `running` shows the last was cut.
-			for (tag in listOf(TrTag.SCOPE, TrTag.CLAIMED, TrTag.FRESH, TrTag.FRONTIER, TrTag.WAVE)) raw("tag ${sel(tag)} remove $tag")
+			for (tag in listOf(TrTag.SCOPE, TrTag.CLAIMED, TrTag.FRESH, TrTag.FRONTIER, TrTag.WAVE, TrTag.MEETING)) raw("tag ${sel(tag)} remove $tag")
 			raw("data modify storage ra:transport running set value 1b")
 
 			scoreboard.players.set(tr("#meet"), Obj.TR_TMP, 0)
 			scoreboard.players.set(tr("#conflict"), Obj.TR_TMP, 0)
 			scoreboard.players.set(tr("#next_net"), Obj.TR_TMP, 0)
+
+			// The server's maximum network size, for rebuild/net_cap. Once per rebuild.
+			function(NetCap.read)
 
 			// --- Which networks may be taken apart ---
 			function(Scope.scope)
@@ -122,6 +126,7 @@ object Rebuild {
 
 		registerScope()
 		registerFlood()
+		registerNetCap()
 		registerSnapshot()
 		registerAbsorb()
 		registerClamp()

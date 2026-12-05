@@ -37,6 +37,8 @@ internal object Flood {
 	val meet = lib("transport/rebuild/meet")
 	val conflict = lib("transport/rebuild/conflict")
 	val conflictIds = lib("transport/rebuild/conflict_ids")
+	val spreadKept = lib("transport/rebuild/spread_kept")
+	val claimKept = lib("transport/rebuild/claim_kept")
 
 	private val nextNet = tr("#next_net")
 	private val netSeq = tr("#net_seq")
@@ -167,6 +169,11 @@ internal object Flood {
 		// flood of a rebuild runs out of every adopted node at once (rebuild/adopt), each carrying
 		// the number of the network it joined.
 		pack.define(spread) {
+			// The adoption flood (kept networks taking in new nodes) has its own copy, which checks
+			// meetings first and the maximum network size on every claim. The fresh floods do not
+			// need either and stay as cheap as before.
+			raw("execute if score #meet ${Obj.TR_TMP} matches 1 run return run function ${spreadKept.asId()}")
+
 			val curClass = tr("#cur_class")
 			scoreboard.players.operation(curClass, Obj.TR_TMP, Operation.SET, self(), Obj.TR_CLASS)
 			scoreboard.players.operation(tr("#cur_net"), Obj.TR_TMP, Operation.SET, self(), Obj.TR_NET)
@@ -177,8 +184,35 @@ internal object Flood {
 				ifCondition { score(self(), Obj.TR_CLASS) equalTo score(curClass, Obj.TR_TMP) }
 				run { function(claim) }
 			}
+		}
 
-			raw("execute if score #meet ${Obj.TR_TMP} matches 1 run function ${meet.asId()}")
+		// Internal: [spread] during the adoption flood. rebuild/meet runs FIRST, so a node refused
+		// for joining two networks past the maximum size (NetCap) has claimed nothing yet and
+		// carries nothing into either. Meeting first changes nothing else: meet only looks at
+		// neighbours that already have a network, and claim only takes neighbours that have none.
+		pack.define(spreadKept) {
+			raw("scoreboard players operation #cur_class ${Obj.TR_TMP} = @s ${Obj.TR_CLASS}")
+			raw("scoreboard players operation #cur_net ${Obj.TR_TMP} = @s ${Obj.TR_NET}")
+			raw("tag @s add ${TrTag.MEETING}")
+			function(meet)
+			raw("tag @s remove ${TrTag.MEETING}")
+			raw("execute unless entity @s[tag=${TrTag.NODE}] run return 0")
+			for (offset in offsets) raw(
+				"execute positioned $offset as @e[type=marker,tag=${TrTag.NODE},distance=..0.75,limit=1,scores={${Obj.TR_NET}=0}] " +
+					"if score @s ${Obj.TR_CLASS} = #cur_class ${Obj.TR_TMP} run function ${claimKept.asId()}"
+			)
+		}
+
+		// Internal: [claim] into a kept network, as the unassigned neighbour. A new node is counted
+		// against the maximum network size (NetCap) and refused when the network is full. A node of
+		// a network this rebuild took apart is never refused: it was already part of a network, and
+		// an existing network is never cut down to the cap, only stopped from growing.
+		pack.define(claimKept) {
+			raw("execute if entity @s[tag=${TrTag.SCOPE}] run return run function ${claim.asId()}")
+			raw("execute store result storage ra:transport rb.ck.id int 1 run scoreboard players get #cur_net ${Obj.TR_TMP}")
+			function(NetCap.check, TR, "rb.ck")
+			raw("execute if score #cap_ok ${Obj.TR_TMP} matches 0 run return run function ${NetCap.refuse.asId()}")
+			function(claim)
 		}
 
 		// Internal: add an unassigned neighbour to the network being flooded.
@@ -206,6 +240,11 @@ internal object Flood {
 					"if score @s ${Obj.TR_CLASS} = #cur_class ${Obj.TR_TMP} run scoreboard players operation #adopt ${Obj.TR_TMP} = @s ${Obj.TR_NET}"
 			)
 			raw("execute if score #adopt ${Obj.TR_TMP} matches 0 run return 0")
+			// The maximum network size (NetCap): a new node is counted, and refused when the network
+			// is full. A node of a network this rebuild took apart is never refused (see claim_kept).
+			raw("execute unless entity @s[tag=${TrTag.SCOPE}] store result storage ra:transport rb.ck.id int 1 run scoreboard players get #adopt ${Obj.TR_TMP}")
+			raw("execute unless entity @s[tag=${TrTag.SCOPE}] run function ${NetCap.check.asId()} with storage ra:transport rb.ck")
+			raw("execute unless entity @s[tag=${TrTag.SCOPE}] if score #cap_ok ${Obj.TR_TMP} matches 0 run return run function ${NetCap.refuse.asId()}")
 			raw("scoreboard players operation @s ${Obj.TR_NET} = #adopt ${Obj.TR_TMP}")
 			tag(self()) { add(TrTag.FRONTIER) }
 			tag(self()) { add(TrTag.CLAIMED) }
@@ -221,7 +260,7 @@ internal object Flood {
 		// no kept network touches.
 		pack.define(meet) {
 			for (offset in offsets) raw(
-				"execute positioned $offset as @e[type=marker,tag=${TrTag.NODE},distance=..0.75,scores={${Obj.TR_NET}=1..}] " +
+				"execute if entity @s[tag=${TrTag.NODE}] positioned $offset as @e[type=marker,tag=${TrTag.NODE},distance=..0.75,scores={${Obj.TR_NET}=1..}] " +
 					"if score @s ${Obj.TR_CLASS} = #cur_class ${Obj.TR_TMP} unless score @s ${Obj.TR_NET} = #cur_net ${Obj.TR_TMP} run function ${conflict.asId()}"
 			)
 		}
@@ -234,7 +273,19 @@ internal object Flood {
 		}
 
 		// `conflict_ids {a, b}`, internal.
+		//
+		// The maximum network size (NetCap): when the two together, with what this rebuild added to
+		// each, are over it, the node that made them meet (b's, tagged ra.tr.meeting) is refused
+		// instead and they stay two networks. Not for a meeting node of a network this rebuild took
+		// apart: that one was already in a network, and is merged as before.
 		pack.define(conflictIds) {
+			raw("scoreboard players set #cap_n ${Obj.TR_TMP} 0")
+			for (side in listOf("a", "b")) for (path in listOf("nets.n\$($side).nodes", "rb.add.n\$($side)")) {
+				raw("scoreboard players set #cap_a ${Obj.TR_TMP} 0")
+				raw("\$execute store result score #cap_a ${Obj.TR_TMP} run data get storage ra:transport $path")
+				raw("scoreboard players operation #cap_n ${Obj.TR_TMP} += #cap_a ${Obj.TR_TMP}")
+			}
+			raw("execute if score #cap_n ${Obj.TR_TMP} > #max_net ${Obj.TR_TMP} unless entity @e[type=marker,tag=${TrTag.MEETING},tag=${TrTag.SCOPE},limit=1] run return run function ${NetCap.refuseMeeting.asId()} with storage ra:transport rb.c")
 			raw("\$${macroCall(Scope.pend, "{id:\$(a)}")}")
 			raw("\$${macroCall(Scope.pend, "{id:\$(b)}")}")
 			scoreboard.players.set(tr("#conflict"), Obj.TR_TMP, 1)

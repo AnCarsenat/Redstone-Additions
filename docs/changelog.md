@@ -4,6 +4,15 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ## [v6.0.4] - Unreleased
 
+### Added
+
+- **Maximum network size** (#42). A server setting, *Max network size* on the new **Networks**
+  page under Power & Fluids (`/function ra_settings:admin/networks/max_network_size_blocks/...`),
+  caps how many blocks one pipe, wire or Item Pipe network may have: 10000 by default, 16 to
+  10000. A block that would take a network past it, or join two networks whose total would pass
+  it, stays unconnected, and the players near it are told why. Networks already bigger keep
+  working and are never split up; they just cannot grow.
+
 ### Changed
 
 - **Unchanged networks are no longer rebuilt after a load** (#42). A network whose loaded blocks

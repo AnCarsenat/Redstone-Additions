@@ -29,6 +29,16 @@ internal object TrTag {
 
 	/** Load only: a node whose network is already on `fullq`, while rebuild/full_collect lists them. */
 	const val LISTED = "ra.tr.listed"
+
+	/**
+	 * A node kept off every network because joining would have taken a network past the server's
+	 * maximum network size (rebuild/net_cap). It has no [NODE] tag, so no rebuild sees it, until the
+	 * block is broken and placed again (or a switch puts it back with net/rejoin).
+	 */
+	const val REFUSED = "ra.tr.refused"
+
+	/** Rebuild only: the node rebuild/meet is running as, for rebuild/conflict_ids to refuse. */
+	const val MEETING = "ra.tr.meeting"
 }
 
 /** `@e[type=marker,tag=<tag>]`, optionally narrowed further. */

@@ -1,5 +1,13 @@
 # Changelog
 
+## [v6.0.4] - Unreleased
+
+### Changed
+
+### Fixed
+
+### For contributors
+
 ## [v6.0.3] - 2026-11-11 - Automation, farms, rails and sound
 
 Six new modules (Automation, Security, Railworks, Audio, Farming, Displays),

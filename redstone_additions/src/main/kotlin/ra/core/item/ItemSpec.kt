@@ -38,7 +38,7 @@ data class ItemSpec(val id: String, val components: List<ItemComp>) {
 	fun replace(name: String, give: Snbt, stack: Snbt = give) =
 		copy(components = components.map { if (it.name == name) ItemComp(name, give, stack) else it })
 
-	/** Writes the components into a recipe result. Raw NBT, see the Custom Blocks item-components gotcha. */
+	/** Writes the components into a recipe result, as raw NBT: they are SNBT text, not typed components. */
 	fun applyTo(scope: ComponentsScope) {
 		for (c in components) scope[c.name] = CustomComponent(c.stack.nbt())
 	}

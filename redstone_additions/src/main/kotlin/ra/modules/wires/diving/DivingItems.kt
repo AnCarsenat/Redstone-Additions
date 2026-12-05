@@ -1,10 +1,27 @@
 package ra.modules.wires.diving
 
+import io.github.ayfri.kore.arguments.components.data.EquipmentSlot
+import io.github.ayfri.kore.commands.AttributeModifierOperation
+import io.github.ayfri.kore.features.enchantments.description
+import io.github.ayfri.kore.features.enchantments.effects
+import io.github.ayfri.kore.features.enchantments.effects.builders.attribute
+import io.github.ayfri.kore.features.enchantments.effects.entity.amount
+import io.github.ayfri.kore.features.enchantments.effects.entity.requirements
+import io.github.ayfri.kore.features.enchantments.enchantment
+import io.github.ayfri.kore.features.enchantments.locationChanged
+import io.github.ayfri.kore.features.enchantments.maxCost
+import io.github.ayfri.kore.features.enchantments.minCost
+import io.github.ayfri.kore.features.enchantments.slots
+import io.github.ayfri.kore.features.enchantments.supportedItems
+import io.github.ayfri.kore.features.predicates.conditions.entityProperties
+import io.github.ayfri.kore.features.predicates.sub.flags
 import io.github.ayfri.kore.features.recipes.types.RecipeCategory
 import io.github.ayfri.kore.features.recipes.types.key
 import io.github.ayfri.kore.features.recipes.types.pattern
 import io.github.ayfri.kore.functions.Function
+import io.github.ayfri.kore.generated.Attributes
 import io.github.ayfri.kore.generated.Items
+import io.github.ayfri.kore.generated.arguments.types.AttributeModifierArgument
 import ra.core.Ns
 import ra.core.PackPart
 import ra.core.Ra
@@ -14,7 +31,6 @@ import ra.core.block.shapedRecipe
 import ra.core.define
 import ra.core.item.ItemSpec
 import ra.core.raw
-import ra.core.rawJson
 import ra.core.ref
 
 /**
@@ -59,7 +75,7 @@ object DivingItems : PackPart {
 	private const val BOOTS_MODS = """[{type:"minecraft:armor",amount:2.0d,operation:"add_value",id:"minecraft:armor.boots",slot:"feet"},{type:"minecraft:water_movement_efficiency",amount:1.0d,operation:"add_value",id:"ra_wires:heavy_boots",slot:"feet"}]"""
 
 	/** Gravity x4 in water: you sink at about 2 blocks a second, and still swim up when you jump. */
-	private const val HEAVY_GRAVITY = 3.0
+	private const val HEAVY_GRAVITY = 3f
 
 	val airTank = ItemSpec.fromSnbt(
 		"minecraft:iron_chestplate",
@@ -87,39 +103,30 @@ object DivingItems : PackPart {
 		pack.define(giveAirTank) { give(airTank, "Air Tank") }
 		pack.define(giveHeavyBoots) { give(heavyBoots, "Heavy Boots") }
 
-		// Not in any enchanting table, loot or trade tag: only the boots carry it. Raw JSON: see
-		// rawJson for what Kore cannot write here. The requirement is re-tested by the game each
-		// time the wearer's block position changes, which is when they step into or out of water.
-		pack.rawJson(Ns.WIRES, "enchantment", "heavy", """
-			{
-			  "description": "Heavy",
-			  "supported_items": "minecraft:iron_boots",
-			  "weight": 1,
-			  "max_level": 1,
-			  "min_cost": {"base": 1, "per_level_above_first": 0},
-			  "max_cost": {"base": 1, "per_level_above_first": 0},
-			  "anvil_cost": 8,
-			  "slots": ["feet"],
-			  "effects": {
-			    "minecraft:location_changed": [
-			      {
-			        "effect": {
-			          "type": "minecraft:attribute",
-			          "id": "ra_wires:heavy_boots_gravity",
-			          "attribute": "minecraft:gravity",
-			          "operation": "add_multiplied_base",
-			          "amount": $HEAVY_GRAVITY
-			        },
-			        "requirements": {
-			          "type": "minecraft:entity_properties",
-			          "entity": "this",
-			          "predicate": {"minecraft:flags": {"is_in_water": true}}
-			        }
-			      }
-			    ]
-			  }
+		// Not in any enchanting table, loot or trade tag: only the boots carry it. The requirement
+		// is re-tested by the game each time the wearer's block position changes, which is when
+		// they step into or out of water.
+		pack.enchantment("heavy") {
+			namespace = Ns.WIRES.id
+			description("Heavy")
+			supportedItems(Items.IRON_BOOTS)
+			minCost(1, 0)
+			maxCost(1, 0)
+			anvilCost = 8
+			slots(EquipmentSlot.FEET)
+			effects {
+				locationChanged {
+					attribute(
+						AttributeModifierArgument("heavy_boots_gravity", Ns.WIRES.id),
+						Attributes.GRAVITY,
+						AttributeModifierOperation.ADD_MULTIPLIED_BASE,
+					) {
+						amount(HEAVY_GRAVITY)
+						requirements { entityProperties { flags { isInWater = true } } }
+					}
+				}
 			}
-		""")
+		}
 
 		pack.shapedRecipe(Ns.WIRES, "air_tank", airTank.recipeResult(Items.IRON_CHESTPLATE), Unlock(Items.IRON_CHESTPLATE), RecipeCategory.EQUIPMENT) {
 			pattern("ICI", "BXB", " I ")

@@ -8,6 +8,7 @@ import io.github.ayfri.kore.commands.scoreboard.Operation
 import io.github.ayfri.kore.commands.scoreboard.scoreboard
 import io.github.ayfri.kore.commands.tag
 import io.github.ayfri.kore.features.predicates.providers.constant
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.predicates.providers.sub
 import io.github.ayfri.kore.functions.Function
 import ra.api.RaLib
@@ -16,7 +17,6 @@ import ra.core.Ra
 import ra.core.computeScore
 import ra.core.computeStorage
 import ra.core.define
-import ra.core.provider
 import ra.core.raw
 import ra.core.scoreOf
 import ra.core.storageOf
@@ -129,11 +129,11 @@ object Net {
 			raw("\$execute unless data storage ra:transport nets.n\$(id) run return 0")
 
 			val capPath = "nets.n\$(id).capacity"
-			computeStorage(TR, capPath, provider { sub(storageOf(TR, capPath), scoreOf("#leave_cap", Obj.TR_TMP)) })
+			computeStorage(TR, capPath, numberProvider { sub(storageOf(TR, capPath), scoreOf("#leave_cap", Obj.TR_TMP)) })
 
 			val nodesPath = "nets.n\$(id).nodes"
 			raw("\$execute unless data storage ra:transport $nodesPath run return 0")
-			computeScore("#leave_nodes", Obj.TR_TMP, provider { sub(storageOf(TR, nodesPath), constant(1)) }, storeInt(TR, nodesPath))
+			computeScore("#leave_nodes", Obj.TR_TMP, numberProvider { sub(storageOf(TR, nodesPath), constant(1)) }, storeInt(TR, nodesPath))
 			raw("\$execute if score #leave_nodes ${Obj.TR_TMP} matches ..0 run data remove storage ra:transport nets.n\$(id)")
 		}
 

@@ -2,6 +2,7 @@ package ra.modules.enchanting
 
 import io.github.ayfri.kore.features.predicates.providers.constant
 import io.github.ayfri.kore.features.predicates.providers.mul
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.predicates.providers.pow
 import io.github.ayfri.kore.features.recipes.types.key
 import io.github.ayfri.kore.features.recipes.types.pattern
@@ -39,7 +40,6 @@ import ra.core.computeScore
 import ra.core.define
 import ra.core.item.loreItem
 import ra.core.item.loreLine
-import ra.core.provider
 import ra.core.raw
 import ra.core.scoreOf
 import ra.core.storeInt
@@ -173,7 +173,7 @@ object BookUpgrader {
 		// price = base x 2^level, in one evaluation. The level is below the cap (at most 19), so
 		// it cannot overflow; if it ever did, /compute stores 0 and the guard refuses the book.
 		raw("execute store result score #up.base $T run function ${Settings.get.asId()} {key:\"$BASE_KEY\",default:$DEFAULT_BASE}")
-		computeScore("#up.price", T, provider { mul(scoreOf("#up.base", T), pow(constant(2), scoreOf("#up.lv", T))) }, storeInt(Storage.ENCHANT, "pay.amount"))
+		computeScore("#up.price", T, numberProvider { mul(scoreOf("#up.base", T), pow(constant(2), scoreOf("#up.lv", T))) }, storeInt(Storage.ENCHANT, "pay.amount"))
 		raw("execute store result entity @s data.status.price int 1 run scoreboard players get #up.price $T")
 		raw("execute if score #up.price $T matches ..0 run data modify entity @s data.status.state set value \"price out of range\"")
 		raw("execute if score #up.price $T matches ..0 run $cleanupRun")

@@ -6,6 +6,7 @@ import io.github.ayfri.kore.commands.function
 import io.github.ayfri.kore.commands.scoreboard.scoreboard
 import io.github.ayfri.kore.features.predicates.conditions.MatchBlock
 import io.github.ayfri.kore.features.predicates.providers.intNumberDispatcher
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.predicates.sub.blockPredicate
 import io.github.ayfri.kore.generated.Blocks
 import ra.api.Goggles
@@ -13,7 +14,6 @@ import ra.core.COMPUTE_BLOCK_HERE
 import ra.core.computeScore
 import ra.core.defineProvider
 import ra.core.namedProvider
-import ra.core.provider
 import ra.core.Ns
 import ra.core.PackPart
 import ra.core.Ra
@@ -44,7 +44,7 @@ object SolarPanel : PackPart {
 	val EU = namedProvider(Ns.WIRES, "blocks/solar_panel/eu")
 
 	override fun Ra.register() {
-		pack.defineProvider(EU, provider {
+		pack.defineProvider(EU, numberProvider {
 			intNumberDispatcher(0) {
 				for ((power, eu) in CURVE)
 					case(MatchBlock(blockPredicate(Blocks.DAYLIGHT_DETECTOR) { state = mapOf("power" to "$power") }), eu)

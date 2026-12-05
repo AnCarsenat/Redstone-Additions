@@ -3,6 +3,7 @@ package ra.modules.jetpacks.flight
 import io.github.ayfri.kore.commands.function
 import io.github.ayfri.kore.features.predicates.providers.coerceIn
 import io.github.ayfri.kore.features.predicates.providers.floorDiv
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.predicates.providers.plus
 import io.github.ayfri.kore.features.predicates.providers.unaryMinus
 import io.github.ayfri.kore.functions.Function
@@ -13,7 +14,6 @@ import ra.core.Ra
 import ra.core.Storage
 import ra.core.computeScore
 import ra.core.define
-import ra.core.provider
 import ra.core.raw
 import ra.core.ref
 import ra.core.scoreOf
@@ -69,10 +69,10 @@ object Gauge {
 		// all shows at least one).
 		computeScore(
 			"#jp.pct", t,
-			provider { (-thisScoreOf(Jp.FUEL).floorDiv(TICKS_PER_COAL / 100) + 100).coerceIn(0, 100) },
+			numberProvider { (-thisScoreOf(Jp.FUEL).floorDiv(TICKS_PER_COAL / 100) + 100).coerceIn(0, 100) },
 			source = COMPUTE_SELF,
 		)
-		computeScore("#jp.seg", t, provider { (scoreOf("#jp.pct", t) + (100 / SEGMENTS - 1)).floorDiv(100 / SEGMENTS) })
+		computeScore("#jp.seg", t, numberProvider { (scoreOf("#jp.pct", t) + (100 / SEGMENTS - 1)).floorDiv(100 / SEGMENTS) })
 
 		// `clear ... 0` counts without taking anything.
 		raw("execute store result score #jp.coal $t run clear @s minecraft:coal 0")

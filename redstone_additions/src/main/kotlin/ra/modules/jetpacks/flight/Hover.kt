@@ -1,8 +1,8 @@
 package ra.modules.jetpacks.flight
 
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import ra.core.COMPUTE_SELF
 import ra.core.computeScore
-import ra.core.provider
 import ra.core.scoreOf
 import ra.core.thisScoreOf
 import io.github.ayfri.kore.arguments.maths.vec3
@@ -76,7 +76,7 @@ object Hover {
 		raw("execute store result score #jp.y $t run data get entity @s Pos[1] 1000")
 		// No previous sample on the first airborne tick: the score is ABSENT, and the provider's
 		// fallback reads this tick's height instead, so the first speed measured is zero.
-		computeScore("#jp.dy", t, provider { scoreOf("#jp.y", t) - thisScoreOf(Jp.Y, fallback = scoreOf("#jp.y", t)) }, source = COMPUTE_SELF)
+		computeScore("#jp.dy", t, numberProvider { scoreOf("#jp.y", t) - thisScoreOf(Jp.Y, fallback = scoreOf("#jp.y", t)) }, source = COMPUTE_SELF)
 		raw("scoreboard players operation @s ${Jp.Y} = #jp.y $t")
 
 		raw("execute store result score @s ${Obj.PITCH} run data get entity @s Rotation[1] 1")

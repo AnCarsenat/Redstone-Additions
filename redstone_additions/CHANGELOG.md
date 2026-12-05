@@ -8,6 +8,23 @@
 
 ### For contributors
 
+- **Kore SNAPSHOT** (#199). The Kore library is now `2.28.0-26.3-SNAPSHOT` (Kore master, from
+  the Sonatype snapshot repository); the Gradle plugin stays on `2.28.0-26.3`, which has no
+  snapshot (`kore` and `kore-plugin` in `gradle/libs.versions.toml`). The workarounds for the
+  Kore bugs it fixes are gone, and the generated pack is the same as before:
+  - the Heavy Boots enchantment (`ra_wires:heavy`) is built with Kore's `enchantment { }` and
+    `locationChanged { attribute(...) }` instead of hand-written JSON; `ra/core/RawJson.kt`, and
+    its cast into `DataPack.generators`, are removed;
+  - recipe results and item predicates use the typed `itemName`, `customData`, `entityData`,
+    `itemModel` and `enchantmentGlintOverride` components instead of `CustomComponent` raw NBT
+    (`CustomBlock.blockItemComponents`, the Wires and multiblock base recipes, the jetpack fit
+    modifiers, the Capture Net and unlock advancements). Lore built as NBT and `ItemSpec`'s SNBT
+    components stay `CustomComponent`s;
+  - `/compute` providers are built with Kore's public `numberProvider { }`; our `provider { }`
+    and `floatProvider { }` (and the private scope object behind them) are removed;
+  - `ra_lib:safe/number` builds its storage provider with `numberProvider { intStorage(...) }`
+    instead of SNBT text.
+
 ## [v6.0.3] - 2026-11-11 - Automation, farms, rails and sound
 
 Six new modules (Automation, Security, Railworks, Audio, Farming, Displays),

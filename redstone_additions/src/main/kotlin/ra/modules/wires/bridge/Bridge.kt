@@ -5,11 +5,10 @@ import io.github.ayfri.kore.features.predicates.providers.floorDiv
 import io.github.ayfri.kore.features.predicates.providers.min
 import io.github.ayfri.kore.features.predicates.providers.div
 import io.github.ayfri.kore.features.predicates.providers.fromInt
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.predicates.providers.sub
 import ra.core.computeScore
 import ra.core.computeScoreScaled
-import ra.core.floatProvider
-import ra.core.provider
 import ra.core.scoreOf
 import io.github.ayfri.kore.arguments.types.literals.literal
 import io.github.ayfri.kore.arguments.types.literals.self
@@ -55,7 +54,7 @@ object Bridge : PackPart {
 	private val MOVE = namedProvider(Ns.WIRES, "bridge/move")
 
 	override fun Ra.register() {
-		pack.defineProvider(MOVE, provider {
+		pack.defineProvider(MOVE, numberProvider {
 			min(
 				scoreOf("#prop", "ra.temp"),
 				scoreOf("#br.src_amount", "ra.wires.tmp"),
@@ -103,7 +102,7 @@ object Bridge : PackPart {
 			scoreboard.players.set(literal("#br.fill"), "ra.wires.tmp", 0)
 			computeScoreScaled(
 				"#br.fill", "ra.wires.tmp",
-				floatProvider { div(fromInt(scoreOf("#net_amount", "ra.tr.tmp")), fromInt(scoreOf("#net_capacity", "ra.tr.tmp"))) },
+				numberProvider { div(fromInt(scoreOf("#net_amount", "ra.tr.tmp")), fromInt(scoreOf("#net_capacity", "ra.tr.tmp"))) },
 				scale = 10000,
 				chain = "if score #net_capacity ra.tr.tmp matches 1..",
 			)

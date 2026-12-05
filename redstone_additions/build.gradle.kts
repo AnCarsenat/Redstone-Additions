@@ -7,6 +7,10 @@ plugins {
 
 repositories {
 	mavenCentral()
+	// Kore's SNAPSHOT library (gradle/libs.versions.toml).
+	maven("https://central.sonatype.com/repository/maven-snapshots/") {
+		mavenContent { snapshotsOnly() }
+	}
 }
 
 dependencies {

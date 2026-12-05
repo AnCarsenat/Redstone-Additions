@@ -1,7 +1,10 @@
 package ra.modules.wires
 
 import io.github.ayfri.kore.arguments.components.item.CustomComponent
+import io.github.ayfri.kore.arguments.components.item.customData
+import io.github.ayfri.kore.arguments.components.item.entityData
 import io.github.ayfri.kore.arguments.components.item.itemModel
+import io.github.ayfri.kore.arguments.components.item.itemName
 import io.github.ayfri.kore.arguments.types.resources.ItemArgument
 import io.github.ayfri.kore.features.itemmodifiers.functions.setCount
 import io.github.ayfri.kore.features.itemmodifiers.itemModifier
@@ -14,7 +17,6 @@ import io.github.ayfri.kore.utils.nbt
 import io.github.ayfri.kore.utils.set
 import net.benwoodworth.knbt.NbtCompound
 import net.benwoodworth.knbt.NbtList
-import net.benwoodworth.knbt.NbtString
 import ra.core.GiveBundle
 import ra.core.Ns
 import ra.core.PackPart
@@ -248,12 +250,12 @@ object WiresBlocks : PackPart {
 		val b = it.block
 		val result = RecipeResult(Items.BAT_SPAWN_EGG) {
 			itemModel(b.model.substringAfter(':'), "minecraft")
-			// CustomComponent (raw NBT): Kore's typed item_name / custom_data / entity_data throw in JSON.
-			// Not blockItemComponents(): the lore goes between the name and custom_data.
-			this["item_name"] = CustomComponent(NbtString(b.name))
+			// Not blockItemComponents(): the lore goes between the name and custom_data. The lore is
+			// the same NBT list stackNbt() writes, hence a CustomComponent.
+			itemName(b.name)
 			if (it.lore.isNotEmpty()) this["lore"] = CustomComponent(loreNbt(it.lore))
-			this["custom_data"] = CustomComponent(nbt { this["ra"] = nbt { this[b.id] = true } })
-			this["entity_data"] = CustomComponent(b.entityDataNbt())
+			customData { this["ra"] = nbt { this[b.id] = true } }
+			entityData(b.entityDataNbt())
 		}
 		// Each unlock file named its ingredient criterion its own way; the names are kept, since a
 		// criterion name is how an advancement is granted or revoked by command.

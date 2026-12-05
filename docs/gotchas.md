@@ -2,28 +2,6 @@
 
 Things that cost time during the rewrite, with the symptom first so you can find them.
 
-## Item components in JSON
-
-**Symptom:** generation throws while writing a recipe:
-`SerializationException: No tag in stack for requested element`, or
-`NbtEncodingException: … Expected Encoder to be NbtEncoder, got … JsonTreeEncoder`.
-
-**Cause:** in Kore 2.28, the typed `itemName(...)`, `customData { }` and `entityData { }`
-components serialize only to SNBT. They work in `give` and `summon`, and throw inside a recipe
-result, which is JSON.
-
-**Fix:** set them as Kore's `CustomComponent`, which holds raw NBT and writes both formats:
-
-```kotlin
-this["item_name"] = CustomComponent(NbtString(name))
-this["custom_data"] = CustomComponent(nbt { this["ra"] = nbt { this[id] = true } })
-this["entity_data"] = CustomComponent(entityDataNbt())
-```
-
-`CustomBlock.blockItemComponents()` and `ItemSpec.applyTo()` already do. Keys go
-**without** the `minecraft:` prefix, or the same scope writes some components prefixed and some
-not.
-
 ## Generated types live only in the jar
 
 **Symptom:** `Unresolved reference 'RecipeArgument'` (or `AdvancementArgument`,
@@ -31,13 +9,13 @@ not.
 finds no declaration.
 
 **Cause:** these are generated from the game data at Kore's build time and only exist in the
-published jar.
+published jar (Kore's docs list where each kind lives).
 
 **Fix:** import them from `io.github.ayfri.kore.generated.*`
 (`io.github.ayfri.kore.generated.arguments.types.RecipeArgument`). To find a package:
 
 ```bash
-unzip -l ~/.gradle/caches/modules-2/files-2.1/io.github.ayfri.kore/kore-jvm/2.28.0-26.3/*/kore-jvm-2.28.0-26.3.jar | grep RecipeArgument
+unzip -l ~/.gradle/caches/modules-2/files-2.1/io.github.ayfri.kore/kore-jvm/*/*/kore-jvm-*.jar | grep RecipeArgument
 ```
 
 ## `lib/` and `build` in `.gitignore`
@@ -64,11 +42,12 @@ build or cache folder, run `git status --ignored` before you commit.
 
 ## `execute { run { … } }` with several commands
 
-Kore moves a multi-command `run { }` into its own function under `generated_scopes/`, named
-after a hash of its body, in the **pack's default namespace** (`redstone_additions`), which is
-not one of the pack's namespaces. Nothing in the pack does this today, and it should stay that
-way: those functions are invisible to `PackValidator` and impossible to find in game. When a
-`run` needs several commands, define a real function with `fn(...)` and call it.
+Kore moves a multi-command `run { }` into its own function, in the caller's namespace, under
+`generated_scopes/`, named after the caller and a hash of its body
+(`ra_gates:generated_scopes/tick_1a2b3c`). Older Kore put it in the pack's default namespace
+(`redstone_additions`); that is fixed. Nothing in the pack uses it today. A named function
+(`fn(...)`) is still easier to find in game and in a stack of `/function` calls, so prefer one
+when the body is more than a couple of lines.
 
 ## Commands Kore spells differently
 
@@ -76,7 +55,7 @@ way: those functions are invisible to `PackValidator` and impossible to find in 
 | --- | --- | --- |
 | `schedule(tick).replace(1.ticks)` | `schedule function ra:tick 1 replace` | yes: a unit-less time is ticks, `replace` is the default |
 | `tp(self(), vec3())` | `teleport @s ~ ~ ~` | yes |
-| `fill(from, to, block, filter)` | `fill … <block> replace <filter>` | — this **is** the replace form; there is no `FillOption.REPLACE` |
+| `fill(from, to, block, filter)` | `fill … <block> replace <filter>` | — the filtered form; `FillOption.REPLACE` is the unfiltered `fill … <block> replace` |
 | `vec3(-1, -1, -1).relative` | `~-1 ~-1 ~-1` | — |
 | a `Double` in `nbt { }` | `0.45d` | yes |
 | a `Boolean` in `nbt { }` | `1b` / `0b` | yes; SNBT `true` / `false` are bytes |

@@ -1,7 +1,10 @@
 package ra.core.block
 
 import io.github.ayfri.kore.arguments.components.ComponentsScope
+import io.github.ayfri.kore.arguments.components.item.customData
+import io.github.ayfri.kore.arguments.components.item.entityData
 import io.github.ayfri.kore.arguments.components.item.itemModel
+import io.github.ayfri.kore.arguments.components.item.itemName
 import io.github.ayfri.kore.arguments.types.resources.FunctionArgument
 import io.github.ayfri.kore.arguments.types.resources.ItemArgument
 import io.github.ayfri.kore.generated.Items
@@ -9,8 +12,6 @@ import io.github.ayfri.kore.utils.nbt
 import io.github.ayfri.kore.utils.set
 import net.benwoodworth.knbt.NbtCompound
 import net.benwoodworth.knbt.NbtList
-import net.benwoodworth.knbt.NbtString
-import io.github.ayfri.kore.arguments.components.item.CustomComponent
 import ra.core.Ns
 import ra.core.Tag
 import ra.core.ref
@@ -65,11 +66,9 @@ data class CustomBlock(
 	/** The item components every copy of this block's item carries, in one place. */
 	fun ComponentsScope.blockItemComponents() {
 		itemModel(model.substringAfter(':'), model.substringBefore(':', "minecraft"))
-		// CustomComponent (raw NBT), because this same scope becomes a recipe result's JSON and Kore's
-		// typed item_name / custom_data / entity_data only serialize to SNBT (2.28: they throw).
-		this["item_name"] = CustomComponent(NbtString(name))
-		this["custom_data"] = CustomComponent(nbt { this["ra"] = nbt { this[id] = true } })
-		this["entity_data"] = CustomComponent(entityDataNbt())
+		itemName(name)
+		customData { this["ra"] = nbt { this[id] = true } }
+		entityData(entityDataNbt())
 	}
 
 

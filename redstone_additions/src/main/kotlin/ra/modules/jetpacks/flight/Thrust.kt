@@ -1,10 +1,10 @@
 package ra.modules.jetpacks.flight
 
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import ra.core.COMPUTE_SELF
 import ra.core.computeScore
 import ra.core.defineProvider
 import ra.core.namedProvider
-import ra.core.provider
 import ra.core.scoreOf
 import ra.core.storeDouble
 import ra.core.thisScoreOf
@@ -63,7 +63,7 @@ object Thrust {
 
 	/** One axis of the smoothing: [v] the smoothed speed, [last] last tick's sample, [pos] this tick's (on `ra.temp`). */
 	private fun smoothed(pos: String, last: String, v: String) =
-		provider { (thisScoreOf(v) * 3 + (temp(pos) - thisScoreOf(last, fallback = temp(pos)))).floorDiv(4) }
+		numberProvider { (thisScoreOf(v) * 3 + (temp(pos) - thisScoreOf(last, fallback = temp(pos)))).floorDiv(4) }
 
 	fun Ra.registerThrust() {
 		pack.defineProvider(SMOOTH_X, smoothed("#jp.px", Jp.X, Jp.VX))
@@ -158,7 +158,7 @@ object Thrust {
 			computeScore(
 				m, t,
 				ThrustRamp.scaled(
-					provider { max(min((thisScoreOf(v) * temp("#jp.cfg.k")).floorDiv(100), temp("#jp.cfg.cap")), -temp("#jp.cfg.cap")) },
+					numberProvider { max(min((thisScoreOf(v) * temp("#jp.cfg.k")).floorDiv(100), temp("#jp.cfg.cap")), -temp("#jp.cfg.cap")) },
 					thisScoreOf(Jp.RAMP),
 				),
 				storeDouble(Storage.JETPACKS, arg, 0.001),
@@ -169,7 +169,7 @@ object Thrust {
 		// Sprinting on the spot still measures a delta of nearly nothing. Below a couple of
 		// centimetres a tick the push is not felt, but it IS still a teleport, so under the
 		// threshold do nothing at all.
-		computeScore("#jp.moving", t, provider { max(abs(temp("#jp.mx")), abs(temp("#jp.mz"))) })
+		computeScore("#jp.moving", t, numberProvider { max(abs(temp("#jp.mx")), abs(temp("#jp.mz"))) })
 		raw("execute unless score #jp.moving $t > #jp.cfg.dead $t run return 0")
 
 		function(thrustPush, Storage.JETPACKS, "push")

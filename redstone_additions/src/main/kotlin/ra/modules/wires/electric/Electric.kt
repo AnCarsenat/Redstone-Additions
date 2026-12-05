@@ -1,8 +1,8 @@
 package ra.modules.wires.electric
 
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.predicates.providers.sub
 import ra.core.computeScore
-import ra.core.provider
 import ra.core.scoreOf
 import io.github.ayfri.kore.arguments.types.literals.literal
 import io.github.ayfri.kore.arguments.types.literals.self
@@ -224,7 +224,7 @@ object Electric : PackPart {
 			raw("execute store result score #eu.prev ra.wires.tmp run data get entity @s data.data.last_eu 1")
 			computeScore(
 				"#eu.delta", "ra.wires.tmp",
-				provider { sub(scoreOf("#net_amount", "ra.tr.tmp"), scoreOf("#eu.prev", "ra.wires.tmp")) },
+				numberProvider { sub(scoreOf("#net_amount", "ra.tr.tmp"), scoreOf("#eu.prev", "ra.wires.tmp")) },
 				chain = "store result entity @s data.status.trend int 1",
 			)
 			raw("execute store result entity @s data.data.last_eu int 1 run scoreboard players get #net_amount ra.tr.tmp")

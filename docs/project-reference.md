@@ -27,7 +27,7 @@ grep -rn '"wrench/init_registry"\|"tools/wrench/init_registry"' src/main/kotlin
 | `core/Ids.kt` | `Obj` (objectives), `Tag` (entity tags), `Storage` (`storage ra:*`) shared by more than one part |
 | `core/Fn.kt` | `ref`, `define`, `fn`, `raw`, `hook` |
 | `core/Ra.kt` | `PackPart`, `GameplayModule`, `TagRoute`, `WrenchCycle`, `GiveBundle`, the `Ra` registry, `afterAllParts` |
-| `core/PackValidator.kt` | Generation-time checks: calls to undefined functions, macro lines without a variable, empty item summons, load-time chat lines that ignore the load-message setting |
+| `core/PackValidator.kt` | Generation-time checks Kore's validation lacks: old `function:`/`condition:` keys and `block_state:{Name:}` in SNBT, empty item summons, load-time chat lines that ignore the load-message setting, named providers without a file |
 | `core/Exec.kt` | `executeRun`, `executeReturnRun`, `executeStoreRun`, `callWith`, `returnRun`, `macroCall`: calls behind a vanilla-text chain, the function still a value |
 | `core/Messages.kt` | `RA_CHAT_PREFIX`, `raMessage`, `LoadMessages`, `loadMessage` (a load-time line gated on "Show the load message"), `loadNotice` (a load-time warning shown regardless), `moduleLoaded`, `registeredLine`, `blockRegisterMessage` |
 | `core/Scores.kt` | `ensureScore` (start a score only when it has none) |

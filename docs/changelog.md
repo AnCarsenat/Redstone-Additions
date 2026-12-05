@@ -36,6 +36,18 @@ This page mirrors key datapack milestones from the main project changelog.
 - `docs/gotchas.md`: "Item components in JSON" is removed (fixed in Kore); the `execute { run { } }`
   entry says where Kore now puts the generated function (the caller's namespace), and the `fill`
   row mentions `FillOption.REPLACE`.
+- **Kore's validation** (#200), every rule an error: command syntax against the 26.3 command
+  tree, `$` lines without a variable, references the pack never defines, objectives used but
+  never created, unknown command words and unknown `minecraft:` ids (`configuration {
+  validation { } }` in `ra/RedstoneAdditions.kt`). It found one thing: the Input Data Handler's
+  menu uses the objective `ra.input_handler.action`, which the pack never creates (deliberately
+  off since beet, see `ra.hub.Load`); its three functions are left out of that one rule with a
+  comment. `PackValidator` drops the checks Kore now makes (undefined function calls, function
+  tag entries and advancement rewards; macro lines without a variable; an `if/unless function`
+  ending a command; a `playsound` pitch above 2.0) and keeps the rest: old `function:` /
+  `condition:` keys and `block_state:{Name:}` in SNBT, item summons without an `Item`, ungated
+  load messages, named providers without a file. `-Pra.strict=false` now turns Kore's
+  `undefined-reference` into warnings.
 
 ## [v6.0.3] - 2026-11-11 - Automation, farms, rails and sound
 

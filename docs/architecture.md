@@ -15,7 +15,8 @@ flowchart LR
     D --> E["parts, in order: register()"]
     E --> F["afterAllParts actions"]
     F --> G[PackValidator]
-    G --> H["generate() → build/kore/redstone_additions"]
+    G --> V["Kore validation"]
+    V --> H["generate() → build/kore/redstone_additions"]
 ```
 
 ## Entry point
@@ -178,7 +179,7 @@ function(RaLib.Util.property, nbt { this["name"] = "delay"; this["default"] = 20
 | --- | --- |
 | Other namespaces, part of a library's public surface | `ra/api/LibApi.kt` (`RaLib`, `MultiblockLib`) or `ra/api/ToolsApi.kt` (`Goggles`, `Tools`, `Hub`, `Settings`, `ModulesApi`) |
 | Only the owning part | Next to its definition (`val process = block.fn("process")`, `WrenchRegistry`) |
-| Another part, but not worth a public API | That part keeps a private `ref` to the same path. The owner must define it at exactly that path; `PackValidator` catches it if not. |
+| Another part, but not worth a public API | That part keeps a private `ref` to the same path. The owner must define it at exactly that path; Kore's validation (`undefined-reference`) catches it if not. |
 
 ## Lifecycle
 

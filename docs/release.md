@@ -96,7 +96,7 @@ The workflow, step by step:
 | Set up JDK 25, Gradle | `actions/setup-java` (Temurin 25), `gradle/actions/setup-gradle` | |
 | Resolve version | the tag without its `v`, or the manual-run input | the value has characters other than letters, digits, dots, hyphens |
 | Check version | compares it with `version` in `redstone_additions/gradle.properties` | they differ |
-| Build with Kore | `./gradlew koreBuild` in `redstone_additions/` — strict | any call to an undefined function |
+| Build with Kore | `./gradlew koreBuild` in `redstone_additions/` — strict | any problem Kore's validation or `PackValidator` reports |
 | Publish | `modrinth_publish.py`: checks `gradle.properties` and the built `pack.mcmeta` again, takes the `## [vX.Y.Z]` section of `redstone_additions/CHANGELOG.md` as release notes, zips `build/kore/redstone_additions/`, builds the jar, uploads both | the description lacks `vX.Y.Z`; the changelog has no `## [vX.Y.Z]` heading; `MODRINTH_TOKEN` is unset |
 | Upload packages | keeps both files as a workflow artifact | |
 

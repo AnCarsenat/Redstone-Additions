@@ -120,8 +120,8 @@ skipped with a warning, not a failure. See Kore's
 1. Edit Kotlin under `redstone_additions/src/main/kotlin/ra/`.
 2. `./gradlew koreRun -Pworld --continuous` keeps the world in sync.
 3. `/reload` in game and test.
-4. Strict mode (the default) fails the build on a call to a function the pack never defines;
-   read the list it prints. `-Pra.strict=false` turns it into a warning for half-written work.
+4. The build fails on any problem Kore's validation or `PackValidator` finds (see [Getting Started](getting-started.md));
+   read the list it prints. `-Pra.strict=false` turns undefined references into warnings for half-written work.
 
 Read [Architecture](architecture.md) for the model (parts, the `Ra` registry, load and tick
 order) and [Conventions](conventions.md) before writing Kotlin. [Kore Gotchas](gotchas.md) lists

@@ -170,7 +170,8 @@ all-or-nothing.
 
 Key functions:
 
-- `ra_lib:transport/tick` — rebuilds networks when the topology changed
+- `ra_lib:transport/tick` — rebuilds networks when the topology changed. Its own
+  `#minecraft:tick` entry, so it has its own command budget and runs before `ra:tick`
 - `ra_lib:transport/net/join`, `rejoin`, `leave` — membership
 - `ra_lib:transport/net/offer`, `take`, `read` — contents
 - `ra_lib:transport/update_connection_status` — neighbour count for visuals
@@ -306,6 +307,9 @@ A rebuild now works on a **scope**:
   rebuild's (a claimed node counted twice, a kept network clamped). `running:1b`
   is set for the length of a rebuild; `transport/tick` finding it still set asks
   for another rebuild, which takes in the nodes the cut left on network 0.
+  Since 6.0.4 `transport/tick` is its own `#minecraft:tick` entry, with its own
+  budget of `max_command_sequence_length` commands, so a cut stops only the
+  rebuild: the module ticks, the Goggles and the menus run as usual.
 - **Held back.** A network in scope with a loaded node standing next to a chunk
   that is not loaded — or in one — may continue out of view. `rebuild/edge`
   tests the node's own position and its four horizontal sides with `execute if

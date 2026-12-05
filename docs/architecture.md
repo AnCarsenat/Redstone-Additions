@@ -203,26 +203,39 @@ Hooked into `#minecraft:load` by Hub (`ra/hub/Load.kt`). In order:
     setting. Every module's "loaded!" line (step 5) carries the same gate; see
     [Load messages are gated](gotchas.md#load-messages-are-gated).
 
+### `#minecraft:tick`
+
+Three entries, in this order (`ra/hub/Tick.kt`). The game runs `#minecraft:tick` before the
+scheduled functions of the same tick, so all three run before `ra:tick`. Each entry of a function
+tag is a separate call with its own budget of `max_command_sequence_length` commands (65,536 by
+default), so a rebuild too big for one tick only cuts itself, never the module ticks (#42).
+
+1. `ra_settings:purge/tick`: after an admin purge, removes markers from before it as their chunks
+   load, before anything else sees them.
+2. `ra_migrations:entities`: custom blocks saved by an older version, migrated before anything
+   reads them (see [Migrations](#migrations)).
+3. `ra_lib:transport/tick`: debounced network rebuild.
+
+Until 6.0.4 these three were steps of `ra:tick`. Unlike `ra:tick`, they also run in the tick of a
+`/reload`, right after `#minecraft:load`.
+
 ### `ra:tick`
 
 Rescheduled every tick by itself, not run from `#minecraft:tick` (`ra/hub/Tick.kt`). In order:
 
 1. `schedule function ra:tick 1t replace`. **First**, so a tick cut short by
-   `maxCommandChainLength` has already scheduled the next one; at the end, the cut took the
+   `max_command_sequence_length` has already scheduled the next one; at the end, the cut took the
    reschedule with it and the pack stopped until `/reload`.
 2. Tool "active" tag cleanup (`cdh`, `dh`, `wrench`, `clip`, `meter`, `remote`, `pager`, `lens`).
-3. `ra_migrations:entities`: custom blocks saved by an older version, migrated before anything
-   below reads them (see [Migrations](#migrations)).
-4. `ra_settings:tick`: per-player defaults, menu clicks. Early, because module ticks filter
+3. `ra_settings:tick`: per-player defaults, menu clicks. Early, because module ticks filter
    sounds and particles on those scores.
-5. `ra_lib:transport/tick`: debounced network rebuild.
-6. `ra_lib:input/tick`: input sessions.
-7. `ra:tools/data_handler/tick`.
-8. `ra_settings:input_tick`: **after** `input/tick`, so a form finished this tick is seen this tick.
-9. `ra:placement/detect_bats`: the placement router.
-10. Every module's `tick`, in `modules` order.
-11. `ra:tools/goggles/tick`, which also runs the Goggles Lens menu (`/trigger ra.goggles`).
-12. Tool menu triggers: hold timers, `enable` / `reset` of `ra.wrench`, `ra.dh.action`,
+4. `ra_lib:input/tick`: input sessions.
+5. `ra:tools/data_handler/tick`.
+6. `ra_settings:input_tick`: **after** `input/tick`, so a form finished this tick is seen this tick.
+7. `ra:placement/detect_bats`: the placement router.
+8. Every module's `tick`, in `modules` order.
+9. `ra:tools/goggles/tick`, which also runs the Goggles Lens menu (`/trigger ra.goggles`).
+10. Tool menu triggers: hold timers, `enable` / `reset` of `ra.wrench`, `ra.dh.action`,
     `ra.edit_type`, then `ra:tools/wrench/menu_action` for players who clicked.
 
 The order is load-bearing; [How It Works](how-it-works.md#2-tick-orchestration) explains the

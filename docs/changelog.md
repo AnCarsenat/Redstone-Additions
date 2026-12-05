@@ -8,6 +8,13 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### Fixed
 
+- **A transport rebuild too big for one tick no longer stops the rest of the pack** (#42). The
+  rebuild (`ra_lib:transport/tick`) now runs as its own `#minecraft:tick` entry, with its own
+  budget of `max_command_sequence_length` commands, instead of inside `ra:tick`. Before, a rebuild
+  cut by the limit also skipped every machine, the Goggles and the menus for that tick, one tick in
+  five until the rebuild succeeded. The purge clean-up and the migration pass moved with it, in the
+  same order, so they still run before the rebuild; all three still run before the module ticks.
+
 ### For contributors
 
 - **Kore SNAPSHOT** (#199). The Kore library is now `2.28.0-26.3-SNAPSHOT` (Kore master, from

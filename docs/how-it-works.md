@@ -42,10 +42,14 @@ Responsibilities:
 
 ## 2) Tick Orchestration
 
+Before it, three functions run from `#minecraft:tick`, each with its own command budget: the
+purge clean-up, the migration pass and the transport rebuild (`ra_lib:transport/tick`). A
+rebuild too big for one tick therefore cannot stop anything else.
+
 `ra:tick` is scheduled every tick and acts as the orchestrator:
 
 1. Re-schedules itself (`schedule function ra:tick 1t`), first, so a tick cut short by
-   `maxCommandChainLength` still schedules the next one.
+   `max_command_sequence_length` still schedules the next one.
 2. Clears stale click/active tool tags.
 3. Runs modular input sessions (`ra_lib:input/tick`).
 4. Runs Data Handler action/pending processing (`ra:tools/data_handler/tick`).

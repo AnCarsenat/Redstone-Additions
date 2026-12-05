@@ -33,7 +33,11 @@ import io.github.ayfri.kore.arguments.numbers.ticks
 /** `ra:load`, run by `#minecraft:load`. Initializes scoreboards, libraries and every module. */
 internal val load = ref(Ns.RA, "load")
 
-/** `ra:tick`. Not in `#minecraft:tick`: it reschedules itself, see [registerTick]. */
+/**
+ * `ra:tick`. Not in `#minecraft:tick`: it reschedules itself, see [registerTick]. The purge
+ * clean-up, the migration pass and the transport rebuild are in `#minecraft:tick`, each with its
+ * own command budget, and run before it.
+ */
 internal val tick = ref(Ns.RA, "tick")
 
 // Tool menu objectives. Shared with ra:tools, which reads and resets them.

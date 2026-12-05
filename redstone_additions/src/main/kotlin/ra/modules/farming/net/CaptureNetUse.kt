@@ -110,7 +110,7 @@ internal object CaptureNetUse {
 
 	fun Ra.registerCaptureNetUse() {
 		val netItem = itemStackPredicate(Items.RABBIT_HIDE) {
-			components { itemModel(CaptureNet.MODEL.substringAfter(":")) }
+			components { itemModel(CaptureNet.MODEL.substringAfter(":"), CaptureNet.MODEL.substringBefore(":")) }
 		}
 		val useAdv = pack.advancement("capture_net/use") {
 			namespace = Ns.FARMING.id

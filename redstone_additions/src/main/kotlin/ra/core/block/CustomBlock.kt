@@ -11,7 +11,6 @@ import io.github.ayfri.kore.generated.Items
 import io.github.ayfri.kore.utils.nbt
 import io.github.ayfri.kore.utils.set
 import net.benwoodworth.knbt.NbtCompound
-import net.benwoodworth.knbt.NbtList
 import ra.core.Ns
 import ra.core.Tag
 import ra.core.ref

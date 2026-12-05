@@ -26,6 +26,9 @@ This page mirrors key datapack milestones from the main project changelog.
     and `floatProvider { }` (and the private scope object behind them) are removed;
   - `ra_lib:safe/number` builds its storage provider with `numberProvider { intStorage(...) }`
     instead of SNBT text.
+- `docs/gotchas.md`: "Item components in JSON" is removed (fixed in Kore); the `execute { run { } }`
+  entry says where Kore now puts the generated function (the caller's namespace), and the `fill`
+  row mentions `FillOption.REPLACE`.
 
 ## [v6.0.3] - 2026-11-11 - Automation, farms, rails and sound
 

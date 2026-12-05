@@ -201,7 +201,9 @@ internal object Scope {
 			raw("\$execute store result score #full_n ${Obj.TR_TMP} if entity @e[type=marker,tag=${TrTag.NODE},scores={${Obj.TR_NET}=\$(id)}]")
 			raw("scoreboard players set #full_skip ${Obj.TR_TMP} 0")
 			function(fullSame, TR, "rb.fb")
-			raw("execute if score #full_skip ${Obj.TR_TMP} matches 1 run return 0")
+			// A skipped network still costs a few commands and selector scans: one node off the
+			// budget, so a world of thousands of tiny networks is still worked through in batches.
+			raw("execute if score #full_skip ${Obj.TR_TMP} matches 1 run return run scoreboard players remove #full_budget ${Obj.TR_TMP} 1")
 			raw("scoreboard players operation #full_budget ${Obj.TR_TMP} -= #full_n ${Obj.TR_TMP}")
 			raw("\$tag @e[type=marker,tag=${TrTag.NODE},scores={${Obj.TR_NET}=\$(id)}] add ${TrTag.SCOPE}")
 		}
@@ -209,9 +211,12 @@ internal object Scope {
 		// `full_same {id}`, internal: #full_skip 1 when network <id> has visibly not changed since
 		// its record was written. All of these must hold:
 		//
-		// - the record exists, has no `rootless` flag, and one of its loaded nodes is the root. A
-		//   network without a loaded root needs the rebuild to give it one before its contents can be
-		//   parked anywhere;
+		// - the record exists, has no `rootless` flag, and exactly one of its loaded nodes is the
+		//   root. A network without a loaded root needs the rebuild to give it one before its
+		//   contents can be parked anywhere, and one with two needs it to keep only one;
+		// - the record is sound: not a nameless total (a non-zero `amount` with no `media[0]`, which only a
+		//   rebuild clears, see rebuild/snapshot_read) and not holding more than its capacity
+		//   (which only a rebuild clamps);
 		// - the loaded node count (#full_n, from full_one) equals the record's `nodes`;
 		// - the loaded nodes' capacities (ra.tr.cap) add up to the record's `capacity`.
 		//
@@ -222,8 +227,8 @@ internal object Scope {
 		// keeps the count. Breaking a block with the pack off leaves its marker, which the block's own
 		// tick removes (and names the network in `dirtyq`) once the pack is back, so that case is
 		// caught anyway; what the count alone misses is markers added or removed by commands or world
-		// editing tools. Comparing capacity too catches any swap between node types (a pipe for a
-		// tank, a wire for a battery). A same-type swap that also keeps the count still goes
+		// editing tools. Comparing capacity too catches a swap between node types of different
+		// capacity (a pipe for a tank, a wire for a battery). A swap between equal capacities that also keeps the count still goes
 		// unnoticed until the next break in that network or the next load where something differs:
 		// until then the network may hold a split that is not applied, and its parts share one pool,
 		// exactly as for a network that reached out of view. Nothing is lost.
@@ -235,12 +240,17 @@ internal object Scope {
 			raw("scoreboard players set #full_rn ${Obj.TR_TMP} -1")
 			raw("\$execute store result score #full_rn ${Obj.TR_TMP} run data get storage ra:transport nets.n\$(id).nodes")
 			raw("execute unless score #full_n ${Obj.TR_TMP} = #full_rn ${Obj.TR_TMP} run return 0")
-			raw("\$execute unless entity @e[type=marker,tag=${TrTag.ROOT},scores={${Obj.TR_NET}=\$(id)},limit=1] run return 0")
+			raw("\$execute store result score #full_roots ${Obj.TR_TMP} if entity @e[type=marker,tag=${TrTag.ROOT},scores={${Obj.TR_NET}=\$(id)}]")
+			raw("execute unless score #full_roots ${Obj.TR_TMP} matches 1 run return 0")
+			raw("\$execute unless data storage ra:transport nets.n\$(id){amount:0} unless data storage ra:transport nets.n\$(id).media[0] run return 0")
 			raw("scoreboard players set #full_cap ${Obj.TR_TMP} 0")
 			raw("\$scoreboard players operation #full_cap ${Obj.TR_TMP} += @e[type=marker,tag=${TrTag.NODE},scores={${Obj.TR_NET}=\$(id)}] ${Obj.TR_CAP}")
 			raw("scoreboard players set #full_rc ${Obj.TR_TMP} -1")
 			raw("\$execute store result score #full_rc ${Obj.TR_TMP} run data get storage ra:transport nets.n\$(id).capacity")
 			raw("execute unless score #full_cap ${Obj.TR_TMP} = #full_rc ${Obj.TR_TMP} run return 0")
+			raw("scoreboard players set #full_ra ${Obj.TR_TMP} 0")
+			raw("\$execute store result score #full_ra ${Obj.TR_TMP} run data get storage ra:transport nets.n\$(id).amount")
+			raw("execute if score #full_ra ${Obj.TR_TMP} > #full_rc ${Obj.TR_TMP} run return 0")
 			raw("scoreboard players set #full_skip ${Obj.TR_TMP} 1")
 		}
 

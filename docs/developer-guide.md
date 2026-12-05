@@ -302,15 +302,17 @@ A rebuild now works on a **scope**:
   limit and was left half rebuilt.
 - **Unchanged networks are skipped on load** (since 6.0.4). `rebuild/full_one`
   first asks `rebuild/full_same`: when the network's record has no `rootless`
-  flag, a loaded root, a `nodes` count equal to its loaded node count and a
-  `capacity` equal to the sum of its loaded nodes' `ra.tr.cap`, it is left out
-  of scope and costs nothing off the batch budget. Equal counts also mean it is
-  wholly loaded. Blocks broken while the pack was off are caught anyway (their
-  marker stays and the block tick's break check names the network in `dirtyq`);
-  the capacity test catches markers swapped between node types by commands or
-  world editors. Only a swap of same-type nodes that keeps the count goes
-  unnoticed until the next change in that network; until then a split it made
-  is not applied and its parts share one pool, as for a network held back.
+  flag, exactly one loaded root, no nameless total (non-zero `amount` without
+  `media[0]`), no more `amount` than `capacity`, a `nodes` count equal to its
+  loaded node count and a `capacity` equal to the sum of its loaded nodes'
+  `ra.tr.cap`, it is left out of scope and costs one node off the batch budget.
+  Equal counts also mean it is wholly loaded. Blocks broken while the pack was
+  off are caught anyway (their marker stays and the block tick's break check
+  names the network in `dirtyq`); the capacity test catches markers swapped by
+  commands or world editors between node types of different capacity. Only a
+  swap between equal capacities that keeps the count goes unnoticed until the
+  next change in that network; until then a split it made is not applied and its
+  parts share one pool, as for a network held back.
 - **A cut rebuild** (the command limit stopped it) is recovered from. Every
   rebuild starts by removing `ra.tr.scope`, `ra.tr.claimed`, `ra.tr.fresh`,
   `ra.tr.frontier` and `ra.tr.wave` from every marker, since none of them means

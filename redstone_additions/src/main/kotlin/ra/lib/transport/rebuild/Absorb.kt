@@ -10,6 +10,7 @@ import io.github.ayfri.kore.commands.scoreboard.Operation
 import io.github.ayfri.kore.commands.scoreboard.scoreboard
 import io.github.ayfri.kore.features.predicates.providers.add
 import io.github.ayfri.kore.features.predicates.providers.constant
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import ra.core.macroCall
 import ra.core.snbt
 import ra.lib.transport.net.Read
@@ -17,7 +18,6 @@ import ra.core.Obj
 import ra.core.Ra
 import ra.core.computeScore
 import ra.core.computeStorage
-import ra.core.provider
 import ra.core.scoreOf
 import ra.core.storageOf
 import ra.core.storeInt
@@ -57,7 +57,7 @@ internal object Absorb {
 
 			for ((key, node) in listOf("capacity" to "#node_cap", "amount" to "#node_carry")) {
 				val path = "nets.n\$(id).$key"
-				computeStorage(TR, path, provider { add(storageOf(TR, path), scoreOf(node, Obj.TR_TMP)) })
+				computeStorage(TR, path, numberProvider { add(storageOf(TR, path), scoreOf(node, Obj.TR_TMP)) })
 			}
 
 			// The node count net/leave_record uses to tell "last node gone" from "rest out of view".
@@ -65,7 +65,7 @@ internal object Absorb {
 			// existed would otherwise start at 1 with the rest of its nodes unknown, and the next
 			// leave would delete a network that still has nodes.
 			val nodes = "nets.n\$(id).nodes"
-			raw("\$execute if data storage ra:transport $nodes run data modify storage ra:transport $nodes set compute default integer ${provider { add(storageOf(TR, nodes), constant(1)) }.snbt()}")
+			raw("\$execute if data storage ra:transport $nodes run data modify storage ra:transport $nodes set compute default integer ${numberProvider { add(storageOf(TR, nodes), constant(1)) }.snbt()}")
 		}
 
 		// Internal: fold one node's carried contents into the network it landed in, medium by
@@ -143,7 +143,7 @@ internal object Absorb {
 			}
 
 			val path = "nets.n\$(id).amounts.\$(m)"
-			computeScore("#abs.cur", Obj.TR_TMP, provider { add(storageOf(TR, path), scoreOf("#abs.a", Obj.TR_TMP)) }, storeInt(TR, path))
+			computeScore("#abs.cur", Obj.TR_TMP, numberProvider { add(storageOf(TR, path), scoreOf("#abs.a", Obj.TR_TMP)) }, storeInt(TR, path))
 			raw("\$execute if score #abs.cur ${Obj.TR_TMP} <= #abs.a ${Obj.TR_TMP} run data modify storage ra:transport nets.n\$(id).media append value {m:\"\$(m)\"}")
 
 			raw("\$data modify storage ra:transport nets.n\$(id).medium set from storage ra:transport nets.n\$(id).media[0].m")

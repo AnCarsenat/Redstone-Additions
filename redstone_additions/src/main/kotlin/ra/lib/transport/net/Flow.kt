@@ -10,6 +10,7 @@ import io.github.ayfri.kore.commands.scoreboard.Operation
 import io.github.ayfri.kore.commands.scoreboard.scoreboard
 import io.github.ayfri.kore.features.predicates.providers.add
 import io.github.ayfri.kore.features.predicates.providers.min
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.predicates.providers.sub
 import io.github.ayfri.kore.functions.Function
 import ra.api.RaLib
@@ -17,7 +18,6 @@ import ra.core.Obj
 import ra.core.Ra
 import ra.core.computeScore
 import ra.core.computeStorage
-import ra.core.provider
 import ra.core.scoreOf
 import ra.core.storageOf
 import ra.core.storeInt
@@ -110,7 +110,7 @@ object Flow {
 		// network makes the free space 0 or less, so want comes out 0 or less and the guard below
 		// refuses the offer -- the same outcome the separate `free <= 0` test used to give.
 		raw("\$scoreboard players set #net_want ${Obj.TR_TMP} \$(amount)")
-		computeScore("#net_want", Obj.TR_TMP, provider {
+		computeScore("#net_want", Obj.TR_TMP, numberProvider {
 			min(wantP, sub(scoreOf("#net_capacity", Obj.TR_TMP), scoreOf("#net_amount", Obj.TR_TMP)))
 		})
 		returnIfNothingWanted()
@@ -132,10 +132,10 @@ object Flow {
 	 * network for the first time.
 	 */
 	private fun Function.offerWrite() {
-		computeStorage(TR, "nets.n\$(id).amount", provider { add(storageOf(TR, "nets.n\$(id).amount"), wantP) })
+		computeStorage(TR, "nets.n\$(id).amount", numberProvider { add(storageOf(TR, "nets.n\$(id).amount"), wantP) })
 
 		val medPath = "nets.n\$(id).amounts.\$(medium)"
-		computeScore("#net_med", Obj.TR_TMP, provider { add(storageOf(TR, medPath), wantP) }, storeInt(TR, medPath))
+		computeScore("#net_med", Obj.TR_TMP, numberProvider { add(storageOf(TR, medPath), wantP) }, storeInt(TR, medPath))
 
 		// First arrival of this medium: give it a place in the enumeration order. The list is
 		// compounds rather than bare strings so that a medium can be removed by value when it runs
@@ -161,7 +161,7 @@ object Flow {
 	 */
 	private fun Function.countMetered(key: String) {
 		val path = "nets.n\$(id).$key"
-		computeStorage(TR, path, provider { add(storageOf(TR, path), wantP) }, chain = "if data storage ra:transport nets.n\$(id).meter")
+		computeStorage(TR, path, numberProvider { add(storageOf(TR, path), wantP) }, chain = "if data storage ra:transport nets.n\$(id).meter")
 	}
 
 	/**
@@ -182,7 +182,7 @@ object Flow {
 		// want = min(amount, what the network holds of this medium). A medium it does not hold
 		// reads as 0, so want comes out 0 and the guard below refuses the take.
 		raw("\$scoreboard players set #net_want ${Obj.TR_TMP} \$(amount)")
-		computeScore("#net_want", Obj.TR_TMP, provider { min(wantP, storageOf(TR, "cur.amounts.\$(medium)")) })
+		computeScore("#net_want", Obj.TR_TMP, numberProvider { min(wantP, storageOf(TR, "cur.amounts.\$(medium)")) })
 		returnIfNothingWanted()
 
 		commit(takeWrite)
@@ -199,12 +199,12 @@ object Flow {
 	 */
 	private fun Function.takeWrite() {
 		val amountPath = "nets.n\$(id).amount"
-		computeScore("#net_new", Obj.TR_TMP, provider { sub(storageOf(TR, amountPath), wantP) }, storeInt(TR, amountPath))
+		computeScore("#net_new", Obj.TR_TMP, numberProvider { sub(storageOf(TR, amountPath), wantP) }, storeInt(TR, amountPath))
 
 		// Written unconditionally and then removed when it has run out, rather than written only
 		// when something is left: the end state is the same and it saves re-reading the score.
 		val medPath = "nets.n\$(id).amounts.\$(medium)"
-		computeScore("#net_med", Obj.TR_TMP, provider { sub(storageOf(TR, medPath), wantP) }, storeInt(TR, medPath))
+		computeScore("#net_med", Obj.TR_TMP, numberProvider { sub(storageOf(TR, medPath), wantP) }, storeInt(TR, medPath))
 		raw("\$execute if score #net_med ${Obj.TR_TMP} matches ..0 run data remove storage ra:transport nets.n\$(id).amounts.\$(medium)")
 		raw("\$execute if score #net_med ${Obj.TR_TMP} matches ..0 run data remove storage ra:transport nets.n\$(id).media[{m:\"\$(medium)\"}]")
 

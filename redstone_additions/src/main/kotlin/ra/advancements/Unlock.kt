@@ -2,6 +2,7 @@ package ra.advancements
 
 import io.github.ayfri.kore.DataPack
 import io.github.ayfri.kore.arguments.components.item.CustomComponent
+import io.github.ayfri.kore.arguments.components.item.customData
 import io.github.ayfri.kore.arguments.components.matchers.customData
 import io.github.ayfri.kore.arguments.types.resources.ItemArgument
 import io.github.ayfri.kore.arguments.types.resources.ModelArgument
@@ -100,7 +101,7 @@ internal fun DataPack.unlock(u: Unlock) = advancement(u.path) {
 				items = listOf(u.item)
 				when (val m = u.match) {
 					Match.Plain -> Unit
-					is Match.Exact -> components { this["custom_data"] = CustomComponent(nbt { this["ra"] = m.ra }) }
+					is Match.Exact -> components { customData { this["ra"] = m.ra } }
 					is Match.Partial -> predicates { customData { this["ra"] = m.ra } }
 					is Match.Components -> components { for ((k, v) in m.values) this[k] = CustomComponent(v) }
 				}

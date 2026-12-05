@@ -1,7 +1,10 @@
 package ra.modules.multiblock.blocks
 
 import io.github.ayfri.kore.arguments.components.item.CustomComponent
+import io.github.ayfri.kore.arguments.components.item.customData
+import io.github.ayfri.kore.arguments.components.item.entityData
 import io.github.ayfri.kore.arguments.components.item.itemModel
+import io.github.ayfri.kore.arguments.components.item.itemName
 import io.github.ayfri.kore.arguments.maths.Axes
 import io.github.ayfri.kore.arguments.maths.vec3
 import io.github.ayfri.kore.arguments.numbers.ranges.rangeOrDoubleEnd
@@ -19,7 +22,6 @@ import io.github.ayfri.kore.features.recipes.types.pattern
 import io.github.ayfri.kore.functions.Function
 import io.github.ayfri.kore.generated.EntityTypes
 import io.github.ayfri.kore.generated.Items
-import net.benwoodworth.knbt.NbtString
 import ra.api.MultiblockLib
 import ra.api.RaLib
 import ra.core.Ns
@@ -150,14 +152,13 @@ object Bases {
 	}
 
 	private fun Ra.recipe(t: BaseTier) {
-		// CustomComponent (raw NBT): Kore's typed item_name / lore / custom_data / entity_data
-		// only serialize to SNBT and throw inside a recipe's JSON.
+		// The lore is the NBT list the item stack also uses ([BaseTier.loreNbt]), hence a CustomComponent.
 		val result = RecipeResult(Items.BAT_SPAWN_EGG) {
 			itemModel(t.blockId.substringAfter(':'), "minecraft")
-			this["item_name"] = CustomComponent(NbtString(t.name))
+			itemName(t.name)
 			this["lore"] = CustomComponent(t.loreNbt())
-			this["custom_data"] = CustomComponent(t.customDataNbt())
-			this["entity_data"] = CustomComponent(t.entityDataNbt())
+			customData(t.customDataNbt())
+			entityData(t.entityDataNbt())
 		}
 		// count = null: the beet recipes left the count out.
 		pack.shapedRecipe(Ns.MULTIBLOCK, "${t.tier}_base", result, Unlock(t.unlockedBy), RecipeCategory.MISC, count = null) {

@@ -1,6 +1,6 @@
 package ra.modules.farming.net
 
-import io.github.ayfri.kore.arguments.components.item.CustomComponent
+import io.github.ayfri.kore.arguments.components.item.itemModel
 import io.github.ayfri.kore.features.advancements.advancement
 import io.github.ayfri.kore.features.advancements.criteria
 import io.github.ayfri.kore.features.advancements.rewards
@@ -11,7 +11,6 @@ import io.github.ayfri.kore.features.predicates.sub.itemStackPredicate
 import io.github.ayfri.kore.functions.Function
 import io.github.ayfri.kore.generated.Items
 import io.github.ayfri.kore.generated.arguments.types.AdvancementArgument
-import net.benwoodworth.knbt.NbtString
 import ra.api.RaLib
 import ra.core.Ns
 import ra.core.Obj
@@ -111,7 +110,7 @@ internal object CaptureNetUse {
 
 	fun Ra.registerCaptureNetUse() {
 		val netItem = itemStackPredicate(Items.RABBIT_HIDE) {
-			components { this["item_model"] = CustomComponent(NbtString(CaptureNet.MODEL)) }
+			components { itemModel(CaptureNet.MODEL.substringAfter(":"), CaptureNet.MODEL.substringBefore(":")) }
 		}
 		val useAdv = pack.advancement("capture_net/use") {
 			namespace = Ns.FARMING.id

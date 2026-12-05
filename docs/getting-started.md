@@ -13,9 +13,13 @@ Gradle, and Gradle downloads Kotlin, Kore and the Kore Gradle plugin, at the ver
 
 ```toml
 [versions]
-kore = "2.28.0-26.3"   # Kore 2.28.0, targeting Minecraft 26.3
+kore = "2.28.0-26.3-SNAPSHOT"   # the Kore library: 2.28.0's snapshot, targeting Minecraft 26.3
+kore-plugin = "2.28.0-26.3"     # the Kore Gradle plugin, which has no snapshot
 kotlin = "2.4.20"
 ```
+
+The SNAPSHOT comes from `https://central.sonatype.com/repository/maven-snapshots/` (declared in
+`build.gradle.kts`). When Kore 2.28.x is released, both go back to that one version.
 
 ## Building
 

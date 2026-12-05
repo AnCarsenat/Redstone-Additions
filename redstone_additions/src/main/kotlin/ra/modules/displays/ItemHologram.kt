@@ -2,6 +2,7 @@ package ra.modules.displays
 
 import io.github.ayfri.kore.arguments.types.resources.FunctionArgument
 import io.github.ayfri.kore.commands.function
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.recipes.types.key
 import io.github.ayfri.kore.features.recipes.types.pattern
 import io.github.ayfri.kore.functions.Function
@@ -34,7 +35,6 @@ import ra.core.define
 import ra.core.executeRun
 import ra.core.item.loreItem
 import ra.core.item.loreLine
-import ra.core.provider
 import ra.core.raw
 import ra.core.scoreOf
 import ra.modules.displays.DisplayEntities.killDisplays
@@ -254,7 +254,7 @@ object ItemHologram : DisplayBlock {
 	/** One 90-degree step towards the phase of the game time. As the marker, at it. */
 	private fun Function.spin() {
 		raw("execute store result score $PHASE $T run time query gametime")
-		computeScore(PHASE, T, provider { scoreOf(PHASE, T).floorDiv(DisplayPoll.PERIOD).floorMod(8) })
+		computeScore(PHASE, T, numberProvider { scoreOf(PHASE, T).floorDiv(DisplayPoll.PERIOD).floorMod(8) })
 		for (p in 0 until 8) {
 			val half = Math.toRadians(p * 45.0)
 			val q = "[0f,${f(sin(half))}f,0f,${f(cos(half))}f]"

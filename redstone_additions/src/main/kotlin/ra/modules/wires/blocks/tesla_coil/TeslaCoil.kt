@@ -8,6 +8,7 @@ import io.github.ayfri.kore.features.predicates.providers.constant
 import io.github.ayfri.kore.features.predicates.providers.floorDiv
 import io.github.ayfri.kore.features.predicates.providers.min
 import io.github.ayfri.kore.features.predicates.providers.mul
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.tags.entityTypeTag
 import io.github.ayfri.kore.functions.Function
 import io.github.ayfri.kore.generated.EntityTypes
@@ -29,7 +30,6 @@ import ra.core.block.soundListenersSel
 import ra.core.computeScore
 import ra.core.define
 import ra.core.executeRun
-import ra.core.provider
 import ra.core.raw
 import ra.core.ref
 import ra.core.scoreOf
@@ -190,7 +190,7 @@ object TeslaCoil : PackPart {
 		function(RaLib.Transport.Net.read)
 		raw("execute if score #net_amount ra.tr.tmp < #tc.cost $T run return run data modify entity @s data.status.coil set value \"No EU\"")
 
-		computeScore("#tc.n", T, provider { min(floorDiv(scoreOf("#net_amount", "ra.tr.tmp"), scoreOf("#tc.cost", T)), constant(MAX_TARGETS)) },
+		computeScore("#tc.n", T, numberProvider { min(floorDiv(scoreOf("#net_amount", "ra.tr.tmp"), scoreOf("#tc.cost", T)), constant(MAX_TARGETS)) },
 			"store result storage ra:wires tc.n int 1")
 		readProperty("damage", default = DEFAULT_DAMAGE, min = 1)
 		raw("execute if score #prop ra.temp matches ${MAX_DAMAGE + 1}.. run scoreboard players set #prop ra.temp $MAX_DAMAGE")
@@ -198,7 +198,7 @@ object TeslaCoil : PackPart {
 		function(zap, Storage.WIRES, "tc")
 
 		// Pay for the mobs hit, in one take: n was what the grid could cover, so this is covered.
-		computeScore("#tc.pay", T, provider { mul(scoreOf("#tc.hit", T), scoreOf("#tc.cost", T)) },
+		computeScore("#tc.pay", T, numberProvider { mul(scoreOf("#tc.hit", T), scoreOf("#tc.cost", T)) },
 			"store result storage ra:wires eu.amount int 1")
 		executeRun("if score #tc.pay $T matches 1..", EuApi.takeEu, "with storage ra:wires eu")
 

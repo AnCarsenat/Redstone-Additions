@@ -31,11 +31,7 @@ import ra.core.item.ItemSpec
  * recipe), rewarding the recipe.
  */
 
-/**
- * What a recipe produces: the result [item] and the components written on it. Components go in
- * as raw NBT (`CustomComponent`), because Kore's typed item_name / custom_data / entity_data only
- * serialize to SNBT and throw in a recipe's JSON.
- */
+/** What a recipe produces: the result [item] and the components written on it. */
 class RecipeResult(val item: ItemArgument, val components: ComponentsScope.() -> Unit)
 
 /** The block's egg, with exactly the components of [CustomBlock.item]. */

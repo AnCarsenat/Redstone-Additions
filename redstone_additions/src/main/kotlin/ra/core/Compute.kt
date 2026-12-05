@@ -6,7 +6,7 @@ import io.github.ayfri.kore.features.contextproviders.ContextIntProviderFile
 import io.github.ayfri.kore.features.predicates.providers.ContextFloatProvider
 import io.github.ayfri.kore.features.predicates.providers.ContextIntProvider
 import io.github.ayfri.kore.features.predicates.providers.ContextIntProviderReference
-import io.github.ayfri.kore.features.predicates.providers.NumberProviderScope
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.predicates.providers.fixedScore
 import io.github.ayfri.kore.features.predicates.providers.intStorage
 import io.github.ayfri.kore.features.predicates.providers.score
@@ -23,7 +23,7 @@ import io.github.ayfri.kore.utils.encodeToDataPackSnbt
  * does the whole sum in one evaluation: `{type:"minecraft:add",inputs:[<storage>,<score>]}`.
  *
  * Providers are Kore's typed ones ([ContextIntProvider], combined with `min`, `sub`, `add`... in
- * a [NumberProviderScope] or with Kore's operators); this file only names the two leaves every
+ * Kore's `numberProvider { }` or with its operators); this file only names the two leaves every
  * caller needs and writes the two commands that consume a provider. The provider is rendered to
  * its SNBT text, so it can sit in a macro line: a storage path holding `$(id)` is just a string
  * field, and the `$` prefix is added whenever the line contains a `$(`.
@@ -43,7 +43,7 @@ import io.github.ayfri.kore.utils.encodeToDataPackSnbt
  * and `floorMod`, not `div` and `mod`.
  *
  * A product that can leave 32 bits (a ratio scaled up before dividing) belongs in a float
- * provider instead: [floatProvider] and [computeScoreScaled].
+ * provider instead: Kore's `numberProvider { }` returning a float provider, and [computeScoreScaled].
  *
  * NAMED PROVIDERS
  * A formula used in more than one place is written once, as a `context_int_provider` file
@@ -54,34 +54,25 @@ import io.github.ayfri.kore.utils.encodeToDataPackSnbt
  * whose storage path holds `$(id)` stays inline.
  */
 
-/** Kore's own scope object is internal; the provider functions only need a receiver. */
-private object Scope : NumberProviderScope
-
-/** Builds a provider with Kore's provider functions in scope: `provider { min(a, b) }`. */
-fun provider(block: NumberProviderScope.() -> ContextIntProvider): ContextIntProvider = Scope.block()
-
-/** Builds a float provider the same way: `floatProvider { div(fromInt(a), fromInt(b)) }`. */
-fun floatProvider(block: NumberProviderScope.() -> ContextFloatProvider): ContextFloatProvider = Scope.block()
-
 /**
  * The score of a fake player, `{type:"minecraft:score",target:{type:"minecraft:fixed",name:"#x"},score:"<objective>"}`.
  * [fallback] is what an absent score reads as (0 when omitted).
  */
 fun scoreOf(holder: String, objective: String, fallback: ContextIntProvider? = null): ContextIntProvider =
-	Scope.score(objective, fixedScore(holder), fallback)
+	numberProvider { score(objective, fixedScore(holder), fallback) }
 
 /** [scoreOf] with a constant fallback. */
-fun scoreOf(holder: String, objective: String, fallback: Int): ContextIntProvider = Scope.score(objective, fixedScore(holder), fallback)
+fun scoreOf(holder: String, objective: String, fallback: Int): ContextIntProvider = numberProvider { score(objective, fixedScore(holder), fallback) }
 
 /**
  * The score of the entity the compute runs for (`compute entity <e>`, see [COMPUTE_SELF]),
  * `{type:"minecraft:score",target:{type:"minecraft:context",target:this},score:"<objective>"}`.
  */
 fun thisScoreOf(objective: String, fallback: ContextIntProvider? = null): ContextIntProvider =
-	Scope.score(objective, EntityTarget.THIS, fallback)
+	numberProvider { score(objective, EntityTarget.THIS, fallback) }
 
 /** An int read from storage, `{type:"minecraft:storage",storage:"ra:x",path:"<path>"}`. [path] may hold macro arguments. */
-fun storageOf(storage: Argument, path: String): ContextIntProvider = Scope.intStorage(storage.asString(), path)
+fun storageOf(storage: Argument, path: String): ContextIntProvider = numberProvider { intStorage(storage.asString(), path) }
 
 /**
  * The provider as the SNBT text a command takes. Rendered here rather than through Kore's

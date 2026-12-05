@@ -1,11 +1,12 @@
 package ra.modules.jetpacks.kit
 
 import io.github.ayfri.kore.arguments.components.item.CustomComponent
+import io.github.ayfri.kore.arguments.components.item.customData
+import io.github.ayfri.kore.arguments.components.item.enchantmentGlintOverride
 import io.github.ayfri.kore.features.itemmodifiers.functions.setComponents
 import io.github.ayfri.kore.features.itemmodifiers.itemModifier
 import ra.core.Ns
 import ra.core.Ra
-import ra.core.item.SByte
 import ra.core.item.SList
 import ra.core.item.SStr
 import ra.core.item.flag
@@ -60,8 +61,8 @@ object FitModifiers {
 			pack.itemModifier("fit_${tier.id}_$n") {
 				namespace = Ns.JETPACKS.id
 				setComponents {
-					this["custom_data"] = CustomComponent(data.nbt())
-					this["enchantment_glint_override"] = CustomComponent(SByte(true).nbt())
+					customData(data.nbt())
+					enchantmentGlintOverride(true)
 					this["lore"] = CustomComponent(SList(lore).nbt())
 				}
 			}

@@ -5,12 +5,12 @@ import io.github.ayfri.kore.features.predicates.providers.coerceAtLeast
 import io.github.ayfri.kore.features.predicates.providers.coerceIn
 import io.github.ayfri.kore.features.predicates.providers.floorDiv
 import io.github.ayfri.kore.features.predicates.providers.minus
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.predicates.providers.plus
 import io.github.ayfri.kore.features.predicates.providers.times
 import io.github.ayfri.kore.features.predicates.providers.unaryMinus
 import ra.core.Ns
 import ra.core.namedProvider
-import ra.core.provider
 
 /**
  * THE THRUSTER'S EASING CURVE, IN ONE PLACE
@@ -43,17 +43,17 @@ object ThrustRamp {
 	const val MIN_STEP = 6
 
 	/** The throttle one tick closer to [FULL]. [cur] is the current throttle (absent reads as 0). */
-	fun up(cur: ContextIntProvider): ContextIntProvider = provider {
+	fun up(cur: ContextIntProvider): ContextIntProvider = numberProvider {
 		(cur + (-cur + FULL).floorDiv(4).coerceAtLeast(MIN_STEP)).coerceIn(0, FULL)
 	}
 
 	/** The throttle one tick closer to 0. */
-	fun down(cur: ContextIntProvider): ContextIntProvider = provider {
+	fun down(cur: ContextIntProvider): ContextIntProvider = numberProvider {
 		(cur - cur.floorDiv(4).coerceAtLeast(MIN_STEP)).coerceIn(0, FULL)
 	}
 
 	/** [push] (thousandths of a block) scaled by the throttle [ramp]. */
-	fun scaled(push: ContextIntProvider, ramp: ContextIntProvider): ContextIntProvider = provider {
+	fun scaled(push: ContextIntProvider, ramp: ContextIntProvider): ContextIntProvider = numberProvider {
 		(push * ramp).floorDiv(FULL)
 	}
 }

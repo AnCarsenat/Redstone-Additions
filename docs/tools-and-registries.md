@@ -421,7 +421,7 @@ stopped a vault matching its partner.
 
 Each tool item is one `ToolItem` (`tools/ToolItems.kt`): its id and an `ItemSpec.fromSnbt` with the
 base item and an ordered list of components as SNBT. From that one value come the `give` argument, the recipe result
-(`CustomComponent`s, see [Kore Gotchas](gotchas.md#item-components-in-json)) and the bundle
+(the SNBT parsed into Kore `CustomComponent`s, raw NBT) and the bundle
 entry. Most tools are a food with an endless `consumable`: `using_item` is the only advancement
 trigger that fires reliably on right-click whatever the player looks at, and only for an item
 the player can start using.

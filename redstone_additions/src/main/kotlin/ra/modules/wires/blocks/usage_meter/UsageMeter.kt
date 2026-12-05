@@ -11,6 +11,7 @@ import io.github.ayfri.kore.commands.tag
 import io.github.ayfri.kore.features.predicates.providers.add
 import io.github.ayfri.kore.features.predicates.providers.constant
 import io.github.ayfri.kore.features.predicates.providers.min
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.predicates.providers.sub
 import io.github.ayfri.kore.functions.Function
 import io.github.ayfri.kore.utils.toSnbt
@@ -30,7 +31,6 @@ import ra.core.block.textLine
 import ra.core.computeScore
 import ra.core.define
 import ra.core.executeRun
-import ra.core.provider
 import ra.core.raw
 import ra.core.ref
 import ra.core.scoreOf
@@ -200,7 +200,7 @@ object UsageMeter : PackPart {
 		raw("execute unless score #mt.ep $t = #mt.my $t run scoreboard players set #mt.last $t 0")
 		raw("execute unless data entity @s data.data.epoch run scoreboard players operation #mt.last $t = #mt.cur $t")
 
-		computeScore("#mt.d", t, provider { sub(scoreOf("#mt.cur", t), scoreOf("#mt.last", t)) })
+		computeScore("#mt.d", t, numberProvider { sub(scoreOf("#mt.cur", t), scoreOf("#mt.last", t)) })
 		raw("execute if score #mt.d $t matches ..-1 run scoreboard players add #mt.d $t $WRAP")
 		raw("execute if score #mt.d $t matches ..-1 run scoreboard players set #mt.d $t 0")
 		raw("execute if score #mt.d $t matches ${WRAP + 1}.. run scoreboard players set #mt.d $t $WRAP")
@@ -213,10 +213,10 @@ object UsageMeter : PackPart {
 		raw("execute store result entity @s data.data.epoch int 1 run scoreboard players get #mt.ep $t")
 
 		raw("execute store result score #mt.t $t run data get entity @s data.properties.total")
-		computeScore("#mt.t", t, provider { min(add(scoreOf("#mt.t", t), scoreOf("#mt.d", t)), constant(WRAP)) },
+		computeScore("#mt.t", t, numberProvider { min(add(scoreOf("#mt.t", t), scoreOf("#mt.d", t)), constant(WRAP)) },
 			"store result entity @s data.properties.total int 1")
 		raw("execute store result score #mt.p $t run data get entity @s data.data.progress")
-		computeScore("#mt.p", t, provider { min(add(scoreOf("#mt.p", t), scoreOf("#mt.d", t)), constant(WRAP)) },
+		computeScore("#mt.p", t, numberProvider { min(add(scoreOf("#mt.p", t), scoreOf("#mt.d", t)), constant(WRAP)) },
 			"store result entity @s data.data.progress int 1")
 
 		readProperty("every", default = DEFAULT_EVERY, min = 1)

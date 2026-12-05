@@ -76,7 +76,7 @@ can convert chains to typed builders file by file, with `compare_reference.py` p
 conversion changes nothing.
 
 **Arithmetic** of more than one step — a sum, a clamp, a storage read-modify-write — is one
-26.3 `/compute` built with `ra/core/Compute.kt` (`provider { }`, `scoreOf`, `storageOf`,
+26.3 `/compute` built with `ra/core/Compute.kt` (Kore's `numberProvider { }`, `scoreOf`, `storageOf`,
 `computeScore`, `computeInto`, `computeStorage`), not a chain of `scoreboard players operation`
 lines. Write constants as literals in the provider rather than as fake players set at load.
 Don't hand-write provider SNBT in `raw`, and don't use Kore's `compute { }` for it

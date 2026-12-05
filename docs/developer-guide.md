@@ -592,7 +592,7 @@ leaves and the commands that consume them:
 
 | Helper | Writes |
 | --- | --- |
-| `provider { … }` | a provider built with Kore's functions in scope: `provider { min(a, sub(b, c)) }` (Kore's `+`, `-`, `*`, unary `-` also work) |
+| `numberProvider { … }` (Kore) | a provider built with Kore's functions in scope: `numberProvider { min(a, sub(b, c)) }` (Kore's `+`, `-`, `*`, unary `-` also work) |
 | `scoreOf(holder, obj, fallback)` | `{type:"minecraft:score",target:{type:"minecraft:fixed",name:"#x"},score:"…"}` |
 | `thisScoreOf(obj)` | the score of the entity the compute runs for (use with `source = COMPUTE_SELF`, `compute entity @s`) |
 | `storageOf(storage, path)` | `{type:"minecraft:storage",storage:"ra:x",path:"…"}`; `path` may hold `$(id)` |
@@ -600,7 +600,7 @@ leaves and the commands that consume them:
 | `computeInto(store, value)` | the same with only the store you give it (`storeInt`, `storeDouble`) |
 | `computeStorage(storage, path, value)` | `data modify storage … <path> set compute default integer <value>` |
 | `namedProvider(ns, path)`, `pack.defineProvider(ref, value)` | a reference to `ns:path` and the `context_int_provider` file behind it, see *Named providers* below |
-| `floatProvider { … }`, `computeScoreScaled(holder, obj, value, scale)` | `compute default float <value> <scale>` into a score: the float result times `scale`, as an integer |
+| `numberProvider { … }` returning a float provider, `computeScoreScaled(holder, obj, value, scale)` | `compute default float <value> <scale>` into a score: the float result times `scale`, as an integer |
 
 `computeScore`, `computeInto` and `computeScoreScaled` take `chain` (execute subcommands placed
 before the stores, such as `if score #cap x matches 1..`) and `source` (`COMPUTE_DEFAULT`,
@@ -608,11 +608,11 @@ before the stores, such as `if score #cap x matches 1..`) and `source` (`COMPUTE
 
 ```kotlin
 // Usage meter: a difference, written to a score in one line
-computeScore("#mt.d", t, provider { sub(scoreOf("#mt.cur", t), scoreOf("#mt.last", t)) })
+computeScore("#mt.d", t, numberProvider { sub(scoreOf("#mt.cur", t), scoreOf("#mt.last", t)) })
 
 // Transport: add to a per-medium total in storage and keep a copy in a score (macro path)
 computeScore("#net_med", Obj.TR_TMP,
-    provider { add(storageOf(TR, medPath), wantP) }, storeInt(TR, medPath))
+    numberProvider { add(storageOf(TR, medPath), wantP) }, storeInt(TR, medPath))
 ```
 
 Rules that matter:
@@ -649,10 +649,10 @@ execute store result score #dr.free ra.wires.tmp run compute default integer ra_
 // Declare the reference where callers can reach it (an object val), write the file once
 // in the owning part's register(), and pass the reference wherever a provider goes.
 val free = namedProvider(Ns.LIB, "transport/net/free")
-pack.defineProvider(free, provider { sub(scoreOf("#net_capacity", Obj.TR_TMP), scoreOf("#net_amount", Obj.TR_TMP)) })
+pack.defineProvider(free, numberProvider { sub(scoreOf("#net_capacity", Obj.TR_TMP), scoreOf("#net_amount", Obj.TR_TMP)) })
 
 computeScore("#dr.free", "ra.wires.tmp", RaLib.Transport.Net.free)
-computeScore("#dr.pts", "ra.wires.tmp", provider { min(…, floorDiv(RaLib.Transport.Net.free, constant(100))) })
+computeScore("#dr.pts", "ra.wires.tmp", numberProvider { min(…, floorDiv(RaLib.Transport.Net.free, constant(100))) })
 ```
 
 At the top of a command the reference is written as the bare id; nested inside an inline provider

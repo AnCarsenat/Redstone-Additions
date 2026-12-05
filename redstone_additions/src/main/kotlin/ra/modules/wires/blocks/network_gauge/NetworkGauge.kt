@@ -11,6 +11,7 @@ import io.github.ayfri.kore.features.predicates.providers.constant
 import io.github.ayfri.kore.features.predicates.providers.div
 import io.github.ayfri.kore.features.predicates.providers.fromInt
 import io.github.ayfri.kore.features.predicates.providers.mul
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.functions.Function
 import io.github.ayfri.kore.utils.toSnbt
 import ra.core.Ns
@@ -23,7 +24,6 @@ import ra.core.block.targetPowerFill
 import ra.core.block.textLine
 import ra.core.computeScoreScaled
 import ra.core.define
-import ra.core.floatProvider
 import ra.core.raw
 import ra.core.ref
 import ra.core.scoreOf
@@ -113,7 +113,7 @@ object NetworkGauge : PackPart {
 		raw("scoreboard players set #rd.level ra.wires.tmp 0")
 		computeScoreScaled(
 			"#rd.level", "ra.wires.tmp",
-			floatProvider {
+			numberProvider {
 				ceil(div(mul(constant(15f), fromInt(scoreOf("#net_amount", "ra.tr.tmp"))), fromInt(scoreOf("#net_capacity", "ra.tr.tmp"))))
 			},
 			scale = 1,

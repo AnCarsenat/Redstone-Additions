@@ -53,9 +53,8 @@ The item is `minecraft:bat_spawn_egg` with `item_model`, `item_name`, `custom_da
 a silent, frozen, invulnerable bat with a hidden infinite invisibility effect, so it never shows
 while the block is placed. Its flags are spelled once, in `PlacementBat` (`core/block/PlacementBat.kt`);
 an egg written by hand puts `${PlacementBat.FLAGS}` after the bat's `Tags`.
-`item_name`, `custom_data` and `entity_data` are set as Kore `CustomComponent`s holding raw NBT,
-because Kore 2.28's typed versions cannot be written into a recipe's JSON
-([Kore Gotchas](gotchas.md#item-components-in-json)).
+The components are Kore's typed ones (`itemModel`, `itemName`, `customData`, `entityData`), the
+same scope serving the `give` argument and the recipe result's JSON.
 
 ## The helpers
 

@@ -46,15 +46,30 @@ example to see the validator's output again:
 
 ### Strict mode
 
-Every generation ends with `PackValidator` (`ra/core/PackValidator.kt`). It reads every line of
-every generated function and checks that each `function ns:path` and `function #ns:path` into
-one of the pack's namespaces points at a function or function tag the pack defines. Calls whose
-path contains a macro (`give_$(kit)_kit`) are skipped, since only the game can resolve them.
+Every generation ends with two sets of checks, and any problem fails the build:
 
-| Mode | Command | On an unresolved call |
+- **Kore's validation**, set up in `configuration { validation { } }` in
+  `ra/RedstoneAdditions.kt` with every rule an error: each command parsed against the 26.3
+  command tree (`command-syntax`, which also catches an `if/unless function` ending a command
+  and a `playsound` pitch above 2.0), `$` lines without a `$(variable)` (`macro`), calls and
+  uses of functions, tags, predicates, loot tables, item modifiers, recipes and advancements the
+  pack never defines (`undefined-reference`, macro-built paths skipped), objectives, teams and
+  bossbars used but never created (`undeclared-symbol`), unknown command words
+  (`unknown-command`) and unknown `minecraft:` ids (`unknown-vanilla-id`). See
+  [Kore's validation guide](https://kore.ayfri.com/docs/guides/validation).
+- **`PackValidator`** (`ra/core/PackValidator.kt`), for what Kore does not check: SNBT inside a
+  command (an inline item modifier or predicate still keyed `function:`/`condition:`, a display's
+  `block_state:{Name:…}`), item summons without an `Item`, load-time chat lines that ignore the
+  load-message setting, and named `/compute` providers without a file.
+
+A false positive is silenced on the one function or resource, with a comment saying why:
+`suppress(UndeclaredSymbolCheck)` inside the function's block, or a `# kore:ignore <rule>`
+comment line above the command.
+
+| Mode | Command | On a reference to something never defined |
 | --- | --- | --- |
 | strict (default) | `./gradlew koreBuild` | generation fails, listing every caller and missing target |
-| report | `./gradlew koreBuild -Pra.strict=false` | prints `[ra] N unresolved call(s), strict mode off:` and the list, then writes the pack |
+| report | `./gradlew koreBuild -Pra.strict=false` | logs them as warnings, then writes the pack |
 
 `-Pra.strict` reaches the generator as the `ra.strict` system property (see `build.gradle.kts`).
 Report mode is for work in progress: a half-written part can still be generated and compared.

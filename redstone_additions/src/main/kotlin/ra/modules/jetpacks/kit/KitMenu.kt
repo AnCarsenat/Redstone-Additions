@@ -153,7 +153,7 @@ object KitMenu {
 		raw("\$execute if entity @s[tag=ra.jp.mute_\$(kit)] run tag @s remove ra.jp.mute_\$(kit)")
 
 		// Hand the kit back. The beet pack wrote `$function ra_jetpacks:items/give_$(kit)_kit`;
-		// PackValidator cannot read a macro inside a function path and rejects that line, so the
+		// no build check can follow a macro inside a function path (a typo there fails in game only), so the
 		// kit is picked by its bit instead -- same function, same result.
 		raw("\$scoreboard players set #jp.rm ${Obj.TEMP} \$(bit)")
 		for (u in Kits.upgrades) execute {

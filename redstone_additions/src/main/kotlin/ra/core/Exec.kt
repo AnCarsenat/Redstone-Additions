@@ -10,7 +10,7 @@ import io.github.ayfri.kore.functions.Function
  * (`anchored eyes positioned ^ ^ ^2 unless data storage ...`) that the typed `execute { }`
  * builder writes three times longer than vanilla. These helpers keep the chain as text but take
  * the called function as a [FunctionArgument], so the call is still a checked value and never a
- * string: a typo is a compile error and a missing definition fails `PackValidator`.
+ * string: a typo is a compile error and a missing definition fails Kore's validation.
  *
  * Arguments ([args]) are written after the function id: `{k:v}`, or `with storage ra:x path`.
  */

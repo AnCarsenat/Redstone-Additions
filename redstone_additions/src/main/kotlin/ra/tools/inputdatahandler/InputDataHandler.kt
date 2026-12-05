@@ -6,6 +6,8 @@ import io.github.ayfri.kore.commands.function
 import io.github.ayfri.kore.commands.scoreboard.scoreboard
 import io.github.ayfri.kore.commands.tag
 import io.github.ayfri.kore.generated.arguments.types.AdvancementArgument
+import io.github.ayfri.kore.validation.checks.UndeclaredSymbolCheck
+import io.github.ayfri.kore.validation.suppress
 import ra.api.RaLib
 import ra.core.Obj
 import ra.core.Ra
@@ -49,8 +51,11 @@ object InputDataHandler {
 			function(showMenu)
 		}
 
-		// Non-OP trigger actions from the menu.
+		// Non-OP trigger actions from the menu. The objective ra.input_handler.action is not created
+		// and this tick is not called (see ra.hub.Load): the menu's buttons are off, as in beet. The
+		// three functions naming it are left out of Kore's undeclared-symbol check for that reason.
 		pack.define(tick) {
+			suppress(UndeclaredSymbolCheck)
 			// Every player may use the menu's trigger buttons.
 			raw("scoreboard players enable @a ra.input_handler.action")
 			executeRun("as @a[scores={ra.input_handler.action=1..}]", runAction)
@@ -58,6 +63,7 @@ object InputDataHandler {
 
 		// Run the selected menu action and re-enable the trigger.
 		pack.define(runAction) {
+			suppress(UndeclaredSymbolCheck)
 			val actions = listOf(testNumber, testText, poll, consume, RaLib.Input.cancel, showMenu)
 			actions.forEachIndexed { i, fn -> executeRun("if score @s ra.input_handler.action matches ${i + 1}", fn) }
 			scoreboard.players.set(self(), "ra.input_handler.action", 0)
@@ -65,6 +71,7 @@ object InputDataHandler {
 		}
 
 		pack.define(showMenu) {
+			suppress(UndeclaredSymbolCheck)
 			fun button(label: String, color: String, action: Int, hover: String) =
 				"""{text:"$label",color:"$color",click_event:{action:"run_command",command:"/trigger ra.input_handler.action set $action"},hover_event:{action:"show_text",value:"$hover"}}"""
 			raw("tellraw @s \"\"")

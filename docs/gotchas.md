@@ -80,8 +80,8 @@ to trigger a rebuild.
 A line starting with `$` must contain at least one `$(name)`. One that does not raises
 "No variables in macro" at load and Minecraft rejects the **whole function**, not just the
 line — how the Big Torch once shipped without its torch (the macro's only variable was replaced
-by a constant and the leftover `$` took the function down). `PackValidator` fails generation on
-such a line in strict and report mode alike, naming the function and line. Fix it by dropping
+by a constant and the leftover `$` took the function down). Kore's validation (`macro`) fails
+generation on such a line in strict and report mode alike, naming the function and line. Fix it by dropping
 the `$` (the line no longer needs to be a macro) or by putting the variable back.
 
 ## Every macro variable must be in the compound
@@ -95,9 +95,9 @@ branch, so every bool row's click failed and personal toggles never flipped.
 
 ## Calls through macros are unchecked
 
-`PackValidator` checks every `function ns:path` and `function #ns:tag` in the generated
-functions, every entry of the pack's function tags (unless marked `required: false`) and every
-advancement reward function. It skips any path containing a macro
+Kore's validation (`undefined-reference`) checks every `function ns:path` and `function #ns:tag`
+in the generated functions, every entry of the pack's function tags (unless marked
+`required: false`) and every advancement reward function. It skips any path containing a macro
 (`function ra_jetpacks:items/give_$(kit)_kit`), since only the game can resolve those. A typo
 there is caught in game only. Keep macro-built paths to the cases that need them, and list their
 possible values in a comment.

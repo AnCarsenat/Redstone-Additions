@@ -436,7 +436,7 @@ the shared `executeRun` / `executeReturnRun` / `callWith` of `ra.core` (`core/Ex
 
 The chain stays vanilla text because the typed `execute { }` builder writes these
 `anchored eyes positioned ^ ^ ^2 unless data storage …` chains three times longer; the called
-function is still a `FunctionArgument`, so `PackValidator` sees it.
+function is still written as `function <id>`, so Kore's validation checks it.
 
 ## Give bundles
 

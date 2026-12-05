@@ -30,7 +30,7 @@ import ra.hub.placement.detectBats
  * not refreshed this tick means the player stopped clicking. (The debug-only input handler's
  * pair stays disabled, as in beet.)
  */
-private val ACTIVE_TOOLS = listOf("cdh", "dh", "wrench", "clip", "meter", "remote", "pager", "lens")
+private val ACTIVE_TOOLS = listOf("cdh", "dh", "wrench", "clip", "meter", "remote", "pager", "lens", "input_handler")
 
 internal fun Ra.registerTick() {
 	// OWN TICK ENTRIES, BEFORE ra:tick. The game gives every function in #minecraft:tick, and every
@@ -68,6 +68,9 @@ internal fun Ra.registerTick() {
 		function(Settings.tick)
 
 		function(RaLib.Input.tick)
+
+		// The Input Data Handler menu's buttons.
+		function(ra.tools.inputdatahandler.InputDataHandler.tick)
 
 		// Non-OP input data handler actions.
 		function(Tools.DataHandler.tick)

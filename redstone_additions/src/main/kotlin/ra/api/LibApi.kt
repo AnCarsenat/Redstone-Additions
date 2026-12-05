@@ -10,7 +10,7 @@ import ra.core.ref
  * These objects are the contract between a library and its callers. The library defines each
  * function with `define(RaLib.Redstone.detect) { ... }`; callers write
  * `function(RaLib.Redstone.detect)`. Moving or renaming a function is one edit here, and
- * PackValidator fails the build if a reference has no definition.
+ * Kore's validation fails the build if a reference has no definition.
  *
  * Only cross-namespace entry points belong here. A library's private helpers stay private to its
  * package.

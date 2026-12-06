@@ -7,8 +7,8 @@ import io.github.ayfri.kore.commands.function
 import io.github.ayfri.kore.commands.scoreboard.scoreboard
 import io.github.ayfri.kore.commands.tag
 import ra.core.Admin
-import ra.core.Admin.overPlayerMax
-import ra.core.Admin.raiseMaxForAdmin
+import ra.core.Admin.adminBounds
+import ra.core.Admin.outsidePlayerRange
 import ra.core.Obj
 import ra.core.Ra
 import ra.core.Storage
@@ -67,6 +67,13 @@ object DataHandlerProps {
 	val askTypedNumber = tool("data_handler/props/ask_typed_number")
 	val writeNumber = tool("data_handler/props/write_number")
 	val writeText = tool("data_handler/props/write_text")
+
+	/**
+	 * {name}, after probe: 1, with the reason, when this player is not an admin and the declared
+	 * number's value is outside the players' range. Only an admin could have set it, and a player's
+	 * edit would undo it (ra.core.Admin, "Admin values survive"). The vec3 editor has its own.
+	 */
+	val adminSetNumber = tool("data_handler/props/admin_set_number")
 
 	/** #dh.type -> the word a guessed row and the debug line use. */
 	private val GUESS = listOf(0 to "text", 1 to "number", 2 to "bool", 3 to "list", 5 to "compound")
@@ -148,8 +155,8 @@ object DataHandlerProps {
 		//   #dh.lock  0 editable  1 read-only  2 admin only, and this player is not an admin
 		//             3 hidden from this player
 		//   #dh.hid   1 when declared invisible (an admin still sees it, marked)
-		//   #dh.min / #dh.max  a declared number's bounds (the max is admin_max for an admin, when
-		//             declared); the whole int range otherwise
+		//   #dh.min / #dh.max  a declared number's bounds for this player (an admin's are the
+		//             technical admin_min / admin_max); the whole int range otherwise
 		//   #dh.ao    1 when only an admin may change it (adminOnly, not waived by its setting)
 		// and storage ra:dh spec, the declaration itself (absent when guessed).
 		//
@@ -170,8 +177,8 @@ object DataHandlerProps {
 			raw("execute if data storage ra:dh spec.code store result score #dh.type $T run data get storage ra:dh spec.code")
 			raw("execute if data storage ra:dh spec.min store result score #dh.min $T run data get storage ra:dh spec.min")
 			raw("execute if data storage ra:dh spec.max store result score #dh.max $T run data get storage ra:dh spec.max")
-			// Admins bypass a range's player maximum, up to its admin_max (ra.core.Admin).
-			raiseMaxForAdmin("storage ra:dh spec", "#dh.max", T, "if score #dh.adm $T matches 1")
+			// Admins have no players' limits: only the technical bounds admin_min / admin_max (ra.core.Admin).
+			adminBounds("storage ra:dh spec", "#dh.min", "#dh.max", T, "if score #dh.adm $T matches 1")
 			raw("scoreboard players set #dh.vis $T 1")
 			raw("execute if data storage ra:dh spec.visible store result score #dh.vis $T run data get storage ra:dh spec.visible")
 			raw("execute if score #dh.vis $T matches 0 run scoreboard players set #dh.hid $T 1")
@@ -318,7 +325,22 @@ object DataHandlerProps {
 		// Text is copied, never parsed, so a number typed for a text property stays text. A list
 		// goes through DataHandlerList, a number or flag typed in the book through DataHandlerTypes;
 		// both check the value first.
+		pack.define(adminSetNumber) {
+			raw("execute if score #dh.adm $T matches 1 run return 0")
+			raw("execute unless score #dh.decl $T matches 1 run return 0")
+			raw("data remove storage ra:dh cur_v")
+			raw("\$data modify storage ra:dh cur_v set from storage ra:dh properties.\$(name)")
+			outsidePlayerRange("storage ra:dh spec", "storage ra:dh cur_v", "#dh.aov", T)
+			raw("data remove storage ra:dh cur_v")
+			raw("execute if score #dh.aov $T matches 0 run return 0")
+			raw("""${'$'}tellraw @s [$PREFIX,{text:"$(name)",color:"yellow"},{text:" was set by an admin, outside your range; only an admin can change it.",color:"red"}]""")
+			raw("playsound minecraft:block.note_block.bass block @s[scores={${Obj.USER_SOUND}=1..}] ~ ~ ~ 0.7 0.7")
+			raw("return 1")
+		}
+
 		pack.define(writeNumber) {
+			raw("execute store result score #dh.aset $T run function ${adminSetNumber.asId()} with storage ra:dh q")
+			raw("execute if score #dh.aset $T matches 1 run return 0")
 			raw("execute store result score #dh.v $T run data get storage ra:input consume.number")
 			raw("""execute unless score #dh.v $T >= #dh.min $T run return run function ${DataHandlerTypes.outOfRange.asId()}""")
 			raw("""execute unless score #dh.v $T <= #dh.max $T run return run function ${DataHandlerTypes.outOfRange.asId()}""")
@@ -365,7 +387,7 @@ object DataHandlerProps {
 		raw("execute if score #dh.ao $T matches 1 run data modify storage ra:dh q.admin_why set value \"${LOCK_REASON.getValue(2)}\"")
 		raw("data remove storage ra:dh cur")
 		raw("\$data modify storage ra:dh cur set from storage ra:dh properties.\$(name)")
-		overPlayerMax("storage ra:dh spec", "storage ra:dh cur", "#dh.aov", T)
+		outsidePlayerRange("storage ra:dh spec", "storage ra:dh cur", "#dh.aov", T)
 		raw("data remove storage ra:dh cur")
 		raw("execute if score #dh.aov $T matches 1 run data modify storage ra:dh q.admin set value \"${Admin.MARK}\"")
 		raw("execute if score #dh.aov $T matches 1 run data modify storage ra:dh q.admin_why set value \"${Admin.OVER_REASON}\"")

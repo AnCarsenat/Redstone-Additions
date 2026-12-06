@@ -61,6 +61,8 @@ object WaterWheel : PackPart {
 
 	const val DEFAULT_EU = 5
 	const val MAX_EU = 1000
+	/** Technical only (ra.core.Admin): EU x flowing blocks (8 at most) x PERIOD goes through /compute, which cancels past 32 bits. */
+	const val ADMIN_MAX_EU = 10_000_000
 	const val CAPACITY = 1000
 
 	private const val T = "ra.wires.tmp"
@@ -78,7 +80,7 @@ object WaterWheel : PackPart {
 	override fun Ra.register() {
 		properties(ID) {
 			// Balance, so admin only; the default for new wheels is on the Power & Fluids page.
-			number("eu_per_block", min = 1, max = MAX_EU, adminOnly = true, default = DEFAULT_EU)
+			number("eu_per_block", min = 1, max = MAX_EU, adminMax = ADMIN_MAX_EU, adminOnly = true, default = DEFAULT_EU)
 		}
 
 		pack.define(WaterWheel.run) { run() }
@@ -142,7 +144,7 @@ object WaterWheel : PackPart {
 
 		// EU per tick for the water found, and the second's worth offered in one go.
 		readProperty("eu_per_block", default = DEFAULT_EU, min = 1)
-		raw("execute if score #prop ra.temp matches ${MAX_EU + 1}.. run scoreboard players set #prop ra.temp $MAX_EU")
+		raw("execute if score #prop ra.temp matches ${ADMIN_MAX_EU + 1}.. run scoreboard players set #prop ra.temp $ADMIN_MAX_EU")
 		computeScore("#ww.eu", T, numberProvider { mul(scoreOf("#prop", "ra.temp"), scoreOf("#ww.n", T)) },
 			"store result entity @s data.status.output int 1")
 		computeScore("#ww.offer", T, numberProvider { mul(scoreOf("#ww.eu", T), constant(PERIOD)) },

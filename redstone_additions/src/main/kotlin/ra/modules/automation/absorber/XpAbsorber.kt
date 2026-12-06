@@ -54,8 +54,8 @@ object XpAbsorber {
 
 	const val DEFAULT_RADIUS = 4
 	const val MAX_RADIUS = 8
-	/** A selector's sphere grows with the cube of its radius. */
-	const val ADMIN_MAX_RADIUS = 16
+	/** Technical only (ra.core.Admin): an orb selector's `distance` takes any range. */
+	const val ADMIN_MAX_RADIUS = ra.core.Admin.WORLD
 
 	val registerBlock = block.fn("register_block")
 	val run get() = XpAbsorberRun.run
@@ -88,10 +88,11 @@ object XpAbsorber {
 			finishPlacement(block)
 		}
 
-		// Shift+RMB with the Wrench: 2, 4, 6, 8 and round; anything else (an admin's radius) goes
-		// back to 2. As the marker, at it.
+		// Shift+RMB with the Wrench: 2, 4, 6, 8 and round; an admin's radius stays. As the marker, at it.
 		pack.define(cycleRadius) {
 			readProperty("radius", default = DEFAULT_RADIUS, min = 1)
+			// A value outside the players' range was set by an admin: the wrench leaves it (ra.core.Admin).
+			raw("""execute unless score #prop ra.temp matches 1..${MAX_RADIUS} run return run tellraw $WRENCH_READOUT [{text:"[Wrench] ",color:"gold"},{text:"Set by an admin; change it with the Data Handler.",color:"gray"}]""")
 			raw("scoreboard players set #xa.r ra.temp 2")
 			for (r in listOf(2, 4, 6)) raw("execute if score #prop ra.temp matches $r run scoreboard players set #xa.r ra.temp ${r + 2}")
 			raw("execute store result entity @s data.properties.radius int 1 run scoreboard players get #xa.r ra.temp")

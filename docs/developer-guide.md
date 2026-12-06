@@ -932,11 +932,11 @@ Every block type declares its properties, their types and their flags next to th
 `properties(block) { ... }`:
 
 ```kotlin
-properties("electric_generator") { number("generation_rate", min = 1, max = 10000, readonly = true) }
+properties("counter") { number("count", min = 0, max = 1000, readonly = true) }
 ```
 
 ```mcfunction
-data modify storage ra:dh types."electric_generator" set value {generation_rate:{type:"number",code:1,min:1,max:10000,readonly:1b,admin_only:0b,visible:1b,i:0}}
+data modify storage ra:dh types."counter" set value {count:{type:"number",code:1,min:0,max:1000,admin_min:0,admin_max:1000000000,readonly:1b,admin_only:0b,visible:1b,goggles:1b,i:0}}
 ```
 
 The Data Handler, the wrench and the clipboard all obey it from that one place: a read-only

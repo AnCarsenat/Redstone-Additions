@@ -294,6 +294,8 @@ object DataHandlerEntries {
 			raw("\$execute store result score #dh.llen $T run data get storage ra:dh properties.\$(name)")
 			raw("scoreboard players set #dh.lmax $T 2147483647")
 			raw("execute if data storage ra:dh spec.max_length store result score #dh.lmax $T run data get storage ra:dh spec.max_length")
+			// Admins: no players' length limit, only the technical one (ra.core.Admin.LIST_CAP).
+			raw("execute if score #dh.adm $T matches 1 if data storage ra:dh spec.${ra.core.Admin.LEN_KEY} store result score #dh.lmax $T run data get storage ra:dh spec.${ra.core.Admin.LEN_KEY}")
 		}
 
 		fun Ra.line(fn: io.github.ayfri.kore.arguments.types.resources.FunctionArgument, vararg parts: String) =

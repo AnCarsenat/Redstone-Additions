@@ -81,6 +81,8 @@ object DataHandlerList {
 			raw("execute store result score #dh.len $T run data get storage ra:dh list_in")
 			raw("scoreboard players set #dh.lmax $T 2147483647")
 			raw("execute if data storage ra:dh spec.max_length store result score #dh.lmax $T run data get storage ra:dh spec.max_length")
+			// Admins: no players' length limit, only the technical one (ra.core.Admin.LIST_CAP).
+			raw("execute if score #dh.adm $T matches 1 if data storage ra:dh spec.${ra.core.Admin.LEN_KEY} store result score #dh.lmax $T run data get storage ra:dh spec.${ra.core.Admin.LEN_KEY}")
 			raw("execute if score #dh.bad $T matches 0 if score #dh.len $T > #dh.lmax $T run scoreboard players set #dh.bad $T 4")
 
 			raw("""execute if score #dh.bad $T matches 1 run tellraw @s [$PREFIX,{text:"That is not a list. Write it like ",color:"red"},$EXAMPLE]""")

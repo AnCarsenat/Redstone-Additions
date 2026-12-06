@@ -64,9 +64,10 @@ object HeldItemDetector {
 	/** Cycle order, the first the default. */
 	val SLOTS = listOf("mainhand", "offhand", "either", "inventory")
 
-	/** Players may set up to this radius; admins up to [ADMIN_MAX_RADIUS] (one player selector a second). */
+	/** Players may set up to this radius. */
 	const val MAX_RADIUS = 16
-	const val ADMIN_MAX_RADIUS = 64
+	/** Technical only (ra.core.Admin): a selector's `distance` takes any range; one player selector a second. */
+	const val ADMIN_MAX_RADIUS = ra.core.Admin.WORLD
 	const val DEFAULT_RADIUS = 5
 	const val DEFAULT_ITEM = "minecraft:diamond"
 

@@ -202,6 +202,9 @@ object DataHandlerActions {
 			// A declared number gets the number form, bounded by its declaration (#dh.min/#dh.max
 			// from probe). A guessed one is typed in the book instead and parsed on the way back,
 			// since nothing says what range it may take.
+			// A number an admin set outside this player's range stays as it is.
+			raw("execute if score #dh.type ${Obj.TEMP} matches 1 store result score #dh.aset ${Obj.TEMP} run function ${DataHandlerProps.adminSetNumber.asId()} with storage ra:dh q")
+			raw("execute if score #dh.type ${Obj.TEMP} matches 1 if score #dh.aset ${Obj.TEMP} matches 1 run return 0")
 			raw("scoreboard players operation @s ra.dh.pending = @s ra.dh.action")
 			raw("data modify storage ra:dh pending_kind set value \"text\"")
 			raw("execute if score #dh.type ${Obj.TEMP} matches 1 if score #dh.decl ${Obj.TEMP} matches 1 run data modify storage ra:dh pending_kind set value \"number\"")

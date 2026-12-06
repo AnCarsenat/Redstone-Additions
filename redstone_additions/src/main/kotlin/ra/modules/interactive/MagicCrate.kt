@@ -64,11 +64,11 @@ object MagicCrate {
 	fun Ra.registerMagicCrate() {
 		block(block)
 		properties(block) {
-			// Players up to 20, admins up to 64; tick_one clamps only to 64, so an admin's radius
-			// stays (ra.core.Admin).
+			// Players up to MAX_RADIUS, admins up to the world; tick_one clamps only to that, so an
+			// admin's radius stays (ra.core.Admin).
 			number("radius", min = 5, max = MAX_RADIUS, adminMin = 1, adminMax = ADMIN_MAX_RADIUS)
-			// A server admin's setting (a fast pulse is a server cost), and not what you look at a
-			// crate to learn: the Goggles show its state, radius and last pulse instead.
+			// Players down to 10 ticks, admins to 1 (a fast pulse is a server cost); not what you look
+			// at a crate to learn: the Goggles show its state, radius and last pulse instead.
 			// Players down to 10 ticks; faster is an admin's (an item selector each pull).
 			number("cooldown", min = 10, max = 1200, adminMin = 1, goggles = false)
 		}

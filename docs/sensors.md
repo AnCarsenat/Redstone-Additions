@@ -54,7 +54,7 @@ off, the Tag Adder and Tag Remover do not fire.
 
 The Tag Adder and Tag Remover each take a list of up to 32 tags, `tags`; a new block starts with
 one, `custom_tag`. In the [Data Handler](tools.md) it is a header that counts them,
-`tags: list (1/16) [Add] [Edit all] [List]`; **[List]** shows one entry per line under it:
+`tags: list (1/32) [Add] [Edit all] [List]`; **[List]** shows one entry per line under it:
 **[Edit]** changes an entry, **[Remove]** deletes it,
 **[Add]** asks for a new one and puts it at the end (also on an empty list; greyed out, with
 "Maximum 32 entries" on hover, once the list is full), and **[Edit all]** takes the whole

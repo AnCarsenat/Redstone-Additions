@@ -151,7 +151,7 @@ Anchor):
 and like this for a list that grows (a Tag Adder's tags, at most 32), with its count in the header:
 
 ```
-  tags: list (2/16) [Add] [Edit all] [List]
+  tags: list (2/32) [Add] [Edit all] [List]
     Tag 1: custom_tag  [Edit] [Remove]
     Tag 2: red_team  [Edit] [Remove]
 ```
@@ -161,9 +161,9 @@ numbers, x, y and z. It is one line until you open it with **[Edit]**:
 
 ```
   target: [x 0, y 1, z 0] vec3 (blocks, from the block) [Edit]
-    X: 0  [Type] [-X] [+X]  (-16 to 16)
-    Y: 1  [Type] [-Y] [+Y]  (-16 to 16)
-    Z: 0  [Type] [-Z] [+Z]  (-16 to 16)
+    X: 0  [Type] [-X] [+X]  (-32 to 32)
+    Y: 1  [Type] [-Y] [+Y]  (-32 to 32)
+    Z: 0  [Type] [-Z] [+Z]  (-32 to 32)
     Step: [1] [4] [16] (blocks)
     [Pick] [Reset]
 ```
@@ -374,7 +374,7 @@ only show text, a flag, a direction, a facing or a colour have no limits and are
 How the players' limits are chosen: a value may be as large as a survival player needs as long as
 it costs the server little (a delay, a count or a pulse is one score whatever its length), and
 a reach grows only as far as the work it does each time stays small (one selector a second, or
-a ride, or a ring). A cheap block is not allowed to do what an expensive one does: the Magic
+a ride, or a ring; a Player Detector's 32 names are at most 32 name tests a second). A cheap block is not allowed to do what an expensive one does: the Magic
 Crate's reach stays below the Big Torch's, and machines that pay by area (the Sprinkler, the
 Tesla Coil) keep paying for what they cover. Settings that let one player affect others or the
 server's economy stay admin-only: entity selectors and tags (unless the server opens them), a

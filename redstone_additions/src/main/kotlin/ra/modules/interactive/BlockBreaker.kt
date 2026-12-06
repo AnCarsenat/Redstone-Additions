@@ -46,8 +46,8 @@ object BlockBreaker {
 
 	fun Ra.registerBlockBreaker() {
 		block(block)
-		// Ticks between two breaks. A server admin's setting, not a player's: a fast breaker is a
-		// fast quarry. Read with a default, so a breaker placed before it was seeded acts at 20.
+		// Ticks between two breaks. Players down to 10 (a fast breaker is a fast quarry), admins
+		// down to 1. Read with a default, so a breaker placed before it was seeded acts at 20.
 		properties(block) {
 			// Players down to 10 ticks (two blocks a second); faster is an admin's.
 			number("cooldown", min = 10, max = 1200, adminMin = 1, goggles = false, default = DEFAULT_COOLDOWN)

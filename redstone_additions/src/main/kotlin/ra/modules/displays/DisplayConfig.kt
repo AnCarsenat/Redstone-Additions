@@ -37,7 +37,7 @@ import ra.core.block.WRENCH_READOUT
  *   offset     a vec3 ([OFFSET], ra.core.Vec3Props): a shift from the default spot, in 1/16
  *              block, -16..16 per axis, in the display's own
  *              frame: x to the viewer's right, y up, z out of the face.
- *   scale      size in percent, 25..400 (admins up to [ADMIN_MAX_SCALE]), about the face centre.
+ *   scale      size in percent, 10..800 (admins up to [ADMIN_MAX_SCALE]), about the face centre.
  *   rotation   a facing ([ROTATION], yaw and pitch in degrees): the tilt of the parts built with
  *              `tilt = true` (the text, the hologram's item), about each one's own centre, from
  *              straight out of the face. Yaw turns clockwise seen from the part's top, a positive

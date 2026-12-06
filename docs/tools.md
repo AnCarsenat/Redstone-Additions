@@ -280,7 +280,8 @@ The number prompt shows an admin's bounds. What remains is only what keeps the g
 | Bound | Where | Why |
 | --- | --- | --- |
 | 1,000,000,000 | any number without a bound of its own | a time added to the game time, or two such values added, must fit in a 32-bit score |
-| 30,000,000 blocks | radii and ranges (Big Torch, Magic Crate, Message Block, Fan range, Alarm, Doorbell, Tesla Coil, detectors, Experience Absorber) | nothing in the world is farther |
+| 30,000,000 blocks | radii and ranges (Big Torch, Magic Crate, Message Block, Alarm, Doorbell, Tesla Coil, detectors, Experience Absorber) | nothing in the world is farther |
+| 256 blocks | Fan range | a powered Fan scans its whole range with two box selectors every tick |
 | 4064 blocks | Elevator `range` | the tallest world the game allows |
 | 51 | Sprinkler `radius` | its watering `fill` is (2r + 1)² × 3 blocks, and the game refuses a `fill` above 32,768 |
 | 200 | Fan `strength`, Conveyor `speed` | 0.05 × 200 = 10 blocks a tick, the most Motion the game keeps |

@@ -55,8 +55,11 @@ object Fan {
 	/** A player's longest reach. */
 	const val MAX_RANGE = 24
 
-	/** Technical only (ra.core.Admin): a box selector's `dx`/`dy`/`dz` takes any length. */
-	const val ADMIN_MAX_RANGE = ra.core.Admin.WORLD
+	/**
+	 * An admin's longest reach. Not a balance limit: a powered Fan runs two box selectors every
+	 * tick over its whole range, so past this a single Fan lags the server (maintainer, 2026-12-06).
+	 */
+	const val ADMIN_MAX_RANGE = 256
 	const val DEFAULT_RANGE = 8
 
 	/** Strength n pushes at 0.05 × n blocks per tick (1 block a second per step). */

@@ -53,7 +53,7 @@ object XpAbsorber {
 	}
 
 	const val DEFAULT_RADIUS = 4
-	const val MAX_RADIUS = 8
+	const val MAX_RADIUS = 16
 	/** Technical only (ra.core.Admin): an orb selector's `distance` takes any range. */
 	const val ADMIN_MAX_RADIUS = ra.core.Admin.WORLD
 

@@ -51,9 +51,9 @@ Operators: `/function ra_interactive:items/give_all`.
 ## Block Breaker and Block Placer
 
 - Face them at the spot to work on and power them (a lever keeps them running, a clock works too).
-- Each acts at most once per `cooldown` ticks: 20 (once a second) by default, 1–1200. The
-  cooldown is a server admin's setting: players with server-settings access change it with the
-  [Data Handler](tools.md); for everyone else it is locked.
+- Each acts at most once per `cooldown` ticks: 20 (once a second) by default, 10–1200 with the
+  [Data Handler](tools.md); faster than 10 is a server admin's (players with server-settings
+  access).
 - The Block Breaker cannot break unbreakable blocks such as bedrock.
 - The Block Placer places the first stack in its inventory, and only into air (cave air
   counts too). If that stack is not a block (a diamond, say), it waits and uses none of it: take
@@ -105,8 +105,8 @@ A barrel that pulls dropped items into itself.
 
 | Setting | Default | Range | Meaning |
 | --- | --- | --- | --- |
-| `radius` | 8 | 5–20 (admins: no limit) | How far it reaches, in blocks |
-| `cooldown` | 20 | 1–1200 | Ticks between pulls; a server admin's setting, locked for other players |
+| `radius` | 8 | 5–24 (admins: no limit) | How far it reaches, in blocks |
+| `cooldown` | 20 | 10–1200 (admins: down to 1) | Ticks between pulls |
 
 It takes up to eight items (whole stacks, enchantments and names kept) per pull, and stops when it
 has no empty slot left — the Goggles then show `Full`. Breaking it drops everything inside.
@@ -147,7 +147,7 @@ same way. One craft gives two.
 
 | Setting | Default | Range | Meaning |
 | --- | --- | --- | --- |
-| `range` | 16 | 2–64 (admins: no limit) | How far the next Elevator may be, in blocks |
+| `range` | 16 | 2–128 (admins: no limit) | How far the next Elevator may be, in blocks |
 
 - The next Elevator must be straight above or below, in the same column, within `range`.
 - It needs room: the two blocks on top of it must be air. Otherwise nothing happens (a low note
@@ -177,8 +177,8 @@ with a reach.
 
 | Setting | Default | Range | Meaning |
 | --- | --- | --- | --- |
-| `range` | 8 | 1–16 (admins: no limit) | How many blocks in front of its face it reaches |
-| `strength` | 2 | 1–5 (admins: no limit) | How fast it pushes: 1 block a second per step |
+| `range` | 8 | 1–24 (admins: no limit) | How many blocks in front of its face it reaches |
+| `strength` | 2 | 1–5 (admins: up to 200) | How fast it pushes: 1 block a second per step |
 
 - Items and mobs are brought up to the Fan's speed along its direction and keep any speed they
   already had beyond it; sideways and falling are not touched.

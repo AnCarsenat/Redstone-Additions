@@ -71,7 +71,7 @@ object Conveyor {
 	}
 
 	const val DEFAULT_SPEED = 2
-	const val MAX_SPEED = 5
+	const val MAX_SPEED = 8
 	/** Technical only (ra.core.Admin): the game drops an entity Motion above 10 blocks a tick, 0.05 x 200. */
 	const val ADMIN_MAX_SPEED = 200
 

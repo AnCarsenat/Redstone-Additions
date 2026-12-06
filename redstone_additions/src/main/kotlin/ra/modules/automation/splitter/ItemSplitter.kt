@@ -81,7 +81,7 @@ object ItemSplitter {
 	/** The output faces, in turn order: property name and offset. */
 	val faces = listOf("north" to "~ ~ ~-1", "east" to "~1 ~ ~", "south" to "~ ~ ~1", "west" to "~-1 ~ ~", "down" to "~ ~-1 ~")
 
-	const val MAX_SHARE = 16
+	const val MAX_SHARE = 64
 	const val DEFAULT_RATE = 8
 	const val MAX_RATE = 16
 	/**

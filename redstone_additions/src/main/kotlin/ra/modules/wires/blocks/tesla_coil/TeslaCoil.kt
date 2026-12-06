@@ -65,7 +65,7 @@ object TeslaCoil : PackPart {
 	const val BLOCK = "minecraft:waxed_lightning_rod"
 
 	const val DEFAULT_RADIUS = 8
-	const val MAX_RADIUS = 16
+	const val MAX_RADIUS = 24
 	/** Technical only (ra.core.Admin): a selector's `distance` takes any range. */
 	const val ADMIN_MAX_RADIUS = ra.core.Admin.WORLD
 	/** The arc drawn to a mob stops after this many half-block steps (64 blocks): it is a recursion, and only a picture. */

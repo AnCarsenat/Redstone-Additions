@@ -55,7 +55,7 @@ object MagicCrate {
 	private val tickOne = block.fn("tick_one")
 
 	/** A player's largest radius. */
-	const val MAX_RADIUS = 20
+	const val MAX_RADIUS = 24
 
 	/** Technical only (ra.core.Admin): an item selector's `distance` takes any range. */
 	const val ADMIN_MAX_RADIUS = ra.core.Admin.WORLD
@@ -69,7 +69,8 @@ object MagicCrate {
 			number("radius", min = 5, max = MAX_RADIUS, adminMin = 1, adminMax = ADMIN_MAX_RADIUS)
 			// A server admin's setting (a fast pulse is a server cost), and not what you look at a
 			// crate to learn: the Goggles show its state, radius and last pulse instead.
-			number("cooldown", min = 1, max = 1200, adminOnly = true, goggles = false)
+			// Players down to 10 ticks; faster is an admin's (an item selector each pull).
+			number("cooldown", min = 10, max = 1200, adminMin = 1, goggles = false)
 		}
 		pack.blockRegisterMessage(block)
 		pack.specGive(block, item)

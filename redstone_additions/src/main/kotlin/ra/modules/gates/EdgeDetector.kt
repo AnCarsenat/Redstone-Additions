@@ -50,7 +50,7 @@ object EdgeDetector {
 		block(block)
 		properties(block) {
 			text("mode", default = "rising")
-			number("pulse", min = 1, max = 200, default = 2)
+			number("pulse", min = 1, max = 1200, default = 2)
 		}
 		wrenchCycle(block.id, WrenchCycle("Mode", "mode", cycleMode))
 		pack.blockGive(block)

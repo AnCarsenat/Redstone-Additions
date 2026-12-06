@@ -390,7 +390,9 @@ object DataHandlerProps {
 			raw("execute if score #dh.iok $T matches 0 run return run function ${PropRows.rowItem.asId()} with storage ra:dh q")
 			raw("data remove storage ra:dh c1")
 			raw("data modify storage ra:dh c1 set string storage ra:safe s 0 1")
-			raw("execute if data storage ra:dh {c1:\"#\"} run return run function ${PropRows.rowItemTag.asId()} with storage ra:dh q")
+			raw("execute store success score #dh.itag $T if data storage ra:dh {c1:\"#\"}")
+			raw("data remove storage ra:dh c1")
+			raw("execute if score #dh.itag $T matches 1 run return run function ${PropRows.rowItemTag.asId()} with storage ra:dh q")
 			raw("data modify storage ra:dh q.iv set from storage ra:safe s")
 			// An unknown id fails the probe's macro line: the score stays 0.
 			raw("scoreboard players set #dh.iok $T 0")

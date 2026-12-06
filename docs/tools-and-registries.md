@@ -124,7 +124,8 @@ declares for you). `ra/core/Properties.kt` holds the builder.
 | `number(name, min = 1, max = 100, adminMax = Admin.WORLD)` | int | number prompt, bounded by `min`..`max` for players and only by the technical `adminMin`..`adminMax` for admins (see [Admin limits](#admin-limits)) |
 | `bool(name)` | byte `0b`/`1b` | **[Toggle]** |
 | `text(name)` | string | the book; stored as typed, never parsed |
-| `item(name)` | string (item id) | the book, or **[Set from hand]** |
+| `item(name)` | string (item id) | the book, **[Hand]** or **[Clear]**; a known item shows on hover. `item(name, tags = true)` also takes a tag (`#minecraft:logs`), for a block whose command is `if items` or `if block`; without it a tag is refused |
+| `choice(name, listOf("water" to "Water", ...), default)` | string, one of the values | one button per option on the row, the current one in gold; at most 12 options. Writes a constant from the schema: nothing typed (schema keys `ch`, `chn`, `chb`) |
 | `text(name, TextFormat.SELECTOR)` | string in a [format](#text-formats) | the book, checked against the format |
 | `list(name, of = PropType.TEXT, max = 15, pad = true)` | list | a header with **[Add]** (until `max` entries), **[Edit all]** and **[List]**, which shows one row per entry ([Edit], [Remove]/[Clear]) |
 | `textList(name, max, pad, format, entryLabel = "Strength ")` | list of text | the same, each entry checked against the format, entries labelled *Strength 1…* |
@@ -352,7 +353,7 @@ Anything else is refused with a red message and the block is left unchanged.
 ### Menu buttons
 
 A row's button runs `/trigger ra.dh.action set <stamp × 10000 + code>`: code `100 + i` edits row
-`i` of `order."<type>"`, `400 + i` is that row's **[Set from hand]**, `550 + i` its **[Clear]**
+`i` of `order."<type>"`, `400 + i` is that row's **[Hand]**, `550 + i` its **[Clear]**
 (item rows), `700 + i` edits the
 undeclared property `known[i]`. A declared list's entries (rows 0–29, entries 0–98) use
 `1000 + 300 i + j` (**[Edit]** entry `j`), `+ 99` (**[Add]**), `+ 100 + j` (**[Remove]** /

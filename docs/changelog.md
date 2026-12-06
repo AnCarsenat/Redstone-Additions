@@ -48,6 +48,19 @@ This page mirrors key datapack milestones from the main project changelog.
   10 to 1,200 ticks, faster stays an admin's. The Wrench cycles follow the new ranges (Tesla Coil
   4 to 24, Experience Absorber 2 to 16, Conveyor 1 to 8), and so do the server settings' defaults.
   Every limit is in one table, [Tools: Limits](tools.md#limits).
+- **Better Data Handler editors** (#210).
+  - A medium is picked with buttons, one per medium, the current one in gold: the Creative Fluid
+    Source's `medium` and the Liquid Filter's `filter_medium`, which also has **[Any]** (every
+    medium passes). Nothing to type.
+  - An item setting's buttons are **[Modify]**, **[Hand]** and **[Clear]**; hovering over a known
+    item shows it, with its name, and a tag is shown as an *item tag*. The Block Detector and the
+    Held Item Detector take tags (`#minecraft:logs`); the Item Pipe's filter refuses one, since it
+    matches one item only.
+  - A position (a Block Detector's `target`) shows the world block it points at and has
+    **[Reset]** on its row; each axis says which way + goes (east, up, south; or right, up, out
+    for a display's offset).
+  - The Clipboard copies and pastes a medium choice, and drops a value that is not one of its
+    options, or a tag where the block takes none.
 
 ### Fixed
 
@@ -62,6 +75,10 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### For contributors
 
+- **`choice(name, options, default)`** (#210): a property that is one of a fixed list of strings,
+  edited with one button per option (`PropType.CHOICE`, code 10, schema keys `ch`, `chn`, `chb`;
+  at most 12 options). **`item(name, tags = true)`** marks an item property whose block takes a
+  tag. See the developer docs' property table.
 - **Kore SNAPSHOT** (#199). The Kore library is now `2.28.0-26.3-SNAPSHOT` (Kore master, from
   the Sonatype snapshot repository); the Gradle plugin stays on `2.28.0-26.3`, which has no
   snapshot (`kore` and `kore-plugin` in `gradle/libs.versions.toml`). The workarounds for the

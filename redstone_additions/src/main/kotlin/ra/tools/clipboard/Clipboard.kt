@@ -61,6 +61,7 @@ object Clipboard {
 	val refuse = tool("clipboard/refuse")
 	private val strip = tool("clipboard/strip")
 	private val stripNext = tool("clipboard/strip_next")
+	private val stripChoice = tool("clipboard/strip_choice")
 	private val stripOne = tool("clipboard/strip_one")
 	private val stripText = tool("clipboard/strip_text")
 	private val stripNumber = tool("clipboard/strip_number")
@@ -231,6 +232,7 @@ object Clipboard {
 			raw("\$execute if data storage ra:dh schema.\$(name){code:7} run function ${ClipboardTypes.stripDirection.asId()} {name:\"\$(name)\"}")
 			raw("\$execute if data storage ra:dh schema.\$(name){code:8} run function ${ClipboardTypes.stripFacing.asId()} {name:\"\$(name)\"}")
 			raw("\$execute if data storage ra:dh schema.\$(name){code:9} run function ${ClipboardTypes.stripColor.asId()} {name:\"\$(name)\"}")
+			raw("\$execute if data storage ra:dh schema.\$(name){code:10} run function ${stripChoice.asId()} {name:\"\$(name)\"}")
 			raw("execute if score #clip.adm ${Obj.TEMP} matches 1 run return 0")
 			raw("\$execute if score #clip.ao ${Obj.TEMP} matches 1 run return run data remove storage ra:temp clip.props.\$(name)")
 			raw("\$execute if score #clip.vis ${Obj.TEMP} matches 0 run return run data remove storage ra:temp clip.props.\$(name)")
@@ -280,7 +282,27 @@ object Clipboard {
 			raw("data modify storage ra:safe f set value ${TextFormat.ID.code}")
 			raw("\$execute if data storage ra:dh schema.\$(name).fmt run data modify storage ra:safe f set from storage ra:dh schema.\$(name).fmt")
 			raw("execute store result score #clip.fok ${Obj.TEMP} run function ${RaLib.Safe.check.asId()}")
-			raw("\$execute if score #clip.fok ${Obj.TEMP} matches 0 run data remove storage ra:temp clip.props.\$(name)")
+			raw("\$execute if score #clip.fok ${Obj.TEMP} matches 0 run return run data remove storage ra:temp clip.props.\$(name)")
+			// A tag (#...) only for an item property whose block takes one (PropSpec.tags).
+			raw("\$execute unless data storage ra:dh schema.\$(name){code:4} run return 0")
+			raw("\$execute if data storage ra:dh schema.\$(name){tags:1b} run return 0")
+			raw("data remove storage ra:temp clip_c1")
+			raw("data modify storage ra:temp clip_c1 set string storage ra:safe s 0 1")
+			raw("\$execute if data storage ra:temp {clip_c1:\"#\"} run data remove storage ra:temp clip.props.\$(name)")
+			raw("data remove storage ra:temp clip_c1")
+		}
+		// {name}: drop clip.props.<name> unless it is one of the choice's options (schema ch).
+		pack.define(stripChoice) {
+			raw("\$execute unless data storage ra:temp clip.props.\$(name) run return 0")
+			raw("scoreboard players set #clip.ok ${Obj.TEMP} 0")
+			for (k in 0 until ra.core.MAX_CHOICES) {
+				raw("data remove storage ra:temp clip_c1")
+				raw("\$data modify storage ra:temp clip_c1 set from storage ra:dh schema.\$(name).ch[$k]")
+				raw("\$execute if data storage ra:temp clip_c1 store success score #clip.d ${Obj.TEMP} run data modify storage ra:temp clip_c1 set from storage ra:temp clip.props.\$(name)")
+				raw("execute if data storage ra:temp clip_c1 if score #clip.d ${Obj.TEMP} matches 0 run scoreboard players set #clip.ok ${Obj.TEMP} 1")
+			}
+			raw("data remove storage ra:temp clip_c1")
+			raw("\$execute if score #clip.ok ${Obj.TEMP} matches 0 run data remove storage ra:temp clip.props.\$(name)")
 		}
 
 		// Say why the paste did not happen, naming both kinds.

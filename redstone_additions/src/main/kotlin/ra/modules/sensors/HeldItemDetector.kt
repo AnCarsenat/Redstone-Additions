@@ -95,7 +95,7 @@ object HeldItemDetector {
 		block(block)
 		wrenchCycle(block.id, WrenchCycle("Slot", "slot", cycleSlot))
 		properties(block) {
-			item("item", default = DEFAULT_ITEM)
+			item("item", default = DEFAULT_ITEM, tags = true)
 			text("slot", default = SLOTS.first())
 			number("radius", min = 1, max = MAX_RADIUS, adminMax = ADMIN_MAX_RADIUS, default = DEFAULT_RADIUS)
 		}

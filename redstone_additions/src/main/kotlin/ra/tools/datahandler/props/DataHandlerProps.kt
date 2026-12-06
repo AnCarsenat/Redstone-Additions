@@ -58,7 +58,7 @@ object DataHandlerProps {
 	/** {name}: write the shown default into the block when it does not carry the property yet. */
 	val materialize = tool("data_handler/props/materialize")
 
-	/** Row index offsets of the item row's two extra buttons: [Set from hand] and [Clear]. */
+	/** Row index offsets of the item row's two extra buttons: [Hand] and [Clear]. */
 	const val HAND_BASE = 400
 	const val CLEAR_BASE = 550
 	val toggle = tool("data_handler/props/toggle")
@@ -67,6 +67,9 @@ object DataHandlerProps {
 	val askTypedNumber = tool("data_handler/props/ask_typed_number")
 	val writeNumber = tool("data_handler/props/write_number")
 	val writeText = tool("data_handler/props/write_text")
+	val checkTag = tool("data_handler/props/check_tag")
+	private val itemRow = tool("data_handler/props/item_row")
+	private val itemProbe = tool("data_handler/props/item_probe")
 
 	/**
 	 * {name}, after probe: 1, with the reason, when this player is not an admin and the declared
@@ -221,7 +224,7 @@ object DataHandlerProps {
 			raw("playsound minecraft:block.note_block.bass block @s[scores={${Obj.USER_SOUND}=1..}] ~ ~ ~ 0.7 0.7")
 		}
 
-		// A [Set from hand] button: as the player, with #dh.code at 400 + index.
+		// A [Hand] button: as the player, with #dh.code at 400 + index.
 		//
 		// The mirror of generic_action for the second action space. Same index lookup, same
 		// refusal, and then a straight write rather than an input form -- the answer is in the
@@ -242,9 +245,9 @@ object DataHandlerProps {
 		}
 
 		// An item row's [Clear], with #dh.code at 550 + index: the same lookup and refusal as
-		// [Set from hand], then the item property is written back to "" -- the "no item" value
+		// [Hand], then the item property is written back to "" -- the "no item" value
 		// (an Item Pipe with an empty filter_item filters nothing). Before this there was no way
-		// back: [Set from hand] needs something in the hand, and the typed form refuses "".
+		// back: [Hand] needs something in the hand, and the typed form refuses "".
 		pack.define(clearAction) {
 			raw("data modify storage ra:dh q set value {list:\"block_order\"}")
 			scoreboard.players.remove(literal("#dh.code"), T, CLEAR_BASE)
@@ -372,6 +375,50 @@ object DataHandlerProps {
 		with(DataHandlerDirection) { registerDataHandlerDirection() }
 		with(DataHandlerFacing) { registerDataHandlerFacing() }
 		with(DataHandlerColor) { registerDataHandlerColor() }
+		with(DataHandlerChoice) { registerDataHandlerChoice() }
+
+		// {name, ...}: an item row. A tag (#...) says so; an id the game knows gets the item on
+		// hover. The value is pasted into the probe and the row only after ra_lib:safe/check (format
+		// ID: one bare word), and into the row only once the probe found it a real item.
+		pack.define(itemRow) {
+			raw("data remove storage ra:safe s")
+			raw("\$data modify storage ra:safe s set from storage ra:dh properties.\$(name)")
+			raw("execute unless data storage ra:safe s run return run function ${PropRows.rowItem.asId()} with storage ra:dh q")
+			raw("execute if data storage ra:safe {s:\"\"} run return run function ${PropRows.rowItem.asId()} with storage ra:dh q")
+			raw("data modify storage ra:safe f set value ${ra.core.TextFormat.ID.code}")
+			raw("execute store result score #dh.iok $T run function ${ra.api.RaLib.Safe.check.asId()}")
+			raw("execute if score #dh.iok $T matches 0 run return run function ${PropRows.rowItem.asId()} with storage ra:dh q")
+			raw("data remove storage ra:dh c1")
+			raw("data modify storage ra:dh c1 set string storage ra:safe s 0 1")
+			raw("execute store success score #dh.itag $T if data storage ra:dh {c1:\"#\"}")
+			raw("data remove storage ra:dh c1")
+			raw("execute if score #dh.itag $T matches 1 run return run function ${PropRows.rowItemTag.asId()} with storage ra:dh q")
+			raw("data modify storage ra:dh q.iv set from storage ra:safe s")
+			// An unknown id fails the probe's macro line: the score stays 0.
+			raw("scoreboard players set #dh.iok $T 0")
+			raw("execute store result score #dh.iok $T run function ${itemProbe.asId()} with storage ra:dh q")
+			raw("execute if score #dh.iok $T matches 1 run return run function ${PropRows.rowItemNamed.asId()} with storage ra:dh q")
+			raw("function ${PropRows.rowItem.asId()} with storage ra:dh q")
+		}
+		// {iv}: 1 when the game knows the item (a block that is no item, like water, is not one).
+		pack.define(itemProbe) {
+			raw("\$execute if items entity @s weapon.mainhand \$(iv)")
+			raw("return 1")
+		}
+
+		// After probe, storage ra:dh q.text the answer: 0, with the reason, when it is a tag
+		// (`#...`) for an item property whose block does not take one (PropSpec.tags); 1 otherwise.
+		pack.define(checkTag) {
+			raw("execute unless score #dh.type $T matches 4 run return 1")
+			raw("execute if data storage ra:dh spec{tags:1b} run return 1")
+			raw("data remove storage ra:dh c1")
+			raw("data modify storage ra:dh c1 set string storage ra:dh q.text 0 1")
+			raw("execute unless data storage ra:dh {c1:\"#\"} run return run data remove storage ra:dh c1")
+			raw("data remove storage ra:dh c1")
+			raw("""tellraw @s [$PREFIX,{nbt:"q.name",storage:"ra:dh",color:"yellow"},{text:" takes one item id, not a tag (#...). Nothing was changed.",color:"red"}]""")
+			function(refusedSound)
+			raw("return 0")
+		}
 	}
 
 	/** On a player: server-settings access. */
@@ -444,8 +491,11 @@ object DataHandlerProps {
 		executeReturnRun("if score #dh.type $T matches 7 if score #dh.decl $T matches 1", DataHandlerDirection.render, "with storage ra:dh q")
 		executeReturnRun("if score #dh.type $T matches 8 if score #dh.decl $T matches 1", DataHandlerFacing.render, "with storage ra:dh q")
 		executeReturnRun("if score #dh.type $T matches 9 if score #dh.decl $T matches 1", DataHandlerColor.render, "with storage ra:dh q")
+		executeReturnRun("if score #dh.type $T matches 10 if score #dh.decl $T matches 1", DataHandlerChoice.render, "with storage ra:dh q")
 		// A declared list gets the per-entry editor (DataHandlerEntries); a guessed one the whole-list row.
 		executeReturnRun("if score #dh.type $T matches 3 if score #dh.decl $T matches 1", DataHandlerEntries.render, "with storage ra:dh q")
+		// An item: its own look (itemRow).
+		executeReturnRun("if score #dh.type $T matches 4", itemRow, "with storage ra:dh q")
 		val rows = listOf(1 to PropRows.rowNumber, 2 to PropRows.rowBool, 3 to PropRows.rowList, 0 to PropRows.rowString, 4 to PropRows.rowItem, 5 to PropRows.rowCompound)
 		for ((type, row) in rows)
 			executeRun("if score #dh.type $T matches $type", row, "with storage ra:dh q")

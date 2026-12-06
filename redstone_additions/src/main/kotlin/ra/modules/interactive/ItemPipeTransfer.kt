@@ -64,7 +64,7 @@ object ItemPipeTransfer {
 	 * frame you had just put up did nothing for up to a second.
 	 *
 	 * The filter is now `filter_item`, an item id on the pipe's own properties, set with the Data
-	 * Handler's [Set from hand] button. Reading it is one `data modify` against the marker that is
+	 * Handler's [Hand] button. Reading it is one `data modify` against the marker that is
 	 * already @s. No entity selector, no cache, no cooldown, and no stale second after a change.
 	 *
 	 * A pipe built before this carries its frame's item in data.data.filter; the migration copies

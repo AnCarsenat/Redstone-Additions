@@ -44,6 +44,17 @@ import ra.modules.wires.fluid.Drain
  * `blocks/<marker>/goggles`). They differ only for the pipe and the wire, whose items kept their
  * tier names (`liquid_pipe_copper`, `electric_wire_copper`) after the tiers merged.
  */
+
+/**
+ * The media a player picks in the Data Handler (a Creative Fluid's, a Liquid Filter's), value to
+ * name: the keys of the registry in ra_wires:media/init (media/Media.kt), in its order.
+ */
+internal val MEDIUM_CHOICES = listOf(
+	"water" to "Water", "lava" to "Lava", "powder_snow" to "Powder Snow", "milk" to "Milk",
+	"experience" to "Experience", "potion" to "Potion", "steam" to "Steam", "smoke" to "Smoke",
+	"oxygen" to "Oxygen", "toxic_gas" to "Toxic Gas",
+)
+
 object WiresBlocks : PackPart {
 	/**
 	 * How a recipe's unlock advancement names its ingredient criterion, as each file had it.
@@ -204,7 +215,8 @@ object WiresBlocks : PackPart {
 			properties(t) { number("rate", min = 1, max = 1000000, adminMax = 100_000_000, adminOnly = true) }
 		properties("liquid_filter") {
 			number("rate", min = 1, max = 1000000, adminMax = 100_000_000, adminOnly = true)
-			text("filter_medium")
+			// "" passes any medium (Bridge.kt), as no filter_medium at all does.
+			choice("filter_medium", listOf("" to "Any") + MEDIUM_CHOICES, default = "water")
 		}
 		// Rate (mL/s), for taking in and pouring out alike: one 5000 mL action every 100000 / rate
 		// ticks (5000 = one source block a second). An admin knob, kept off the Goggles; the role
@@ -227,7 +239,7 @@ object WiresBlocks : PackPart {
 		properties("electric_consumer") { number("eu_use", min = 1, max = 10000) }
 		properties("industrial_light") { number("eu_use", min = 0, max = 1000, adminMax = 100_000_000, adminOnly = true) }
 		properties("creative_fluid") {
-			text("medium")
+			choice("medium", MEDIUM_CHOICES, default = "water")
 			// Technical: a network amount is a 32-bit score.
 			number("rate", min = 0, max = 1000000, adminMax = 100_000_000)
 		}

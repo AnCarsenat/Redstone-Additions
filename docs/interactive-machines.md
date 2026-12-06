@@ -70,7 +70,7 @@ of the pipe's four sides instead of continuing forward (never back into the cont
 it); everything else carries on.
 
 1. Shift + right-click the pipe with the [Data Handler](tools.md).
-2. On the `filter_item` row, hold the item to sort and press **[Set from hand]** (or type an item
+2. On the `filter_item` row, hold the item to sort and press **[Hand]** (or type an item
    id with **[Modify]**).
 3. **[Clear]** on the same row removes the filter.
 

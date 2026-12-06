@@ -122,11 +122,12 @@ Shift + right-click a block to open its settings in chat.
 | **[Add]** | Add an entry at the end of a list, also an empty one: you write it in the book, and it is checked like the others. Greyed out once the list is full ("Maximum N entries" on hover) |
 | **[Edit all]** | Write the whole list at once, like `["A","B","C"]` |
 | **[List]** | Show a list's entries under it, each with its own buttons; click again to hide them. One list is open at a time |
-| **[Set from hand]** | For item settings (an Item Pipe filter): use the item you are holding |
+| **[Hand]** | For item settings (an Item Pipe filter): use the item you are holding |
+| **[Water]** **[Lava]** … | On a choice (a Liquid Filter's or a Creative Fluid's medium): pick one, the current one in gold. Nothing to type |
 | **[Edit]** | On a position or offset: show its editor under it; click again to hide it |
 | **[Type]** / **[-X]** **[+X]** … | In a position's editor: type one axis, or move it by the chosen step |
 | **[Pick]** | In a position's editor: set it to the block you are looking at |
-| **[Reset]** | In a position's editor: back to the block's starting value |
+| **[Reset]** | On a position (its row or its editor): back to the block's starting value |
 | **[Clear]** | On item settings: set no item (removes an Item Pipe filter) |
 | **[Cancel Input]** | Abandon an edit you started |
 | **[Refresh]** | Redraw the menu with current values |
@@ -156,18 +157,38 @@ and like this for a list that grows (a Tag Adder's tags, at most 32), with its c
     Tag 2: red_team  [Edit] [Remove]
 ```
 
+An item setting shows its value with three buttons: **[Modify]** (type an id), **[Hand]** (the
+item you are holding) and **[Clear]**. Hover over a known item to see it, with its name. The Block
+Detector and the Held Item Detector also take a tag, such as `#minecraft:logs` (shown as an
+*item tag*); an Item Pipe's filter takes one item only and refuses a tag.
+
+A choice (a Liquid Filter's `filter_medium`, a Creative Fluid's `medium`) is one line of buttons,
+one per option, the current one in gold:
+
+```
+  filter_medium: Water  choice [Any] [Water] [Lava] [Powder Snow] [Milk] [Experience] ...
+```
+
+The Liquid Filter's **[Any]** lets every medium through. An Item Pipe filter is one item, with
+`invert` (on its own row) to pass everything but that item; a filter with several items is not
+offered.
+
 A position or an offset (a Block Detector's `target`, a display's `offset`) is three whole
 numbers, x, y and z. It is one line until you open it with **[Edit]**:
 
 ```
-  target: [x 0, y 1, z 0] vec3 (blocks, from the block) [Edit]
-    X: 0  [Type] [-X] [+X]  (-32 to 32)
-    Y: 1  [Type] [-Y] [+Y]  (-32 to 32)
-    Z: 0  [Type] [-Z] [+Z]  (-32 to 32)
+  target: [x 0, y 1, z 0] at 120 65 -40 vec3 (blocks, from the block) [Edit] [Reset]
+    X (+ east): 0  [Type] [-X] [+X]  (-32 to 32)
+    Y (+ up): 1  [Type] [-Y] [+Y]  (-32 to 32)
+    Z (+ south): 0  [Type] [-Z] [+Z]  (-32 to 32)
     Step: [1] [4] [16] (blocks)
     [Pick] [Reset]
 ```
 
+- **at x y z** is the world block it points at (not shown for a display's offset, which is on the
+  display's own face). **[Reset]** on the row puts it back without opening the editor.
+- Each axis says which way + goes: east, up and south, or for a display's offset right, up and
+  out of the face.
 - **[Type]** asks for one axis with the number prompt, which shows its range.
 - **[-X]** / **[+X]** (and Y, Z) move it by the step chosen on the **Step** line (in gold). A move
   stops at the end of the range.

@@ -47,7 +47,7 @@ import ra.modules.sensors.SensorPoll.startIfIdle
  * block the player is looking at. It is read with [readVec3]: three integers, clamped to the
  * admin range, so the position pasted into `execute positioned ~$(x) ~$(y) ~$(z)` is never text.
  *
- * BLOCK. An item-type property (the Data Handler's [Set from hand] copies a held block's id): a
+ * BLOCK. An item-type property (the Data Handler's [Hand] copies a held block's id): a
  * block id or a block tag (`minecraft:oak_door`, `#minecraft:logs`). Empty: any block but air.
  * Pasted into `if block`, so, as the Held Item Detector's item, it is checked by
  * `ra_lib:safe/guard` (format ID: one bare word). The test itself, at the target, returns 1 on a
@@ -87,7 +87,7 @@ object BlockDetector {
 	fun Ra.registerBlockDetector() {
 		block(block)
 		properties(block) {
-			item("block", default = "")
+			item("block", default = "", tags = true)
 			vec3("target", TARGET)
 		}
 		pack.blockRegisterMessage(block)

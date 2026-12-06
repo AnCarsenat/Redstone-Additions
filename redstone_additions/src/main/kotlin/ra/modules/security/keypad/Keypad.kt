@@ -99,8 +99,9 @@ object Keypad {
 		properties(block) {
 			number("pulse", min = 1, max = 1200, default = DEFAULT_PULSE)
 			number("max_attempts", min = 1, max = 20, adminOnly = true, goggles = false, default = DEFAULT_ATTEMPTS)
-			// Seconds, turned into ticks (x 20) in a 32-bit score: 100,000,000 is technical.
-			number("lockout", min = 1, max = 3600, adminMax = 100_000_000, adminOnly = true, goggles = false, default = DEFAULT_LOCKOUT)
+			// Seconds, turned into ticks (x 20) and added to the game time in a 32-bit score: 50,000,000
+			// (1e9 ticks) leaves room for over a billion ticks of game time.
+			number("lockout", min = 1, max = 3600, adminMax = 50_000_000, adminOnly = true, goggles = false, default = DEFAULT_LOCKOUT)
 			text("owner", readonly = true, goggles = false)
 		}
 		wrenchCycle(block.id, WrenchCycle("Pulse", "pulse", cyclePulse))

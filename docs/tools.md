@@ -264,7 +264,8 @@ The number prompt shows an admin's bounds. What remains is only what keeps the g
 | 51 | Sprinkler `radius` | its watering `fill` is (2r + 1)² × 3 blocks, and the game refuses a `fill` above 32,768 |
 | 200 | Fan `strength`, Conveyor `speed` | 0.05 × 200 = 10 blocks a tick, the most Motion the game keeps |
 | 1024 a second | Item Pipe Splitter `per_second` | each item is one pass of a recursive move; the game ends a chain at 65,536 commands |
-| 100,000,000 | splitter shares, rates, outputs, Keypad `lockout` | summed, or multiplied by 20, in a 32-bit score |
+| 100,000,000 | splitter shares, rates, outputs | summed in a 32-bit score |
+| 50,000,000 s | Keypad `lockout` | turned into ticks (x 20) and added to the game time in a 32-bit score |
 | 10,000,000 EU | Water Wheel `eu_per_block` | multiplied by the flowing blocks and the period in `/compute`, which cancels past 32 bits |
 | 4000 %, 128 blocks | a display's `scale` and `offset` | its placement maths runs in 1/10,000,000 block in 32-bit scores |
 | 100,000 blocks | other positions (Block Detector `target`) | the Data Handler's outline of the point is computed in a 32-bit score |
@@ -277,7 +278,8 @@ Text is checked against its format for admins too: player text never becomes a c
 An admin's value stays. A value outside the players' range is marked **(admin)** (hover it) for
 everyone, the block keeps it whoever uses it later, and only an admin can change it: the Data
 Handler refuses another player's edit, a player's Clipboard paste leaves it on the target, and
-the Wrench's cycle leaves it too. The Clipboard pastes a number, a list or a position only
+the Wrench's cycle leaves it too. The same holds for a list an admin made longer than players
+may. The Clipboard pastes a number, a list or a position only
 within what its holder could type.
 
 ### Limits
@@ -332,7 +334,7 @@ only show text, a flag, a direction, a facing or a colour have no limits and are
 | item_pipe_splitter | `per_second` | number | 1 to 16 | 1 to 1,024 | 8 | everyone |
 | item_pipe_splitter | `south` | number | 0 to 64 | 0 to 100,000,000 | 1 | everyone |
 | item_pipe_splitter | `west` | number | 0 to 64 | 0 to 100,000,000 | 1 | everyone |
-| keypad | `lockout` | number | 1 to 3,600 | 1 to 100,000,000 | 30 | admins |
+| keypad | `lockout` | number | 1 to 3,600 | 1 to 50,000,000 | 30 | admins |
 | keypad | `max_attempts` | number | 1 to 20 | 1 to 1,000,000,000 | 3 | admins |
 | keypad | `pulse` | number | 1 to 1,200 | 1 to 1,000,000,000 | 20 | everyone |
 | liquid_drain | `rate` | number | 100 to 100,000 | 1 to 100,000 |  | admins |

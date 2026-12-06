@@ -267,7 +267,10 @@ object Clipboard {
 			raw("\$execute if data storage ra:dh schema.\$(name).max_length store result score #clip.max ${Obj.TEMP} run data get storage ra:dh schema.\$(name).max_length")
 			raw("\$execute if score #clip.adm ${Obj.TEMP} matches 1 if data storage ra:dh schema.\$(name).${Admin.LEN_KEY} store result score #clip.max ${Obj.TEMP} run data get storage ra:dh schema.\$(name).${Admin.LEN_KEY}")
 			raw("\$execute store result score #clip.v ${Obj.TEMP} run data get storage ra:temp clip.props.\$(name)")
-			raw("\$execute if score #clip.v ${Obj.TEMP} > #clip.max ${Obj.TEMP} run data remove storage ra:temp clip.props.\$(name)")
+			raw("\$execute if score #clip.v ${Obj.TEMP} > #clip.max ${Obj.TEMP} run return run data remove storage ra:temp clip.props.\$(name)")
+			// A player's paste leaves an admin's list on the target (longer than the players' max_length) as it is.
+			raw("\$execute if score #clip.adm ${Obj.TEMP} matches 0 store result score #clip.v ${Obj.TEMP} run data get entity @s data.properties.\$(name)")
+			raw("\$execute if score #clip.adm ${Obj.TEMP} matches 0 if score #clip.v ${Obj.TEMP} > #clip.max ${Obj.TEMP} run data remove storage ra:temp clip.props.\$(name)")
 		}
 		// {name}: drop clip.props.<name> unless it is a string in its schema format.
 		pack.define(stripText) {

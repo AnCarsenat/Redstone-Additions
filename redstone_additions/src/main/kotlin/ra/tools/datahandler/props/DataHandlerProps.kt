@@ -70,10 +70,12 @@ object DataHandlerProps {
 
 	/**
 	 * {name}, after probe: 1, with the reason, when this player is not an admin and the declared
-	 * number's value is outside the players' range. Only an admin could have set it, and a player's
-	 * edit would undo it (ra.core.Admin, "Admin values survive"). The vec3 editor has its own.
+	 * number's value is outside the players' range, or the declared list is longer than the
+	 * players' max_length. Only an admin could have set it, and a player's edit would undo it
+	 * (ra.core.Admin, "Admin values survive"). The vec3 editor has its own.
 	 */
 	val adminSetNumber = tool("data_handler/props/admin_set_number")
+	private val adminRangeNumber = tool("data_handler/props/admin_range_number")
 
 	/** #dh.type -> the word a guessed row and the debug line use. */
 	private val GUESS = listOf(0 to "text", 1 to "number", 2 to "bool", 3 to "list", 5 to "compound")
@@ -328,15 +330,21 @@ object DataHandlerProps {
 		pack.define(adminSetNumber) {
 			raw("execute if score #dh.adm $T matches 1 run return 0")
 			raw("execute unless score #dh.decl $T matches 1 run return 0")
+			raw("scoreboard players set #dh.aov $T 0")
 			raw("data remove storage ra:dh cur_v")
 			raw("\$data modify storage ra:dh cur_v set from storage ra:dh properties.\$(name)")
-			outsidePlayerRange("storage ra:dh spec", "storage ra:dh cur_v", "#dh.aov", T)
+			raw("execute if score #dh.type $T matches 1 run function ${adminRangeNumber.asId()}")
+			raw("execute if score #dh.type $T matches 3 if data storage ra:dh spec.max_length store result score #adm.v $T run data get storage ra:dh cur_v")
+			raw("execute if score #dh.type $T matches 3 if data storage ra:dh spec.max_length store result score #adm.hi $T run data get storage ra:dh spec.max_length")
+			raw("execute if score #dh.type $T matches 3 if data storage ra:dh spec.max_length if score #adm.v $T > #adm.hi $T run scoreboard players set #dh.aov $T 1")
 			raw("data remove storage ra:dh cur_v")
 			raw("execute if score #dh.aov $T matches 0 run return 0")
 			raw("""${'$'}tellraw @s [$PREFIX,{text:"$(name)",color:"yellow"},{text:" was set by an admin, outside your range; only an admin can change it.",color:"red"}]""")
 			raw("playsound minecraft:block.note_block.bass block @s[scores={${Obj.USER_SOUND}=1..}] ~ ~ ~ 0.7 0.7")
 			raw("return 1")
 		}
+
+		pack.define(adminRangeNumber) { outsidePlayerRange("storage ra:dh spec", "storage ra:dh cur_v", "#dh.aov", T) }
 
 		pack.define(writeNumber) {
 			raw("execute store result score #dh.aset $T run function ${adminSetNumber.asId()} with storage ra:dh q")

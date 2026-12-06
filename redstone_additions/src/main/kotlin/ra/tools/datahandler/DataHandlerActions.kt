@@ -202,9 +202,11 @@ object DataHandlerActions {
 			// A declared number gets the number form, bounded by its declaration (#dh.min/#dh.max
 			// from probe). A guessed one is typed in the book instead and parsed on the way back,
 			// since nothing says what range it may take.
-			// A number an admin set outside this player's range stays as it is.
+			// A number or a list an admin set outside this player's range stays as it is.
+			raw("scoreboard players set #dh.aset ${Obj.TEMP} 0")
 			raw("execute if score #dh.type ${Obj.TEMP} matches 1 store result score #dh.aset ${Obj.TEMP} run function ${DataHandlerProps.adminSetNumber.asId()} with storage ra:dh q")
-			raw("execute if score #dh.type ${Obj.TEMP} matches 1 if score #dh.aset ${Obj.TEMP} matches 1 run return 0")
+			raw("execute if score #dh.type ${Obj.TEMP} matches 3 store result score #dh.aset ${Obj.TEMP} run function ${DataHandlerProps.adminSetNumber.asId()} with storage ra:dh q")
+			raw("execute if score #dh.aset ${Obj.TEMP} matches 1 run return 0")
 			raw("scoreboard players operation @s ra.dh.pending = @s ra.dh.action")
 			raw("data modify storage ra:dh pending_kind set value \"text\"")
 			raw("execute if score #dh.type ${Obj.TEMP} matches 1 if score #dh.decl ${Obj.TEMP} matches 1 run data modify storage ra:dh pending_kind set value \"number\"")
@@ -239,6 +241,10 @@ object DataHandlerActions {
 			raw("execute store success score #dh.den ${Obj.TEMP} run data remove storage ra:dh denied")
 			raw("execute if score #dh.den ${Obj.TEMP} matches 1 run return 0")
 
+			// An admin's list, longer than this player may make it, stays as it is (numbers: writeNumber).
+			raw("scoreboard players set #dh.aset ${Obj.TEMP} 0")
+			raw("execute if score #dh.type ${Obj.TEMP} matches 3 store result score #dh.aset ${Obj.TEMP} run function ${DataHandlerProps.adminSetNumber.asId()} with storage ra:dh q")
+			raw("execute if score #dh.aset ${Obj.TEMP} matches 1 run return 0")
 			// One axis of a vec3 (DataHandlerVec3), checked against its range as it is now.
 			executeReturnRun("if data storage ra:dh cur{kind:\"vec3\"}", DataHandlerVec3.applyTyped)
 			// One part of a facing (DataHandlerFacing), the same way.

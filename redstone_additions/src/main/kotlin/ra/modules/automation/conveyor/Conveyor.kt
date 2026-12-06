@@ -130,7 +130,7 @@ object Conveyor {
 			finishPlacement(block)
 		}
 
-		// Shift+RMB with the Wrench: 1 to 5 and round; an admin's speed stays.
+		// Shift+RMB with the Wrench: 1 to MAX_SPEED and round; an admin's speed stays.
 		pack.define(cycleSpeed) {
 			readProperty("speed", default = DEFAULT_SPEED, min = 1)
 			// A value outside the players' range was set by an admin: the wrench leaves it (ra.core.Admin).

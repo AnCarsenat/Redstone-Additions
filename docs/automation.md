@@ -186,7 +186,7 @@ Upgrader and Book Printer charge in, so the experience it collects pays for thos
 
 | Tool | Does |
 | --- | --- |
-| Wrench, Shift+RMB | Cycles the radius: 2, 4, 6, 8 |
+| Wrench, Shift+RMB | Cycles the radius: 2, 4, 6 ... 16 |
 | Goggles | State (absorbing, no experience around, no room in a network beside it), the radius and the points absorbed so far |
 | Data Handler | `radius` (1 to 16; admins: no limit) |
 

@@ -98,13 +98,13 @@ object TeslaCoil : PackPart {
 		}
 		wrenchCycle(ID, WrenchCycle("Radius", "radius", cycleRadius))
 
-		// Shift+RMB with the Wrench: 4, 8, 12, 16 and round; an admin's radius stays. As the marker, at it.
+		// Shift+RMB with the Wrench: 4, 8, ... MAX_RADIUS and round; an admin's radius stays. As the marker, at it.
 		pack.define(cycleRadius) {
 			readProperty("radius", default = DEFAULT_RADIUS, min = 1)
 			// A value outside the players' range was set by an admin: the wrench leaves it (ra.core.Admin).
 			raw("""execute unless score #prop ra.temp matches 1..${MAX_RADIUS} run return run tellraw $WRENCH_READOUT [{text:"[Wrench] ",color:"gold"},{text:"Set by an admin; change it with the Data Handler.",color:"gray"}]""")
 			raw("scoreboard players set #tc.r $T 4")
-			for (r in listOf(4, 8, 12)) raw("execute if score #prop ra.temp matches $r run scoreboard players set #tc.r $T ${r + 4}")
+			for (r in 4 until MAX_RADIUS step 4) raw("execute if score #prop ra.temp matches $r run scoreboard players set #tc.r $T ${r + 4}")
 			raw("execute store result entity @s data.properties.radius int 1 run scoreboard players get #tc.r $T")
 			raw("""tellraw $WRENCH_READOUT [{text:"[Wrench] ",color:"gold"},{text:"Tesla Coil radius: ",color:"gray"},{nbt:"data.properties.radius",entity:"@s",color:"aqua"},{text:" blocks",color:"aqua"}]""")
 			raw("playsound minecraft:block.lever.click block ${soundListenersSel(10)} ~ ~ ~ 0.6 1.4")

@@ -45,6 +45,8 @@ object Net {
 		// own class.
 		pack.define(RaLib.Transport.Net.join) {
 			tag(self()) { add(TrTag.NODE) }
+			tag(self()) { add(TrTag.NEW) }
+			tag(self()) { remove(TrTag.REFUSED) }
 			raw("\$scoreboard players set @s ${Obj.TR_CAP} \$(capacity)")
 			scoreboard.players.set(self(), Obj.TR_NET, 0)
 			scoreboard.players.set(self(), Obj.TR_CARRY, 0)
@@ -63,6 +65,8 @@ object Net {
 		// changes how much the whole network can hold.
 		pack.define(RaLib.Transport.Net.rejoin) {
 			tag(self()) { add(TrTag.NODE) }
+			tag(self()) { add(TrTag.NEW) }
+			tag(self()) { remove(TrTag.REFUSED) }
 			scoreboard.players.set(self(), Obj.TR_NET, 0)
 			scoreboard.players.set(self(), Obj.TR_CARRY, 0)
 
@@ -90,6 +94,8 @@ object Net {
 
 			tag(self()) { remove(TrTag.NODE) }
 			tag(self()) { remove(TrTag.ROOT) }
+			tag(self()) { remove(TrTag.NEW) }
+			tag(self()) { remove(TrTag.REFUSED) }
 			scoreboard.players.set(self(), Obj.TR_NET, 0)
 			scoreboard.players.set(self(), Obj.TR_CLASS, 0)
 

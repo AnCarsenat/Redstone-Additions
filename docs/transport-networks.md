@@ -410,6 +410,15 @@ you extend it.
   by flood fill when a node is placed or broken (debounced to one rebuild every 5 ticks). Pipes,
   tanks, valves and wires do no work per tick; only blocks that move something between the world
   and a network are ticked.
+- **Maximum network size.** A server setting (Power & Fluids › Networks, 10000 blocks by default,
+  16 to 10000) caps how many blocks one network may have. A pipe, wire or Item Pipe that would take
+  a network past it, or that would join two networks whose total is past it, stays unconnected:
+  it carries nothing, machines on it see no network, and the players within 16 blocks get a red
+  message saying so. Break it and place it again once the network is smaller or the limit higher
+  (an Electric Switch: turn it off and on again). A line of new blocks laid within a quarter of a
+  second that touches no network is built as one new network, and is not cut down to the limit.
+  A network already over the limit (because it was lowered) keeps working and is never split up;
+  it just cannot grow.
 - **Out of view.** A rebuild only touches the networks a change concerns; every other network,
   loaded or not, keeps its contents and its number. A network that reaches into unloaded chunks
   is never recounted or trimmed: a new pipe simply joins it, and a break that splits it takes

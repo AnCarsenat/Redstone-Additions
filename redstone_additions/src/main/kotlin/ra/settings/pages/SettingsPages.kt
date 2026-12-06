@@ -29,5 +29,6 @@ object SettingsPages {
 		FarmingPage,
 		RailworksPage,
 		AudioPage,
+		NetworksPage,
 	)
 }

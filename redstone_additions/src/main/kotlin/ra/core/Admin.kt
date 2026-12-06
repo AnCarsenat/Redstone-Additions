@@ -13,7 +13,7 @@ import ra.core.block.readProperty
  *
  * NO LIMITS. In the Data Handler and the Clipboard an admin meets none of the players' limits:
  *   - a number's `min` and `max` (a radius, a range, a rate, a cooldown) do not apply;
- *   - a list's longest length does not apply;
+ *   - a list's longest length does not apply (only [LIST_CAP], a technical one);
  *   - a vec3's range does not apply;
  *   - `adminOnly` properties are theirs to change, hidden ones too.
  *
@@ -37,8 +37,8 @@ import ra.core.block.readProperty
  * the menus show it marked " (admin)" in gold ([outsidePlayerRange]).
  *
  * ADMIN VALUES SURVIVE. Because nothing records who set a value, the players' range is the mark:
- *   - a player cannot change a number or a vec3 that is outside their range (the Data Handler
- *     refuses with the reason; only an admin can);
+ *   - a player cannot change a number or a vec3 outside their range, or a list longer than they
+ *     may make it (the Data Handler refuses with the reason; only an admin can);
  *   - a player's Clipboard paste leaves such a value on the target as it is;
  *   - a wrench cycle leaves it as it is;
  *   - block code clamps only to the technical bounds.

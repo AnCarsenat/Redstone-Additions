@@ -70,7 +70,7 @@ melon or pumpkin, and a torchflower crop stops one stage short of the flower.
 
 | Setting | Default | Range | Meaning |
 | --- | --- | --- | --- |
-| `radius` | 4 | 1 to 8 (admins: no limit) | How many blocks each way the square reaches |
+| `radius` | 4 | 1 to 8 (admins: up to 51) | How many blocks each way the square reaches |
 
 Change it with the [Data Handler](tools.md) (Shift + right-click the Sprinkler). Server admins
 set the radius new Sprinklers start with on the **Farming** settings page, 1 to 16, the same

@@ -29,7 +29,7 @@ This page mirrors key datapack milestones from the main project changelog.
   change them. Before, an admin went past a few ranges only, up to a ceiling as low as 10.
 - **An admin's value stays** (#208). A value outside the players' range (marked **(admin)**) can
   only be changed by an admin: another player's Data Handler edit is refused with the reason, a
-  player's Clipboard paste leaves it on the target, and the Wrench's cycle (Tesla Coil, Experience
+  player's Clipboard paste leaves it on the target (a list longer than players may make it too), and the Wrench's cycle (Tesla Coil, Experience
   Absorber, Conveyor, Item Pipe Splitter) leaves it too. The Alarm's interval, the Magic Crate's
   radius, the Tesla Coil's damage and a display's offset are no longer clamped back to the players'
   range when the block runs.

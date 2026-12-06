@@ -67,6 +67,7 @@ object DataHandlerProps {
 	val askTypedNumber = tool("data_handler/props/ask_typed_number")
 	val writeNumber = tool("data_handler/props/write_number")
 	val writeText = tool("data_handler/props/write_text")
+	val checkTag = tool("data_handler/props/check_tag")
 
 	/**
 	 * {name}, after probe: 1, with the reason, when this player is not an admin and the declared
@@ -372,6 +373,21 @@ object DataHandlerProps {
 		with(DataHandlerDirection) { registerDataHandlerDirection() }
 		with(DataHandlerFacing) { registerDataHandlerFacing() }
 		with(DataHandlerColor) { registerDataHandlerColor() }
+		with(DataHandlerChoice) { registerDataHandlerChoice() }
+
+		// After probe, storage ra:dh q.text the answer: 0, with the reason, when it is a tag
+		// (`#...`) for an item property whose block does not take one (PropSpec.tags); 1 otherwise.
+		pack.define(checkTag) {
+			raw("execute unless score #dh.type $T matches 4 run return 1")
+			raw("execute if data storage ra:dh spec{tags:1b} run return 1")
+			raw("data remove storage ra:dh c1")
+			raw("data modify storage ra:dh c1 set string storage ra:dh q.text 0 1")
+			raw("execute unless data storage ra:dh {c1:\"#\"} run return run data remove storage ra:dh c1")
+			raw("data remove storage ra:dh c1")
+			raw("""tellraw @s [$PREFIX,{nbt:"q.name",storage:"ra:dh",color:"yellow"},{text:" takes one item id, not a tag (#...). Nothing was changed.",color:"red"}]""")
+			function(refusedSound)
+			raw("return 0")
+		}
 	}
 
 	/** On a player: server-settings access. */
@@ -444,6 +460,7 @@ object DataHandlerProps {
 		executeReturnRun("if score #dh.type $T matches 7 if score #dh.decl $T matches 1", DataHandlerDirection.render, "with storage ra:dh q")
 		executeReturnRun("if score #dh.type $T matches 8 if score #dh.decl $T matches 1", DataHandlerFacing.render, "with storage ra:dh q")
 		executeReturnRun("if score #dh.type $T matches 9 if score #dh.decl $T matches 1", DataHandlerColor.render, "with storage ra:dh q")
+		executeReturnRun("if score #dh.type $T matches 10 if score #dh.decl $T matches 1", DataHandlerChoice.render, "with storage ra:dh q")
 		// A declared list gets the per-entry editor (DataHandlerEntries); a guessed one the whole-list row.
 		executeReturnRun("if score #dh.type $T matches 3 if score #dh.decl $T matches 1", DataHandlerEntries.render, "with storage ra:dh q")
 		val rows = listOf(1 to PropRows.rowNumber, 2 to PropRows.rowBool, 3 to PropRows.rowList, 0 to PropRows.rowString, 4 to PropRows.rowItem, 5 to PropRows.rowCompound)

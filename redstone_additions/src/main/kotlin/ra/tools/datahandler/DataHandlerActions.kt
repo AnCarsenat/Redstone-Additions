@@ -189,6 +189,8 @@ object DataHandlerActions {
 			executeReturnRun("if score #dh.type ${Obj.TEMP} matches 8 if score #dh.decl ${Obj.TEMP} matches 1", DataHandlerFacing.openRow)
 			executeReturnRun("if score #dh.type ${Obj.TEMP} matches 9 if score #dh.decl ${Obj.TEMP} matches 1", DataHandlerColor.openRow)
 			executeReturnRun("if score #dh.type ${Obj.TEMP} matches 7", refresh)
+			// A choice: its buttons are on its row too (DataHandlerChoice).
+			executeReturnRun("if score #dh.type ${Obj.TEMP} matches 10", refresh)
 
 			// A compound has no editor: there is nothing safe to type one in with.
 			raw("""execute if score #dh.type ${Obj.TEMP} matches 5 run tellraw @s [$PREFIX,{text:"A compound cannot be edited here. Use the Creative Data Handler.",color:"red"}]""")
@@ -263,10 +265,10 @@ object DataHandlerActions {
 			executeReturnRun("if data storage ra:dh cur{kind:\"append\"}", DataHandlerEntries.applyEntry)
 			// A colour, parsed one character at a time (ColorParse), never pasted.
 			executeReturnRun("if data storage ra:dh cur{kind:\"color\"}", DataHandlerColor.applyTyped)
-			// A direction, facing or colour answered by another form (its type changed with a /reload):
-			// typed text is none of them.
-			raw("""execute if score #dh.type ${Obj.TEMP} matches 7..9 run tellraw @s [$PREFIX,{nbt:"q.name",storage:"ra:dh",color:"yellow"},{text:" is not edited this way any more; nothing was changed.",color:"red"}]""")
-			raw("execute if score #dh.type ${Obj.TEMP} matches 7..9 run return 0")
+			// A direction, facing, colour or choice answered by another form (its type changed with a
+			// /reload): typed text is none of them.
+			raw("""execute if score #dh.type ${Obj.TEMP} matches 7..10 run tellraw @s [$PREFIX,{nbt:"q.name",storage:"ra:dh",color:"yellow"},{text:" is not edited this way any more; nothing was changed.",color:"red"}]""")
+			raw("execute if score #dh.type ${Obj.TEMP} matches 7..10 run return 0")
 			executeReturnRun("if score #dh.type ${Obj.TEMP} matches 1", DataHandlerTypes.writeTypedNumber, "with storage ra:dh q")
 			executeReturnRun("if score #dh.type ${Obj.TEMP} matches 2", DataHandlerTypes.writeTypedBool, "with storage ra:dh q")
 			executeReturnRun("if score #dh.type ${Obj.TEMP} matches 3", DataHandlerList.apply)
@@ -276,6 +278,9 @@ object DataHandlerActions {
 			// pasted into a command later.
 			raw("data modify storage ra:safe s set from storage ra:dh q.text")
 			raw("execute store result score #dh.fok ${Obj.TEMP} run function ${DataHandlerEntries.checkFormat.asId()}")
+			raw("execute if score #dh.fok ${Obj.TEMP} matches 0 run return 0")
+			// An item or block tag (#minecraft:logs) only where the block's command takes one (PropSpec.tags).
+			raw("execute store result score #dh.fok ${Obj.TEMP} run function ${DataHandlerProps.checkTag.asId()}")
 			raw("execute if score #dh.fok ${Obj.TEMP} matches 0 run return 0")
 			// One per world (a Teleport Anchor's id): refused when another block has it already.
 			raw("execute store result score #dh.fok ${Obj.TEMP} run function ${DataHandlerUnique.check.asId()} with storage ra:dh q")

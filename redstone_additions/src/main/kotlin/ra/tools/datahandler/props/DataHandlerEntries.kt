@@ -336,6 +336,7 @@ object DataHandlerEntries {
 			executeReturnRun("if score #dh.type $T matches 7 if score #dh.decl $T matches 1", DataHandlerDirection.action, "with storage ra:dh q")
 			executeReturnRun("if score #dh.type $T matches 8 if score #dh.decl $T matches 1", DataHandlerFacing.action)
 			executeReturnRun("if score #dh.type $T matches 9 if score #dh.decl $T matches 1", DataHandlerColor.action)
+			executeReturnRun("if score #dh.type $T matches 10 if score #dh.decl $T matches 1", DataHandlerChoice.action, "with storage ra:dh q")
 			// [List] only shows: a locked list may be opened too.
 			executeReturnRun("if score #dh.r $T matches $LIST", toggle)
 			callWith(DataHandlerProps.refuse, "storage ra:dh q")

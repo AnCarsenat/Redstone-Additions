@@ -73,7 +73,16 @@ enum class PropType(val id: String, val code: Int) {
 
 	/** A colour as one int, RGB or ARGB; see [ColorSpec] (ColorProps.kt). */
 	COLOR("color", 9),
+
+	/**
+	 * One of a fixed list of strings, picked with a button each (a Liquid Filter's medium); see
+	 * [choice]. Stored as the string, so a block reads it as it reads text.
+	 */
+	CHOICE("choice", 10),
 }
+
+/** The most options a [PropType.CHOICE] may have: one button each on the Data Handler's line. */
+const val MAX_CHOICES = 12
 
 data class PropSpec(
 	val name: String,
@@ -124,6 +133,10 @@ data class PropSpec(
 	val facing: FacingSpec? = null,
 	/** A colour's alpha, "none" and default. */
 	val color: ColorSpec? = null,
+	/** A choice's options: the value stored, and the name shown on its button. */
+	val choices: List<Pair<String, String>>? = null,
+	/** An item property whose block also takes an item or block tag (`#minecraft:logs`). */
+	val tags: Boolean = false,
 ) {
 	init {
 		require(name.matches(Regex("[a-z_][a-z0-9_]*"))) { "property name '$name' must be [a-z_][a-z0-9_]*" }
@@ -136,6 +149,9 @@ data class PropSpec(
 		require((type == PropType.VEC3) == (vec3 != null)) { "$name: a vec3 needs its Vec3Spec, and only a vec3 has one" }
 		require((type == PropType.FACING) == (facing != null)) { "$name: a facing needs its FacingSpec, and only a facing has one" }
 		require((type == PropType.COLOR) == (color != null)) { "$name: a color needs its ColorSpec, and only a color has one" }
+		require((type == PropType.CHOICE) == (choices != null)) { "$name: a choice needs its options, and only a choice has them" }
+		require(choices == null || (choices.size in 1..MAX_CHOICES && choices.all { it.first.matches(Regex("[a-z0-9_.:/-]*")) && '"' !in it.second && '\\' !in it.second } && choices.map { it.first }.distinct().size == choices.size)) { "$name: 1 to $MAX_CHOICES distinct options, values in [a-z0-9_.:/-]" }
+		require(!tags || type == PropType.ITEM) { "$name: only an item takes tags" }
 		require(unique == null || (type == PropType.TEXT && format in listOf(TextFormat.ID, TextFormat.TAG))) { "$name: unique needs a text in format ID or TAG" }
 	}
 
@@ -165,6 +181,12 @@ data class PropSpec(
 		vec3?.let { add(it.snbtFields()) }
 		facing?.let { add(it.snbtFields()) }
 		color?.let { add(it.snbtFields()) }
+		choices?.let { c ->
+			add(c.joinToString(",", "ch:[", "]") { "\"${it.first}\"" })
+			add(c.joinToString(",", "chn:[", "]") { "\"${it.second}\"" })
+			add(c.joinToString(",", "chb:[", "]") { "\"[${it.second}]\"" })
+		}
+		if (tags) add("tags:1b")
 		if (!dynamic) add("goggles:${if (goggles ?: visible) 1 else 0}b")
 		add("i:$index")
 	}.joinToString(",", "{", "}")
@@ -193,8 +215,16 @@ class PropertiesBuilder {
 	fun text(name: String, readonly: Boolean = false, adminOnly: Boolean = false, visible: Boolean = true, goggles: Boolean? = null, default: String? = null) =
 		add(PropSpec(name, PropType.TEXT, readonly = readonly, adminOnly = adminOnly, visible = visible, goggles = goggles, default = default?.let(::snbtString)))
 
-	fun item(name: String, readonly: Boolean = false, adminOnly: Boolean = false, visible: Boolean = true, goggles: Boolean? = null, default: String? = null) =
-		add(PropSpec(name, PropType.ITEM, readonly = readonly, adminOnly = adminOnly, visible = visible, goggles = goggles, default = default?.let(::snbtString)))
+	/** [tags]: the block also takes an item or block tag, `#minecraft:logs` (its command is `if items` or `if block`). */
+	fun item(name: String, readonly: Boolean = false, adminOnly: Boolean = false, visible: Boolean = true, goggles: Boolean? = null, default: String? = null, tags: Boolean = false) =
+		add(PropSpec(name, PropType.ITEM, readonly = readonly, adminOnly = adminOnly, visible = visible, goggles = goggles, default = default?.let(::snbtString), tags = tags))
+
+	/**
+	 * One of [options] (value to the name on its button), picked with a button each in the Data
+	 * Handler: nothing typed. A value of "" is allowed (a Liquid Filter's "Any").
+	 */
+	fun choice(name: String, options: List<Pair<String, String>>, default: String? = null, readonly: Boolean = false, adminOnly: Boolean = false, visible: Boolean = true, goggles: Boolean? = null) =
+		add(PropSpec(name, PropType.CHOICE, readonly = readonly, adminOnly = adminOnly, visible = visible, goggles = goggles, default = default?.let(::snbtString), choices = options))
 
 	/** [default]: the list's value as SNBT, `["a","b"]`. [adminMax]: its longest length for an admin. */
 	fun list(

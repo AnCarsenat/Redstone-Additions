@@ -65,7 +65,7 @@ object BigTorch {
 	 * An admin's (see ra.core.Admin): the technical ceiling. The sweep's selector is a sphere, so
 	 * this is about 17 times the volume of a 100-block torch, every ten ticks.
 	 */
-	const val ADMIN_MAX_RADIUS = 256
+	const val ADMIN_MAX_RADIUS = ra.core.Admin.WORLD
 
 	fun Ra.registerBigTorch() {
 		block(block)

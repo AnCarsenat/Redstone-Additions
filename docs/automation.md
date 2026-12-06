@@ -174,7 +174,7 @@ Upgrader and Book Printer charge in, so the experience it collects pays for thos
 1. Place it where the orbs fall: beside a mob farm's kill spot, a furnace array, a breeding pen.
 2. Touch one of its faces with a pipe, tank or drain.
 
-- Once a second it takes the orbs within *radius* blocks (default 4, up to 8; admins up to 16),
+- Once a second it takes the orbs within *radius* blocks (default 4, up to 8; admins: no limit),
   nearest first.
 - It only takes what the network has room for. An orb bigger than the room left is taken in part
   and the rest stays on the ground.
@@ -188,7 +188,7 @@ Upgrader and Book Printer charge in, so the experience it collects pays for thos
 | --- | --- |
 | Wrench, Shift+RMB | Cycles the radius: 2, 4, 6, 8 |
 | Goggles | State (absorbing, no experience around, no room in a network beside it), the radius and the points absorbed so far |
-| Data Handler | `radius` (1 to 8; admins up to 16) |
+| Data Handler | `radius` (1 to 8; admins: no limit) |
 
 ## Item Pipe Splitter
 
@@ -209,7 +209,7 @@ Splitter sends that many items in a row to one side before it moves on to the ne
 splits evenly, `north` 2 and `south` 1 sends two thirds north and one third south, 0 switches a
 side off.
 
-- It moves *per_second* items a second (default 8, 1 to 16; admins up to 64).
+- It moves *per_second* items a second (default 8, 1 to 16; admins: no limit).
 - A side with no container, or a full one, is skipped and its turn passes on: the others keep
   getting items. Items are only taken out of the input once there is room for them, so nothing is
   ever dropped or lost; when every side is full, the items wait in the input.
@@ -225,7 +225,7 @@ side off.
 | --- | --- |
 | Wrench, Shift+RMB | Cycles the speed: 2, 4, 8, 16 items a second |
 | Goggles | State (splitting, waiting for items, outputs full, no container above, stopped by redstone), the speed and the items moved so far |
-| Data Handler | the five shares, and `per_second` (1 to 16; admins up to 64) |
+| Data Handler | the five shares, and `per_second` (1 to 16; admins: no limit) |
 
 ## Conveyor
 
@@ -236,8 +236,8 @@ players) the way the arrow points. The recipe makes six.
   compass directions; placing while looking up or down still uses the direction you face.
 - Line Conveyors up to carry things further. Each one hands things on to the next straight away.
   Things fall off the end.
-- *speed* sets how fast: 1 is one block a second, the default 2 is two, up to 5 (admins up to
-  10).
+- *speed* sets how fast: 1 is one block a second, the default 2 is two, up to 5 (admins: up to
+  200, the technical bound).
 - Players are carried in small steps every tick, so the ride looks smooth, and can still walk,
   jump and turn while on it. A Conveyor never pushes anyone into a wall. Players in the air,
   riding something, gliding with an elytra, flying in creative or spectating are not moved, and a
@@ -254,7 +254,7 @@ players) the way the arrow points. The recipe makes six.
 | --- | --- |
 | Wrench, Shift+RMB | Cycles the speed: 1 to 5 |
 | Goggles | The speed |
-| Data Handler | `speed` (1 to 5; admins up to 10) |
+| Data Handler | `speed` (1 to 5; admins: no limit) |
 
 ## Troubleshooting
 

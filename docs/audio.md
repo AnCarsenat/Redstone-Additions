@@ -48,7 +48,7 @@ sound to end.
 | --- | --- |
 | Wrench, Shift+RMB | The next sound, played once so you can hear it |
 | Goggles | Sound, state (sounding or silent), interval, range, volume |
-| Data Handler | `sound` (0–6), `interval` (10–1200 ticks), `range` (1–64 blocks; admins up to 256), `volume` (10–100 %) |
+| Data Handler | `sound` (0–6), `interval` (10–1200 ticks), `range` (1–64 blocks; admins: no limit), `volume` (10–100 %) |
 
 A redstone lamp stays lit for 4 ticks after its power goes, as in vanilla, so an alarm may ring
 once more in that time.
@@ -78,7 +78,7 @@ and drops as a Doorbell.
 | --- | --- |
 | Wrench, Shift+RMB | The next chime, played once |
 | Goggles | Chime, range, volume |
-| Data Handler | `chime` (0–5), `range` (1–64 blocks; admins up to 256), `volume` (10–100 %) |
+| Data Handler | `chime` (0–5), `range` (1–64 blocks; admins: no limit), `volume` (10–100 %) |
 
 ---
 

@@ -176,9 +176,8 @@ numbers, x, y and z. It is one line until you open it with **[Edit]**:
 - While the editor is open, and for 10 seconds after each change, the block a position points at
   is outlined in green. A display's offset needs no outline: the display moves there within a
   second.
-- The range is the block's. Admins get a wider one where the block has one (the Block Detector:
-  64 blocks instead of 16); a value outside the players' range is marked **(admin)**, and only an
-  admin can change it.
+- The range is the block's. Admins have no range (see [Admins](#admins)); a value outside the
+  players' range is marked **(admin)**, and only an admin can change it.
 
 A direction (a display's `facing`) is one line with a button per face; the current one is gold:
 
@@ -233,7 +232,7 @@ without spaces; entity selectors and tags have their own rules (see [Sensors](se
 Boxer's input and output are three relative coordinates within 9 blocks, like `^ ^ ^-1`. The
 refusal says what is allowed.
 
-Some values are the block's own working numbers (a generator's output rate, a valve's rate) and
+Some values are the block's own working numbers (a counter's count, a usage meter's total) and
 cannot be changed: they show a crossed-out red `[Modify]`, with the reason when you hover it. A
 server can also keep a setting for admins (players with server-settings access): other players
 see it locked, and settings marked hidden do not appear for them at all. Some admin-only settings
@@ -244,11 +243,44 @@ Admin-only settings are marked with a gold **(admin)** after their name, for eve
 sees which of the things they can change are theirs alone, and other players see why the row is
 locked. The Wrench's cycle menu marks them the same way for admins.
 
-Admins also go past the maximum of a range or radius (a Big Torch's or Magic Crate's `radius`, a
-Message Block's `range`), up to a higher technical ceiling: the number prompt shows the admin's
-bounds. A value above the players' maximum is marked **(admin)** too (hover it), and the block
-keeps it whoever uses it later. Other players can still lower it to a value within their range.
-The Clipboard pastes a number, or a position, only within the range its holder could type.
+### Admins
+
+Admins (players with server-settings access, the `ra.admin` tag) have **no limits** in the Data
+Handler and the Clipboard:
+
+- no minimum or maximum on numbers (a radius, a range, a rate, a cooldown, a pulse);
+- no longest length on lists (a Player Detector's names, a Tag Adder's tags);
+- no range on positions and offsets;
+- every admin-only and hidden setting is theirs to change, and so are the rates other players
+  only see (a valve's or a vault's rate, a generator's output).
+
+The number prompt shows an admin's bounds. What remains is only what keeps the game working:
+
+| Bound | Where | Why |
+| --- | --- | --- |
+| 1,000,000,000 | any number without a bound of its own | a time added to the game time, or two such values added, must fit in a 32-bit score |
+| 30,000,000 blocks | radii and ranges (Big Torch, Magic Crate, Message Block, Fan range, Alarm, Doorbell, Tesla Coil, detectors, Experience Absorber) | nothing in the world is farther |
+| 4064 blocks | Elevator `range` | the tallest world the game allows |
+| 51 | Sprinkler `radius` | its watering `fill` is (2r + 1)² × 3 blocks, and the game refuses a `fill` above 32,768 |
+| 200 | Fan `strength`, Conveyor `speed` | 0.05 × 200 = 10 blocks a tick, the most Motion the game keeps |
+| 1024 a second | Item Pipe Splitter `per_second` | each item is one pass of a recursive move; the game ends a chain at 65,536 commands |
+| 100,000,000 | splitter shares, rates, outputs | summed in a 32-bit score |
+| 50,000,000 s | Keypad `lockout` | turned into ticks (x 20) and added to the game time in a 32-bit score |
+| 10,000,000 EU | Water Wheel `eu_per_block` | multiplied by the flowing blocks and the period in `/compute`, which cancels past 32 bits |
+| 4000 %, 128 blocks | a display's `scale` and `offset` | its placement maths runs in 1/10,000,000 block in 32-bit scores |
+| 100,000 blocks | other positions (Block Detector `target`) | the Data Handler's outline of the point is computed in a 32-bit score |
+| the list itself | Alarm `sound`, Doorbell `chime`, Randomizer `chance` (a percentage), Sequencer `steps` (a redstone level), Teleport Anchor strengths, Anchor Terminal favourites | there is nothing past the end |
+| 256 entries | other lists | each entry is walked by a recursive function |
+| 1 | cooldowns, delays, pulses, radii | the smallest value the block can work with |
+
+Text is checked against its format for admins too: player text never becomes a command.
+
+An admin's value stays. A value outside the players' range is marked **(admin)** (hover it) for
+everyone, the block keeps it whoever uses it later, and only an admin can change it: the Data
+Handler refuses another player's edit, a player's Clipboard paste leaves it on the target, and
+the Wrench's cycle leaves it too. The same holds for a list an admin made longer than players
+may. The Clipboard pastes a number, a list or a position only
+within what its holder could type.
 
 A value no block declares (one added by an add-on or with the Creative Data Handler) still gets
 a row when the Handler can tell its type from its value, marked with a yellow **⚠**; hover it to
@@ -266,6 +298,11 @@ Copies settings from one block to others of the **same kind**.
 1. Shift + right-click a block: it becomes the source.
 2. Shift + right-click other blocks of the same kind: each gets the source's settings.
 3. Shift + right-click at nothing to clear the source.
+
+What you could not set with the Data Handler is left out of a paste: admin-only and hidden
+settings, numbers and positions outside your range, lists longer than you may make them, and
+text outside its format. A setting an admin gave the target (outside the players' range) stays
+on it unless you are an admin.
 
 ## Multimeter
 

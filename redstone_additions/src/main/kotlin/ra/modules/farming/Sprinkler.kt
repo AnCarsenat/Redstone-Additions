@@ -103,8 +103,11 @@ object Sprinkler {
 	const val DEFAULT_RADIUS = 4
 	/** A player's largest radius: a 17x17 field. */
 	const val MAX_RADIUS = 8
-	/** An admin's, and the Farming settings default's ceiling: a 3267-block `fill` every 5 s, ~8 picks a second. */
-	const val ADMIN_MAX_RADIUS = 16
+	/**
+	 * Technical only (ra.core.Admin): the watering `fill` is (2r + 1)^2 x 3 blocks, and the game
+	 * refuses a `fill` above 32,768 blocks (the default `max_block_modifications`): 51 is the largest.
+	 */
+	const val ADMIN_MAX_RADIUS = 51
 
 	/** Seconds between two waterings. Farmland takes minutes to dry out. */
 	const val WATER_EVERY = 5

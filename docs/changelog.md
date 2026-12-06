@@ -19,6 +19,22 @@ This page mirrors key datapack milestones from the main project changelog.
   match its record (same block count, same total capacity, its root loaded) is left as it is;
   only the others are rebuilt. A world settles faster after a load, and a network too big to
   rebuild in one tick keeps working after a `/reload` or a restart.
+- **Admins have no limits in the Data Handler and the Clipboard** (#208). Players with
+  server-settings access (`ra.admin`) are no longer held to a block's minimum, maximum, list length
+  or position range, only to technical bounds that keep the game working (a 30,000,000-block
+  distance, the Sprinkler's 51-block `fill`, 10 blocks a tick of Motion for the Fan and the
+  Conveyor, 32-bit scores; the full list is in [Tools: Admins](tools.md#admins)). The rates players
+  only see (valves, the Liquid Filter, the Electric Breaker, the ender vaults, the Electric
+  Generator, the Industrial Light) are now admin-only settings instead of read-only, so admins can
+  change them. Before, an admin went past a few ranges only, up to a ceiling as low as 10.
+- **An admin's value stays** (#208). A value outside the players' range (marked **(admin)**) can
+  only be changed by an admin: another player's Data Handler edit is refused with the reason, a
+  player's Clipboard paste leaves it on the target (a list longer than players may make it too), and the Wrench's cycle (Tesla Coil, Experience
+  Absorber, Conveyor, Item Pipe Splitter) leaves it too. The Alarm's interval, the Magic Crate's
+  radius, the Tesla Coil's damage and a display's offset are no longer clamped back to the players'
+  range when the block runs.
+- **The Clipboard checks list lengths** (#208): a list longer than its holder may make it is left
+  out of a paste, as a number out of range already was.
 
 ### Fixed
 
@@ -64,6 +80,13 @@ This page mirrors key datapack milestones from the main project changelog.
   `condition:` keys and `block_state:{Name:}` in SNBT, item summons without an `Item`, ungated
   load messages, named providers without a file. `-Pra.strict=false` now turns Kore's
   `undefined-reference` into warnings.
+- **Admin bounds** (#208). `number(adminMin = , adminMax = )` and `list(adminMax = )` /
+  `textList(adminMax = )` declare the technical bounds, the only ones an admin meets; every
+  declared number gets `admin_min` / `admin_max` in the schema (default `min` and
+  `Admin.NUMBER_CAP`), every list `admin_max_length` (default `Admin.LIST_CAP`, or `max` when
+  padded), every vec3 `amin` / `amax` (default `Vec3Spec.HARD_BLOCKS` blocks). `Admin.adminBounds`
+  and `Admin.outsidePlayerRange` replace `raiseMaxForAdmin` and `overPlayerMax`. See
+  [Admin limits](tools-and-registries.md#admin-limits).
 
 ## [v6.0.3] - 2026-11-11 - Automation, farms, rails and sound
 

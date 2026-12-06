@@ -107,7 +107,7 @@ internal class DisplayStyle(
 		text("direction", default = directions.first())
 		for (c in colors) text(c.prop, default = c.default)
 		vec3("offset", OFFSET, goggles = false)
-		number("scale", min = MIN_SCALE, max = MAX_SCALE, adminMax = ADMIN_MAX_SCALE, default = 100)
+		number("scale", min = MIN_SCALE, max = MAX_SCALE, adminMin = 1, adminMax = ADMIN_MAX_SCALE, default = 100)
 		facing("rotation", ROTATION, goggles = false)
 		if (background) color("background", BACKGROUND_SPEC, goggles = false)
 	}
@@ -167,14 +167,15 @@ internal class DisplayStyle(
 
 		pack.define(read) {
 			raw("execute store result score $K $T run data get entity @s data.properties.scale")
-			raw("execute unless score $K $T matches $MIN_SCALE.. run scoreboard players set $K $T $MIN_SCALE")
+			raw("execute unless score $K $T matches 1.. run scoreboard players set $K $T 1")
 			raw("execute if score $K $T matches ${ADMIN_MAX_SCALE + 1}.. run scoreboard players set $K $T $ADMIN_MAX_SCALE")
 			AXES.forEachIndexed { i, a ->
 				// 1/16 block is 625000 units of 1e-7. A part that is missing or not a number reads 0.
 				raw("scoreboard players set #dsp.o$i $T 0")
 				raw("execute store result score #dsp.o$i $T run data get entity @s data.properties.offset.$a 625000")
-				raw("execute if score #dsp.o$i $T matches ..${-MAX_OFFSET * 625000 - 1} run scoreboard players set #dsp.o$i $T ${-MAX_OFFSET * 625000}")
-				raw("execute if score #dsp.o$i $T matches ${MAX_OFFSET * 625000 + 1}.. run scoreboard players set #dsp.o$i $T ${MAX_OFFSET * 625000}")
+				// The technical bound, not the players' range: an admin's offset stays (ra.core.Admin).
+				raw("execute if score #dsp.o$i $T matches ..${-ADMIN_OFFSET * 625000 - 1} run scoreboard players set #dsp.o$i $T ${-ADMIN_OFFSET * 625000}")
+				raw("execute if score #dsp.o$i $T matches ${ADMIN_OFFSET * 625000 + 1}.. run scoreboard players set #dsp.o$i $T ${ADMIN_OFFSET * 625000}")
 			}
 			readTilt()
 		}
@@ -208,7 +209,7 @@ internal class DisplayStyle(
 
 		/** `offset`: right, up and out of the face, in 1/16 block, nudged by 1/16, 1/4 or a block. */
 		val OFFSET = Vec3Spec(
-			min = Vec3i(-MAX_OFFSET), max = Vec3i(MAX_OFFSET), unit = 16, frame = Vec3Frame.LOCAL,
+			min = Vec3i(-MAX_OFFSET), max = Vec3i(MAX_OFFSET), adminMin = Vec3i(-ADMIN_OFFSET), adminMax = Vec3i(ADMIN_OFFSET), unit = 16, frame = Vec3Frame.LOCAL,
 			steps = listOf(1, 4, 16), default = Vec3i(0),
 		)
 		/** `rotation`: a tilt from straight out of the face, nudged by 1, 15 or 45 degrees. */
@@ -219,7 +220,14 @@ internal class DisplayStyle(
 
 		const val MIN_SCALE = 25
 		const val MAX_SCALE = 400
-		const val ADMIN_MAX_SCALE = 1600
+		/**
+		 * Technical only (ra.core.Admin): the form maths runs in 1e-7 block in 32-bit scores, the
+		 * scale percent times a part's offset (up to 1e5); with [ADMIN_OFFSET] on top, 4000 % is
+		 * the largest that cannot overflow.
+		 */
+		const val ADMIN_MAX_SCALE = 4000
+		/** Technical only: the offset, in 1/16 block, is read x 625000 into a score (128 blocks each way). */
+		const val ADMIN_OFFSET = 2048
 
 		private const val T = Obj.TEMP
 		private const val K = "#dsp.k"

@@ -251,6 +251,9 @@ object DataHandlerEntries {
 			raw("execute if score #dh.lock $T matches 3 run function ${DataHandlerProps.refuse.asId()} with storage ra:dh q")
 			raw("execute if score #dh.lock $T matches 3 run return run data remove storage ra:dh denied")
 			raw("""execute unless score #dh.type $T matches 3 run return run tellraw @s [$PREFIX,{nbt:"q.name",storage:"ra:dh",color:"yellow"},{text:" is not a list any more.",color:"red"}]""")
+			// An admin's list, longer than this player may make it, stays as it is.
+			raw("execute store result score #dh.aset $T run function ${DataHandlerProps.adminSetNumber.asId()} with storage ra:dh q")
+			raw("execute if score #dh.aset $T matches 1 run return 0")
 			raw("scoreboard players operation #dh.xv $T = #dh.code $T")
 			raw("scoreboard players add #dh.xv $T 1")
 			raw("execute store success score #dh.xp $T if score @s $EXPAND = #dh.xv $T")
@@ -294,6 +297,8 @@ object DataHandlerEntries {
 			raw("\$execute store result score #dh.llen $T run data get storage ra:dh properties.\$(name)")
 			raw("scoreboard players set #dh.lmax $T 2147483647")
 			raw("execute if data storage ra:dh spec.max_length store result score #dh.lmax $T run data get storage ra:dh spec.max_length")
+			// Admins: no players' length limit, only the technical one (ra.core.Admin.LIST_CAP).
+			raw("execute if score #dh.adm $T matches 1 if data storage ra:dh spec.${ra.core.Admin.LEN_KEY} store result score #dh.lmax $T run data get storage ra:dh spec.${ra.core.Admin.LEN_KEY}")
 		}
 
 		fun Ra.line(fn: io.github.ayfri.kore.arguments.types.resources.FunctionArgument, vararg parts: String) =

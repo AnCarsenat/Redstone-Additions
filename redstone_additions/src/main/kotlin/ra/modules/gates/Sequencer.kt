@@ -89,7 +89,8 @@ object Sequencer {
 	fun Ra.registerSequencer() {
 		block(block)
 		properties(block) {
-			number("steps", min = 1, max = MAX_STEPS, default = DEFAULT_STEPS)
+			// 15 is technical too: the step is put out as a redstone level.
+			number("steps", min = 1, max = MAX_STEPS, adminMax = MAX_STEPS, default = DEFAULT_STEPS)
 			number("step", min = 0, max = MAX_STEPS, readonly = true, default = 0)
 		}
 		wrenchCycle(block.id, WrenchCycle("Steps", "steps", cycleSteps))

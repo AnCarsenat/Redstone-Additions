@@ -64,8 +64,8 @@ object Alarm {
 
 	const val DEFAULT_RANGE = 32
 	const val MAX_RANGE = 64
-	/** An admin's ceiling (ra.core.Admin): a sound is one selector per ring, not a tick cost. */
-	const val ADMIN_MAX_RANGE = 256
+	/** Technical only (ra.core.Admin): a player selector's `distance` takes any range. */
+	const val ADMIN_MAX_RANGE = ra.core.Admin.WORLD
 	const val DEFAULT_INTERVAL = 20
 	const val MIN_INTERVAL = 10
 	const val MAX_INTERVAL = 1200
@@ -77,10 +77,10 @@ object Alarm {
 	fun Ra.registerAlarm() {
 		block(block)
 		properties(block) {
-			number("sound", min = 0, max = sounds.size - 1, default = 0, goggles = false)
-			number("interval", min = MIN_INTERVAL, max = MAX_INTERVAL, default = DEFAULT_INTERVAL)
+			number("sound", min = 0, max = sounds.size - 1, adminMax = sounds.size - 1, default = 0, goggles = false)
+			number("interval", min = MIN_INTERVAL, max = MAX_INTERVAL, adminMin = 1, default = DEFAULT_INTERVAL)
 			number("range", min = 1, max = MAX_RANGE, adminMax = ADMIN_MAX_RANGE, default = DEFAULT_RANGE)
-			number("volume", min = 10, max = 100, default = 100)
+			number("volume", min = 10, max = 100, adminMin = 1, adminMax = 100, default = 100)
 		}
 		wrenchCycle(block.id, WrenchCycle("Sound", "sound", cycleSound))
 		pack.blockRegisterMessage(block)
@@ -106,7 +106,7 @@ object Alarm {
 		// As the marker, at it, with #au.now set.
 		pack.define(ring) {
 			storeArgs(DEFAULT_RANGE, ADMIN_MAX_RANGE)
-			readCappedProperty("interval", default = DEFAULT_INTERVAL, min = MIN_INTERVAL, adminMax = MAX_INTERVAL)
+			readCappedProperty("interval", default = DEFAULT_INTERVAL, min = 1, adminMax = ra.core.Admin.NUMBER_CAP)
 			raw("scoreboard players operation @s ${Obj.COOLDOWN} = $NOW $T")
 			raw("scoreboard players operation @s ${Obj.COOLDOWN} += #prop $T")
 			patternId("sound", AudioPlayer.ALARM_BASE, sounds.size)

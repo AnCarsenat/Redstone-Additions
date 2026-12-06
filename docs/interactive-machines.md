@@ -105,7 +105,7 @@ A barrel that pulls dropped items into itself.
 
 | Setting | Default | Range | Meaning |
 | --- | --- | --- | --- |
-| `radius` | 8 | 5–20 (admins: up to 64) | How far it reaches, in blocks |
+| `radius` | 8 | 5–20 (admins: no limit) | How far it reaches, in blocks |
 | `cooldown` | 20 | 1–1200 | Ticks between pulls; a server admin's setting, locked for other players |
 
 It takes up to eight items (whole stacks, enchantments and names kept) per pull, and stops when it
@@ -119,7 +119,7 @@ of the world, so it leaves no loot or experience. Mobs that **walk in** from out
 
 | Setting | Default | Range |
 | --- | --- | --- |
-| `radius` | 16 | 1–100 (admins: up to 256) |
+| `radius` | 16 | 1–100 (admins: no limit) |
 
 ## Message Block
 
@@ -136,8 +136,8 @@ Handler or `/data`; the Clipboard does not paste one for players without server-
 The selector is admin-only unless *Players may edit entity selectors and tags* is on (Sensors
 settings page).
 
-A block without a selector sends to the players within its `range` (1–128 blocks; admins: up to
-1024).
+A block without a selector sends to the players within its `range` (1–128 blocks; admins: no
+limit).
 
 ## Elevator
 
@@ -147,7 +147,7 @@ same way. One craft gives two.
 
 | Setting | Default | Range | Meaning |
 | --- | --- | --- | --- |
-| `range` | 16 | 2–64 (admins: up to 384) | How far the next Elevator may be, in blocks |
+| `range` | 16 | 2–64 (admins: no limit) | How far the next Elevator may be, in blocks |
 
 - The next Elevator must be straight above or below, in the same column, within `range`.
 - It needs room: the two blocks on top of it must be air. Otherwise nothing happens (a low note
@@ -177,8 +177,8 @@ with a reach.
 
 | Setting | Default | Range | Meaning |
 | --- | --- | --- | --- |
-| `range` | 8 | 1–16 (admins: up to 64) | How many blocks in front of its face it reaches |
-| `strength` | 2 | 1–5 (admins: up to 10) | How fast it pushes: 1 block a second per step |
+| `range` | 8 | 1–16 (admins: no limit) | How many blocks in front of its face it reaches |
+| `strength` | 2 | 1–5 (admins: no limit) | How fast it pushes: 1 block a second per step |
 
 - Items and mobs are brought up to the Fan's speed along its direction and keep any speed they
   already had beyond it; sideways and falling are not touched.

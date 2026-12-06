@@ -11,8 +11,9 @@ import ra.tools.tool
  * with storage ra:temp clip.props the copied settings, storage ra:dh schema the target's schema
  * and `#clip.adm` 1 for an admin holder (Clipboard.strip).
  *
- * Kept only when it has all three parts, each inside the holder's range (the admin range for an
- * admin) and on the grid; then rewritten as three integers. A world position (frame 2) is not
+ * Kept only when it has all three parts, each inside the holder's range (the technical bounds
+ * for an admin) and on the grid; then rewritten as three integers. A player's paste also leaves
+ * a value an admin set on the target (outside the players' range) as it is. A world position (frame 2) is not
  * pasted: its range is measured from the block, and the target block is somewhere else.
  */
 internal object ClipboardVec3 {
@@ -27,6 +28,17 @@ internal object ClipboardVec3 {
 		raw("\$execute unless data $v run return 0")
 		raw("\$execute store success score #clip.ok $t if data $v.x if data $v.y if data $v.z")
 		raw("\$execute if score #clip.ok $t matches 0 run return run data remove $v")
+		// The target's own value, outside the players' range: an admin's, kept from a player's paste.
+		raw("\$execute if score #clip.adm $t matches 0 store success score #clip.ok $t if data entity @s data.properties.\$(name).x if data entity @s data.properties.\$(name).y if data entity @s data.properties.\$(name).z")
+		raw("execute if score #clip.adm $t matches 0 if score #clip.ok $t matches 1 run scoreboard players set #clip.aov $t 0")
+		for ((i, a) in listOf("x", "y", "z").withIndex()) {
+			raw("\$execute if score #clip.adm $t matches 0 if score #clip.ok $t matches 1 store result score #clip.v $t run data get entity @s data.properties.\$(name).$a")
+			raw("execute if score #clip.adm $t matches 0 if score #clip.ok $t matches 1 store result score #clip.min $t run data get storage ra:temp clip_spec.min[$i]")
+			raw("execute if score #clip.adm $t matches 0 if score #clip.ok $t matches 1 store result score #clip.max $t run data get storage ra:temp clip_spec.max[$i]")
+			raw("execute if score #clip.adm $t matches 0 if score #clip.ok $t matches 1 unless score #clip.v $t >= #clip.min $t run scoreboard players set #clip.aov $t 1")
+			raw("execute if score #clip.adm $t matches 0 if score #clip.ok $t matches 1 unless score #clip.v $t <= #clip.max $t run scoreboard players set #clip.aov $t 1")
+		}
+		raw("\$execute if score #clip.adm $t matches 0 if score #clip.ok $t matches 1 if score #clip.aov $t matches 1 run return run data remove $v")
 		raw("scoreboard players set #clip.g $t 1")
 		raw("execute store result score #clip.g $t run data get storage ra:temp clip_spec.grid")
 		raw("execute unless score #clip.g $t matches 1.. run scoreboard players set #clip.g $t 1")

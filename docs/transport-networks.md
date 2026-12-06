@@ -320,8 +320,8 @@ within its *radius* once a second, with an electric arc and a crackle.
 - Only hostile mobs are hit (the entity tag `#ra_wires:tesla_targets`): never players, pets,
   villagers, golems, animals or armour stands. Bosses are not on the list.
 - *radius* is 1 to 16 blocks (default 8): Shift+right-click with the [Wrench](tools.md) steps it
-  through 4, 8, 12 and 16, and the [Data Handler](tools.md) sets any value; server admins can go
-  up to 32. *damage* and *eu_per_zap* are for admins only; the defaults for new coils are in
+  through 4, 8, 12 and 16, and the [Data Handler](tools.md) sets any value; server admins have no
+  limit. *damage* and *eu_per_zap* are for admins only; the defaults for new coils are in
   the [Server Settings](settings.md).
 - The Goggles show `Zapping`, `No targets`, `No EU`, `No redstone` or `No grid`, the radius, the
   cost per mob and the grid's EU.

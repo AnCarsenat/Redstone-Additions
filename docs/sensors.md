@@ -139,7 +139,7 @@ Turns on while the block at its **target** is its **block**.
   [Data Handler](tools.md): **[Edit]** on the `target` row, then move it with **[-X]**/**[+X]**,
   **[-Y]**/**[+Y]**, **[-Z]**/**[+Z]** by 1, 4 or 16 blocks, type an axis, or look at the block
   you want and press **[Pick]**. The block it points at is outlined while you edit. Players can
-  reach 16 blocks each way, server admins 64.
+  reach 16 blocks each way; server admins have no limit.
 - **block** is a block id such as `minecraft:oak_door` (or just `oak_door`), or a block tag such
   as `#minecraft:logs`. Hold the block and use **[Set from hand]**, or type it. Empty (the default,
   or **[Clear]**) means any block that is not air.
@@ -153,7 +153,7 @@ they turn into **redstone blocks** while it is on.
 ## Player sensors
 
 These look for players near them, up to their **radius** (1 to 16 blocks, default 5; a server
-admin can set up to 64). Spectators are never counted. Like the world sensors they are read once
+admin has no limit). Spectators are never counted. Like the world sensors they are read once
 a second, on the same clock.
 
 **Output:** like the Entity Detector, put **iron blocks** next to them (anywhere in the 3×3×3

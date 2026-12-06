@@ -80,7 +80,7 @@ object AnchorTerminal {
 		block(block)
 		properties(block) {
 			// The player's own list, shown as buttons; each a path key of the destinations table.
-			textList("favourites", max = Chooser.MAX_FAVS, format = TextFormat.ID, entryLabel = "Favourite ")
+			textList("favourites", max = Chooser.MAX_FAVS, adminMax = Chooser.MAX_FAVS, format = TextFormat.ID, entryLabel = "Favourite ")
 		}
 		pack.blockRegisterMessage(block)
 		pack.enderGive(block, item, """{text:" — stand on it and sneak to choose where to go",color:"gray"}""")

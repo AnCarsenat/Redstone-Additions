@@ -42,7 +42,7 @@ import ra.modules.sensors.SensorPoll.startIfIdle
  * Block Detector: powers its shell while the block at `target` is `block`.
  *
  * TARGET. A vec3 property (ra.core.Vec3Props), an offset from the detector in whole blocks: 16
- * each way for players, 64 for admins. Placement aims it at the block in front (the face looking
+ * each way for players, 100,000 for admins (the technical bound). Placement aims it at the block in front (the face looking
  * at the player, as a dispenser); the Data Handler's editor nudges it, types it, or [Pick]s the
  * block the player is looking at. It is read with [readVec3]: three integers, clamped to the
  * admin range, so the position pasted into `execute positioned ~$(x) ~$(y) ~$(z)` is never text.
@@ -63,7 +63,7 @@ object BlockDetector {
 	val item = block.loreItem { lore(loreLine("Powers when a set block is at a set position", "gray")) }
 
 	val TARGET = Vec3Spec(
-		min = Vec3i(-16), max = Vec3i(16), adminMin = Vec3i(-64), adminMax = Vec3i(64),
+		min = Vec3i(-16), max = Vec3i(16), // admins: Vec3Spec.HARD_BLOCKS each way (ra.core.Admin)
 		unit = 1, frame = Vec3Frame.RELATIVE, steps = listOf(1, 4, 16), default = Vec3i(0, 1, 0),
 	)
 

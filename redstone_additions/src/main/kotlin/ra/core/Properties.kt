@@ -59,7 +59,7 @@ enum class PropType(val id: String, val code: Int) {
 	BOOL("bool", 2),
 	LIST("list", 3),
 
-	/** Text that is an item id; the Data Handler offers [Set from hand]. */
+	/** Text that is an item id; the Data Handler offers [Hand]. */
 	ITEM("item", 4),
 
 	/** Three integers `{x,y,z}`, a position or an offset; see [Vec3Spec] (Vec3Props.kt). */

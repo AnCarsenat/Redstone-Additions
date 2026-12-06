@@ -173,7 +173,7 @@ per tick. They work whichever way round you place them.
 | Block | Connects | Moves |
 | --- | --- | --- |
 | Liquid Valve, Gas Valve | two fluid networks | the primary fluid |
-| Liquid Filter | two fluid networks | only its `filter_medium` (default `water`) — set it with the [Data Handler](tools.md) to `lava`, `steam`, `potion`… |
+| Liquid Filter | two fluid networks | only its `filter_medium` (default `water`) — pick it with the [Data Handler](tools.md): one button per medium, or **[Any]** |
 | EU Breaker | two electric grids | EU — lets two bases with their own batteries share power |
 
 To cut a pipe completely, remove a pipe block. To cut a wire, use an **EU Switch**: without a redstone

@@ -141,7 +141,7 @@ Turns on while the block at its **target** is its **block**.
   you want and press **[Pick]**. The block it points at is outlined while you edit. Players can
   reach 32 blocks each way; server admins have no limit.
 - **block** is a block id such as `minecraft:oak_door` (or just `oak_door`), or a block tag such
-  as `#minecraft:logs`. Hold the block and use **[Set from hand]**, or type it. Empty (the default,
+  as `#minecraft:logs`. Hold the block and use **[Hand]**, or type it. Empty (the default,
   or **[Clear]**) means any block that is not air.
 
 It looks once a second, on the world sensors' clock. A target in an unloaded chunk, or a block id
@@ -172,7 +172,7 @@ Turns on while a player in range carries its **item** in the slots its **slot** 
 
 The item is an id such as `minecraft:diamond` (or just `diamond`), or an item tag such as
 `#minecraft:logs` for any log. Set it with the [Data Handler](tools.md): type it, or hold the item
-and use **[Set from hand]**. A new detector looks for a diamond. Shift+right-click it with the
+and use **[Hand]**. A new detector looks for a diamond. Shift+right-click it with the
 **Wrench** to step through the slot modes. Any count, name or enchantment matches.
 
 An id or tag the game does not know (a typo, an item from a pack that is no longer installed)

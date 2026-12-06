@@ -63,12 +63,12 @@ object Alarm {
 	private val cycleSound = block.fn("cycle_sound")
 
 	const val DEFAULT_RANGE = 32
-	const val MAX_RANGE = 64
+	const val MAX_RANGE = 128
 	/** Technical only (ra.core.Admin): a player selector's `distance` takes any range. */
 	const val ADMIN_MAX_RANGE = ra.core.Admin.WORLD
 	const val DEFAULT_INTERVAL = 20
 	const val MIN_INTERVAL = 10
-	const val MAX_INTERVAL = 1200
+	const val MAX_INTERVAL = 6000
 
 	private const val T = Obj.TEMP
 	private const val NOW = "#au.now"

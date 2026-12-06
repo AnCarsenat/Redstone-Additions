@@ -58,7 +58,7 @@ object PlayerDetector {
 	val block = CustomBlock(Ns.SENSORS, "player_detector", "Player Detector", model = "minecraft:waxed_oxidized_chiseled_copper")
 	val item = block.loreItem { lore(loreLine("Powers when a listed player is near", "gray")) }
 
-	const val MAX = 16
+	const val MAX = 32
 	const val MAX_RADIUS = HeldItemDetector.MAX_RADIUS
 	const val ADMIN_MAX_RADIUS = HeldItemDetector.ADMIN_MAX_RADIUS
 	const val DEFAULT_RADIUS = HeldItemDetector.DEFAULT_RADIUS

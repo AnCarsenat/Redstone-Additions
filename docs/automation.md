@@ -174,7 +174,7 @@ Upgrader and Book Printer charge in, so the experience it collects pays for thos
 1. Place it where the orbs fall: beside a mob farm's kill spot, a furnace array, a breeding pen.
 2. Touch one of its faces with a pipe, tank or drain.
 
-- Once a second it takes the orbs within *radius* blocks (default 4, up to 8; admins: no limit),
+- Once a second it takes the orbs within *radius* blocks (default 4, up to 16; admins: no limit),
   nearest first.
 - It only takes what the network has room for. An orb bigger than the room left is taken in part
   and the rest stays on the ground.
@@ -186,9 +186,9 @@ Upgrader and Book Printer charge in, so the experience it collects pays for thos
 
 | Tool | Does |
 | --- | --- |
-| Wrench, Shift+RMB | Cycles the radius: 2, 4, 6, 8 |
+| Wrench, Shift+RMB | Cycles the radius: 2, 4, 6 ... 16 |
 | Goggles | State (absorbing, no experience around, no room in a network beside it), the radius and the points absorbed so far |
-| Data Handler | `radius` (1 to 8; admins: no limit) |
+| Data Handler | `radius` (1 to 16; admins: no limit) |
 
 ## Item Pipe Splitter
 
@@ -204,7 +204,7 @@ cobblestone.
 2. Put a container against each side (and under it) that should get a share.
 3. Optional: give each side its share with the Data Handler.
 
-Each side has a **share**, `north`, `east`, `south`, `west` and `down` (0 to 16, default 1). The
+Each side has a **share**, `north`, `east`, `south`, `west` and `down` (0 to 64, default 1). The
 Splitter sends that many items in a row to one side before it moves on to the next: 1 everywhere
 splits evenly, `north` 2 and `south` 1 sends two thirds north and one third south, 0 switches a
 side off.
@@ -236,7 +236,7 @@ players) the way the arrow points. The recipe makes six.
   compass directions; placing while looking up or down still uses the direction you face.
 - Line Conveyors up to carry things further. Each one hands things on to the next straight away.
   Things fall off the end.
-- *speed* sets how fast: 1 is one block a second, the default 2 is two, up to 5 (admins: up to
+- *speed* sets how fast: 1 is one block a second, the default 2 is two, up to 8 (admins: up to
   200, the technical bound).
 - Players are carried in small steps every tick, so the ride looks smooth, and can still walk,
   jump and turn while on it. A Conveyor never pushes anyone into a wall. Players in the air,
@@ -252,9 +252,9 @@ players) the way the arrow points. The recipe makes six.
 
 | Tool | Does |
 | --- | --- |
-| Wrench, Shift+RMB | Cycles the speed: 1 to 5 |
+| Wrench, Shift+RMB | Cycles the speed: 1 to 8 |
 | Goggles | The speed |
-| Data Handler | `speed` (1 to 5; admins: no limit) |
+| Data Handler | `speed` (1 to 8; admins: no limit) |
 
 ## Troubleshooting
 
@@ -356,15 +356,15 @@ makes, and each ingredient's count must fit in one stack.
 
 | Where | What |
 | --- | --- |
-| `data.properties.radius` | reach in blocks, 1 to 8 (16 for an admin) |
+| `data.properties.radius` | reach in blocks, 1 to 16 (any for an admin) |
 | `data.status.state`, `data.status.absorbed` | what the Goggles show; `absorbed` is in points |
 
 ### Item Pipe Splitter data
 
 | Where | What |
 | --- | --- |
-| `data.properties.north`, `east`, `south`, `west`, `down` | each side's share, 0 to 16 |
-| `data.properties.per_second` | items moved a second, 1 to 16 (64 for an admin) |
+| `data.properties.north`, `east`, `south`, `west`, `down` | each side's share, 0 to 64 |
+| `data.properties.per_second` | items moved a second, 1 to 16 (up to 1024 for an admin) |
 | `data.data.face`, `data.data.sent` | whose turn it is (0 north, 1 east, 2 south, 3 west, 4 down) and how many it has had this turn |
 | `data.status.state`, `data.status.split` | what the Goggles show; `split` is the items moved so far |
 
@@ -379,7 +379,7 @@ that fires its contents on a redstone edge. A missing skin is drawn again on the
 
 | Where | What |
 | --- | --- |
-| `data.properties.speed` | 1 to 5 (10 for an admin), 0.05 blocks a tick per step |
+| `data.properties.speed` | 1 to 8 (up to 200 for an admin), 0.05 blocks a tick per step |
 | marker `ra.facing` | the facing the arrow is drawn with (2 north .. 5 east); things move the opposite way |
 | `block_display` tagged `ra.auto.cv_arrow` | the arrow: magenta glazed terracotta scaled to 0.001 blocks high on top of the slab |
 

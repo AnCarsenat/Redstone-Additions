@@ -41,7 +41,7 @@ object Delayer {
 	fun Ra.registerDelayer() {
 		block(block)
 		properties(block) {
-			number("delay", min = 1, max = 1200)
+			number("delay", min = 1, max = 72000)
 		}
 		pack.blockGive(block)
 		pack.blockRecipe(block, unlockedBy = Items.REPEATER) {

@@ -65,7 +65,7 @@ object Doorbell {
 	private val cycleChime = block.fn("cycle_chime")
 
 	const val DEFAULT_RANGE = 24
-	const val MAX_RANGE = 64
+	const val MAX_RANGE = 128
 	const val ADMIN_MAX_RANGE = ra.core.Admin.WORLD
 
 	/** On the marker while its button is down and it has rung. */

@@ -63,7 +63,7 @@ object BlockDetector {
 	val item = block.loreItem { lore(loreLine("Powers when a set block is at a set position", "gray")) }
 
 	val TARGET = Vec3Spec(
-		min = Vec3i(-16), max = Vec3i(16), // admins: Vec3Spec.HARD_BLOCKS each way (ra.core.Admin)
+		min = Vec3i(-32), max = Vec3i(32), // admins: Vec3Spec.HARD_BLOCKS each way (ra.core.Admin)
 		unit = 1, frame = Vec3Frame.RELATIVE, steps = listOf(1, 4, 16), default = Vec3i(0, 1, 0),
 	)
 

@@ -53,7 +53,7 @@ object Fan {
 	private val powerOn = block.fn("power_on")
 
 	/** A player's longest reach. */
-	const val MAX_RANGE = 16
+	const val MAX_RANGE = 24
 
 	/** Technical only (ra.core.Admin): a box selector's `dx`/`dy`/`dz` takes any length. */
 	const val ADMIN_MAX_RANGE = ra.core.Admin.WORLD

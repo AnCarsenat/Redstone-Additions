@@ -148,10 +148,10 @@ Anchor):
     Strength 2: (empty)  [Edit]
 ```
 
-and like this for a list that grows (a Tag Adder's tags, at most 16), with its count in the header:
+and like this for a list that grows (a Tag Adder's tags, at most 32), with its count in the header:
 
 ```
-  tags: list (2/16) [Add] [Edit all] [List]
+  tags: list (2/32) [Add] [Edit all] [List]
     Tag 1: custom_tag  [Edit] [Remove]
     Tag 2: red_team  [Edit] [Remove]
 ```
@@ -161,9 +161,9 @@ numbers, x, y and z. It is one line until you open it with **[Edit]**:
 
 ```
   target: [x 0, y 1, z 0] vec3 (blocks, from the block) [Edit]
-    X: 0  [Type] [-X] [+X]  (-16 to 16)
-    Y: 1  [Type] [-Y] [+Y]  (-16 to 16)
-    Z: 0  [Type] [-Z] [+Z]  (-16 to 16)
+    X: 0  [Type] [-X] [+X]  (-32 to 32)
+    Y: 1  [Type] [-Y] [+Y]  (-32 to 32)
+    Z: 0  [Type] [-Z] [+Z]  (-32 to 32)
     Step: [1] [4] [16] (blocks)
     [Pick] [Reset]
 ```
@@ -281,6 +281,104 @@ Handler refuses another player's edit, a player's Clipboard paste leaves it on t
 the Wrench's cycle leaves it too. The same holds for a list an admin made longer than players
 may. The Clipboard pastes a number, a list or a position only
 within what its holder could type.
+
+### Limits
+
+Every number, list and position a player can see in the Data Handler, with what players may
+set, what an admin may set (only the [technical bounds](#admins)) and the starting value. Times
+are in ticks (20 a second), distances in blocks, a display's offset in 1/16 block. Settings that
+only show text, a flag, a direction, a facing or a colour have no limits and are not listed.
+
+| Block | Property | Type | Players | Admins | Default | Who edits |
+| --- | --- | --- | --- | --- | --- | --- |
+| alarm | `interval` | number | 10 to 6,000 | 1 to 1,000,000,000 | 20 | everyone |
+| alarm | `range` | number | 1 to 128 | 1 to 30,000,000 | 32 | everyone |
+| alarm | `sound` | number | 0 to 6 | 0 to 6 | 0 | everyone |
+| alarm | `volume` | number | 10 to 100 | 1 to 100 | 100 | everyone |
+| anchor_terminal | `favourites` | list | 8 entries | 8 entries |  | everyone |
+| big_torch | `radius` | number | 1 to 100 | 1 to 30,000,000 |  | everyone |
+| block_breaker | `cooldown` | number | 10 to 1,200 | 1 to 1,000,000,000 | 20 | everyone |
+| block_detector | `target` | vec3 | -32 to 32 each axis | see Admins | {x:0,y:1,z:0} | everyone |
+| block_placer | `cooldown` | number | 10 to 1,200 | 1 to 1,000,000,000 | 20 | everyone |
+| clock | `cooldown` | number | 2 to 72,000 | 2 to 1,000,000,000 |  | everyone |
+| conveyor | `speed` | number | 1 to 8 | 1 to 200 | 2 | everyone |
+| counter | `count` | number | 0 to 100,000 | 0 to 1,000,000,000 | 0 | nobody (the block sets it) |
+| counter | `target` | number | 1 to 100,000 | 1 to 1,000,000,000 | 10 | everyone |
+| crafter_controller | `pattern` | list | 9 entries | 9 entries | ["","","","","","","","",""] | nobody (the block sets it) |
+| creative_fluid | `rate` | number | 0 to 1,000,000 | 0 to 100,000,000 |  | everyone |
+| delayer | `delay` | number | 1 to 72,000 | 1 to 1,000,000,000 |  | everyone |
+| doorbell | `chime` | number | 0 to 5 | 0 to 5 | 0 | everyone |
+| doorbell | `range` | number | 1 to 128 | 1 to 30,000,000 | 24 | everyone |
+| doorbell | `volume` | number | 10 to 100 | 1 to 100 | 100 | everyone |
+| edge_detector | `pulse` | number | 1 to 1,200 | 1 to 1,000,000,000 | 2 | everyone |
+| electric_breaker | `rate` | number | 1 to 1,000,000 | 1 to 100,000,000 |  | admins |
+| electric_consumer | `eu_use` | number | 1 to 10,000 | 1 to 1,000,000,000 |  | everyone |
+| electric_generator | `generation_rate` | number | 1 to 10,000 | 1 to 100,000,000 |  | admins |
+| elevator | `range` | number | 2 to 128 | 2 to 4,064 |  | everyone |
+| ender_fluid_vault | `transfer_rate` | number | 1 to 10,000 | 1 to 100,000,000 |  | admins |
+| ender_power_vault | `transfer_rate` | number | 1 to 10,000 | 1 to 100,000,000 |  | admins |
+| experience_absorber | `radius` | number | 1 to 16 | 1 to 30,000,000 | 4 | everyone |
+| extender | `extend` | number | 1 to 72,000 | 1 to 1,000,000,000 |  | everyone |
+| fan | `range` | number | 1 to 24 | 1 to 30,000,000 |  | everyone |
+| fan | `strength` | number | 1 to 5 | 1 to 200 |  | everyone |
+| gas_valve | `rate` | number | 1 to 1,000,000 | 1 to 100,000,000 |  | admins |
+| gauge_bar | `offset` | vec3 | -32 to 32 each axis | see Admins | {x:0,y:0,z:0} | everyone |
+| gauge_bar | `scale` | number | 10 to 800 | 1 to 4,000 | 100 | everyone |
+| held_item_detector | `radius` | number | 1 to 32 | 1 to 30,000,000 | 5 | everyone |
+| industrial_light | `eu_use` | number | 0 to 1,000 | 0 to 100,000,000 |  | admins |
+| item_hologram | `offset` | vec3 | -32 to 32 each axis | see Admins | {x:0,y:0,z:0} | everyone |
+| item_hologram | `scale` | number | 10 to 800 | 1 to 4,000 | 100 | everyone |
+| item_pipe_splitter | `down` | number | 0 to 64 | 0 to 100,000,000 | 1 | everyone |
+| item_pipe_splitter | `east` | number | 0 to 64 | 0 to 100,000,000 | 1 | everyone |
+| item_pipe_splitter | `north` | number | 0 to 64 | 0 to 100,000,000 | 1 | everyone |
+| item_pipe_splitter | `per_second` | number | 1 to 16 | 1 to 1,024 | 8 | everyone |
+| item_pipe_splitter | `south` | number | 0 to 64 | 0 to 100,000,000 | 1 | everyone |
+| item_pipe_splitter | `west` | number | 0 to 64 | 0 to 100,000,000 | 1 | everyone |
+| keypad | `lockout` | number | 1 to 3,600 | 1 to 50,000,000 | 30 | admins |
+| keypad | `max_attempts` | number | 1 to 20 | 1 to 1,000,000,000 | 3 | admins |
+| keypad | `pulse` | number | 1 to 1,200 | 1 to 1,000,000,000 | 20 | everyone |
+| liquid_drain | `rate` | number | 100 to 100,000 | 1 to 100,000 |  | admins |
+| liquid_filter | `rate` | number | 1 to 1,000,000 | 1 to 100,000,000 |  | admins |
+| liquid_valve | `rate` | number | 1 to 1,000,000 | 1 to 100,000,000 |  | admins |
+| magic_crate | `cooldown` | number | 10 to 1,200 | 1 to 1,000,000,000 |  | everyone |
+| magic_crate | `radius` | number | 5 to 24 | 1 to 30,000,000 |  | everyone |
+| message_block | `range` | number | 1 to 128 | 1 to 30,000,000 |  | everyone |
+| mineral_generator | `cooldown` | number | 1 to 1,200 | 1 to 1,000,000,000 |  | admins |
+| multiblock_base.copper | `tier_level` | number | 1 to 5 | 1 to 1,000,000,000 |  | nobody (the block sets it) |
+| multiblock_base.diamond | `tier_level` | number | 1 to 5 | 1 to 1,000,000,000 |  | nobody (the block sets it) |
+| multiblock_base.gold | `tier_level` | number | 1 to 5 | 1 to 1,000,000,000 |  | nobody (the block sets it) |
+| multiblock_base.iron | `tier_level` | number | 1 to 5 | 1 to 1,000,000,000 |  | nobody (the block sets it) |
+| multiblock_base.netherite | `tier_level` | number | 1 to 5 | 1 to 1,000,000,000 |  | nobody (the block sets it) |
+| nether_generator | `cooldown` | number | 1 to 1,200 | 1 to 1,000,000,000 |  | admins |
+| player_detector | `players` | list | 32 entries | 256 entries | [] | everyone |
+| player_detector | `radius` | number | 1 to 32 | 1 to 30,000,000 | 5 | everyone |
+| poppy_generator | `cooldown` | number | 1 to 1,200 | 1 to 1,000,000,000 |  | admins |
+| randomizer | `chance` | number | 0 to 100 | 0 to 100 |  | everyone |
+| sequencer | `step` | number | 0 to 15 | 0 to 1,000,000,000 | 0 | nobody (the block sets it) |
+| sequencer | `steps` | number | 1 to 15 | 1 to 15 | 4 | everyone |
+| shortener | `pulse` | number | 1 to 1,200 | 1 to 1,000,000,000 |  | everyone |
+| sprinkler | `radius` | number | 1 to 12 | 1 to 51 |  | everyone |
+| tag_adder | `tags` | list | 32 entries | 256 entries | ["custom_tag"] | admins |
+| tag_remover | `tags` | list | 32 entries | 256 entries | ["custom_tag"] | admins |
+| teleport_anchor | `targets` | list | 15 entries | 15 entries |  | everyone |
+| tesla_coil | `damage` | number | 1 to 40 | 1 to 1,000,000,000 | 6 | admins |
+| tesla_coil | `eu_per_zap` | number | 1 to 100,000 | 1 to 1,000,000,000 | 200 | admins |
+| tesla_coil | `radius` | number | 1 to 24 | 1 to 30,000,000 | 8 | everyone |
+| text_screen | `offset` | vec3 | -32 to 32 each axis | see Admins | {x:0,y:0,z:0} | everyone |
+| text_screen | `scale` | number | 10 to 800 | 1 to 4,000 | 100 | everyone |
+| uncrafter | `eu_per_uncraft` | number | 1 to 100,000 | 1 to 1,000,000,000 | 2000 | admins |
+| usage_meter | `every` | number | 1 to 100,000,000 | 1 to 1,000,000,000 | 1000 | everyone |
+| usage_meter | `total` | number | 0 to 1,000,000,000 | 0 to 1,000,000,000 | 0 | nobody (the block sets it) |
+| water_wheel | `eu_per_block` | number | 1 to 1,000 | 1 to 10,000,000 | 5 | admins |
+
+How the players' limits are chosen: a value may be as large as a survival player needs as long as
+it costs the server little (a delay, a count or a pulse is one score whatever its length), and
+a reach grows only as far as the work it does each time stays small (one selector a second, or
+a ride, or a ring; a Player Detector's 32 names are at most 32 name tests a second). A cheap block is not allowed to do what an expensive one does: the Magic
+Crate's reach stays below the Big Torch's, and machines that pay by area (the Sprinkler, the
+Tesla Coil) keep paying for what they cover. Settings that let one player affect others or the
+server's economy stay admin-only: entity selectors and tags (unless the server opens them), a
+Keypad's attempts and lockout, generator speeds, EU and fluid rates, the Tesla Coil's damage.
 
 A value no block declares (one added by an add-on or with the Creative Data Handler) still gets
 a row when the Handler can tell its type from its value, marked with a yellow **⚠**; hover it to

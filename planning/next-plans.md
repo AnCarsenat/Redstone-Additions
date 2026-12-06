@@ -104,7 +104,7 @@ picks or changes it, then the issue becomes a build task.
 | #128 | Sequencer redesign | Option 5: a facing Sequencer lighting a track of iron blocks |
 | #99 | Note Sequencer | Waits on #128 (its design follows from option 5) |
 
-Also undecided, no issue yet: should the Water Wheel stop when its network is full?
+Decided 2026-12-06: the Water Wheel does not stop when its network is full (kept as it is).
 
 ## 3. Suggested order once decided
 

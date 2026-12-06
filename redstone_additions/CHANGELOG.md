@@ -13,6 +13,8 @@
 
 ### Changed
 
+- **Fan**: an admin can set its range up to 256 blocks (it was unlimited); a longer Fan lagged the
+  server, since it scans its whole range every tick.
 - **Unchanged networks are no longer rebuilt after a load** (#42). A network whose loaded blocks
   match its record (same block count, same total capacity, its root loaded) is left as it is;
   only the others are rebuilt. A world settles faster after a load, and a network too big to

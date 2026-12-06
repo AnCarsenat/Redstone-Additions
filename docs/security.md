@@ -70,7 +70,7 @@ next combination entered then becomes the new code. Breaking the Keypad also los
 | Wrench, RMB | The owner or an admin clears the code |
 | Wrench, Shift+RMB | Steps the pulse through 2, 10, 20 and 40 ticks |
 | Goggles | Code (set or not set), owner, state, pulse |
-| Data Handler | `pulse` (1–200 ticks); `max_attempts` (1–20) and `lockout` (1–3600 s), admins only; `owner` (read-only) |
+| Data Handler | `pulse` (1–1200 ticks); `max_attempts` (1–20) and `lockout` (1–3600 s), admins only; `owner` (read-only) |
 
 Server admins set the defaults a new Keypad starts with on the **Security** settings page, and
 can switch the Keypad off for the world there.

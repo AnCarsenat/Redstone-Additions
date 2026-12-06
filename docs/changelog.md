@@ -29,12 +29,25 @@ This page mirrors key datapack milestones from the main project changelog.
   change them. Before, an admin went past a few ranges only, up to a ceiling as low as 10.
 - **An admin's value stays** (#208). A value outside the players' range (marked **(admin)**) can
   only be changed by an admin: another player's Data Handler edit is refused with the reason, a
-  player's Clipboard paste leaves it on the target (a list longer than players may make it too), and the Wrench's cycle (Tesla Coil, Experience
-  Absorber, Conveyor, Item Pipe Splitter) leaves it too. The Alarm's interval, the Magic Crate's
+  player's Clipboard paste leaves it on the target, and the Wrench's cycle (Tesla Coil, Experience
+  Absorber, Conveyor, Item Pipe Splitter) leaves it too. A list an admin made longer than players
+  may is kept the same way. The Alarm's interval, the Magic Crate's
   radius, the Tesla Coil's damage and a display's offset are no longer clamped back to the players'
   range when the block runs.
 - **The Clipboard checks list lengths** (#208): a list longer than its holder may make it is left
   out of a paste, as a number out of range already was.
+- **Fairer player limits** (#209). Ranges that held players back for no cost to the server are
+  wider: timers up to an hour (Clock, Delayer, Extender: 72,000 ticks), pulses up to a minute
+  (Shortener, Edge Detector, Keypad: 1,200), the Counter up to 100,000, the Alarm interval up to
+  6,000 ticks, the Alarm, Doorbell and Elevator ranges up to 128 blocks, the Held Item and Player
+  Detectors up to 32 blocks (and 32 names), the Experience Absorber up to 16, the Fan up to 24,
+  the Tesla Coil up to 24, the Sprinkler up to 12, the Magic Crate up to 24, the Conveyor speed up
+  to 8, the Item Pipe Splitter's shares up to 64, the Block Detector's target 32 blocks each way,
+  a display's scale 10 to 800 % and its offset 2 blocks each way, and tag lists up to 32. The
+  Block Breaker's, Block Placer's and Magic Crate's `cooldown` is no longer admin-only: players set
+  10 to 1,200 ticks, faster stays an admin's. The Wrench cycles follow the new ranges (Tesla Coil
+  4 to 24, Experience Absorber 2 to 16, Conveyor 1 to 8), and so do the server settings' defaults.
+  Every limit is in one table, [Tools: Limits](tools.md#limits).
 
 ### Fixed
 

@@ -79,9 +79,9 @@ object Counter {
 	fun Ra.registerCounter() {
 		block(block)
 		properties(block) {
-			number("target", min = 1, max = 1000, default = 10)
+			number("target", min = 1, max = 100000, default = 10)
 			bool("hold", default = false)
-			number("count", min = 0, max = 1000, readonly = true, default = 0)
+			number("count", min = 0, max = 100000, readonly = true, default = 0)
 		}
 		wrenchCycle(block.id, WrenchCycle("Hold", "hold", toggleHold))
 		pack.blockGive(block)

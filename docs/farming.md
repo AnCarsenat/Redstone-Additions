@@ -70,12 +70,12 @@ melon or pumpkin, and a torchflower crop stops one stage short of the flower.
 
 | Setting | Default | Range | Meaning |
 | --- | --- | --- | --- |
-| `radius` | 4 | 1 to 8 (admins: up to 51) | How many blocks each way the square reaches |
+| `radius` | 4 | 1 to 12 (admins: up to 51) | How many blocks each way the square reaches |
 
 Change it with the [Data Handler](tools.md) (Shift + right-click the Sprinkler). Server admins
-set the radius new Sprinklers start with on the **Farming** settings page, 1 to 16, the same
-ceiling as their own. A default above 8 gives every new Sprinkler that radius whoever places it;
-a player can then only set it within 1 to 8. The page can also switch the Sprinkler or the
+set the radius new Sprinklers start with on the **Farming** settings page, 1 to 51, the same
+ceiling as their own. A default above 12 gives every new Sprinkler that radius whoever places it;
+a player can then only change it back within 1 to 12. The page can also switch the Sprinkler or the
 Breeder off for the world.
 
 The [Goggles](tools.md) show its state (running or locked), whether it is watering, whether the

@@ -97,7 +97,7 @@ object Keypad {
 	fun Ra.registerKeypad() {
 		block(block)
 		properties(block) {
-			number("pulse", min = 1, max = 200, default = DEFAULT_PULSE)
+			number("pulse", min = 1, max = 1200, default = DEFAULT_PULSE)
 			number("max_attempts", min = 1, max = 20, adminOnly = true, goggles = false, default = DEFAULT_ATTEMPTS)
 			// Seconds, turned into ticks (x 20) and added to the game time in a 32-bit score: 50,000,000
 			// (1e9 ticks) leaves room for over a billion ticks of game time.

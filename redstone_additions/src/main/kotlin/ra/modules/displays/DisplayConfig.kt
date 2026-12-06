@@ -37,7 +37,7 @@ import ra.core.block.WRENCH_READOUT
  *   offset     a vec3 ([OFFSET], ra.core.Vec3Props): a shift from the default spot, in 1/16
  *              block, -16..16 per axis, in the display's own
  *              frame: x to the viewer's right, y up, z out of the face.
- *   scale      size in percent, 25..400 (admins up to [ADMIN_MAX_SCALE]), about the face centre.
+ *   scale      size in percent, 10..800 (admins up to [ADMIN_MAX_SCALE]), about the face centre.
  *   rotation   a facing ([ROTATION], yaw and pitch in degrees): the tilt of the parts built with
  *              `tilt = true` (the text, the hologram's item), about each one's own centre, from
  *              straight out of the face. Yaw turns clockwise seen from the part's top, a positive
@@ -205,7 +205,7 @@ internal class DisplayStyle(
 	companion object {
 		val FACINGS = listOf("down", "up", "north", "south", "west", "east")
 		val AXES = listOf("x", "y", "z")
-		const val MAX_OFFSET = 16
+		const val MAX_OFFSET = 32
 
 		/** `offset`: right, up and out of the face, in 1/16 block, nudged by 1/16, 1/4 or a block. */
 		val OFFSET = Vec3Spec(
@@ -218,8 +218,8 @@ internal class DisplayStyle(
 		/** `background`: ARGB, none (transparent) by default; a chat colour picked from none is 80 % opaque. */
 		val BACKGROUND_SPEC = ColorSpec(alpha = true, none = true, default = 0, presetAlpha = 204)
 
-		const val MIN_SCALE = 25
-		const val MAX_SCALE = 400
+		const val MIN_SCALE = 10
+		const val MAX_SCALE = 800
 		/**
 		 * Technical only (ra.core.Admin): the form maths runs in 1e-7 block in 32-bit scores, the
 		 * scale percent times a part's offset (up to 1e5); with [ADMIN_OFFSET] on top, 4000 % is

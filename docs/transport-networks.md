@@ -319,8 +319,8 @@ within its *radius* once a second, with an electric arc and a crackle.
 - At most 16 mobs a zap.
 - Only hostile mobs are hit (the entity tag `#ra_wires:tesla_targets`): never players, pets,
   villagers, golems, animals or armour stands. Bosses are not on the list.
-- *radius* is 1 to 16 blocks (default 8): Shift+right-click with the [Wrench](tools.md) steps it
-  through 4, 8, 12 and 16, and the [Data Handler](tools.md) sets any value; server admins have no
+- *radius* is 1 to 24 blocks (default 8): Shift+right-click with the [Wrench](tools.md) steps it
+  through 4, 8, 12, 16, 20 and 24, and the [Data Handler](tools.md) sets any value; server admins have no
   limit. *damage* and *eu_per_zap* are for admins only; the defaults for new coils are in
   the [Server Settings](settings.md).
 - The Goggles show `Zapping`, `No targets`, `No EU`, `No redstone` or `No grid`, the radius, the
@@ -469,7 +469,7 @@ you extend it.
   Properties: `mode` (`consumed` / `produced`), `every` (1–100000000), `total` (read only).
 - **Machine clock** (`ra_wires:machine/*`): the Tesla Coil, the Spout, the Water Wheel and the Air Charger act once a second, on a
   clock scheduled every 20 ticks only while a marker tagged `ra.wires.clocked` is loaded; their only
-  per-tick work is the break check. Tesla Coil properties: `radius` (1–16, admin 32), `damage`
+  per-tick work is the break check. Tesla Coil properties: `radius` (1–24, admins any), `damage`
   (1–40) and `eu_per_zap` (1–100000), both admin only. Status `data.status.coil`, `last_hits`.
   Targets are the entity type tag `#ra_wires:tesla_targets`; another pack adds a mob to it to make
   it a target. Spout status `data.status.spout_state`; Air Charger status

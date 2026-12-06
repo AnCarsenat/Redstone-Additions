@@ -71,7 +71,7 @@ object Conveyor {
 	}
 
 	const val DEFAULT_SPEED = 2
-	const val MAX_SPEED = 5
+	const val MAX_SPEED = 8
 	/** Technical only (ra.core.Admin): the game drops an entity Motion above 10 blocks a tick, 0.05 x 200. */
 	const val ADMIN_MAX_SPEED = 200
 
@@ -130,7 +130,7 @@ object Conveyor {
 			finishPlacement(block)
 		}
 
-		// Shift+RMB with the Wrench: 1 to 5 and round; an admin's speed stays.
+		// Shift+RMB with the Wrench: 1 to MAX_SPEED and round; an admin's speed stays.
 		pack.define(cycleSpeed) {
 			readProperty("speed", default = DEFAULT_SPEED, min = 1)
 			// A value outside the players' range was set by an admin: the wrench leaves it (ra.core.Admin).

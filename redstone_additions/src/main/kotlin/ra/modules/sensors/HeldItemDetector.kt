@@ -65,7 +65,7 @@ object HeldItemDetector {
 	val SLOTS = listOf("mainhand", "offhand", "either", "inventory")
 
 	/** Players may set up to this radius. */
-	const val MAX_RADIUS = 16
+	const val MAX_RADIUS = 32
 	/** Technical only (ra.core.Admin): a selector's `distance` takes any range; one player selector a second. */
 	const val ADMIN_MAX_RADIUS = ra.core.Admin.WORLD
 	const val DEFAULT_RADIUS = 5

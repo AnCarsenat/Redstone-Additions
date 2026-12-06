@@ -101,8 +101,8 @@ object Sprinkler {
 	const val BLOCK = "minecraft:waxed_oxidized_copper_grate"
 
 	const val DEFAULT_RADIUS = 4
-	/** A player's largest radius: a 17x17 field. */
-	const val MAX_RADIUS = 8
+	/** A player's largest radius: a 25x25 field. */
+	const val MAX_RADIUS = 12
 	/**
 	 * Technical only (ra.core.Admin): the watering `fill` is (2r + 1)^2 x 3 blocks, and the game
 	 * refuses a `fill` above 32,768 blocks (the default `max_block_modifications`): 51 is the largest.

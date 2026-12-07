@@ -27,6 +27,19 @@
 
 ### Changed
 
+- **Sequencer: a chaser with a track** (#128). It now has a facing, set when placed like a
+  dispenser, and lights a line of iron blocks in front of it: each pulse turns the next iron block
+  into a redstone block and the one before back to iron. The number of iron blocks in the line
+  (up to 15) is the number of steps. The back, the sides and the bottom step it (only the sides
+  when it faces down or up); the top still resets it (the bottom, for one facing up). The target blocks around it still carry the step as
+  an analog level. The iron blocks around it no longer light on the last step: the last block of
+  the line is the carry. With no line in front, it counts its `steps` setting (Wrench) as before.
+  **Sequencers placed in 6.0.3** get a facing when the world loads: down, or, if the block below
+  is an iron or redstone block, the first of north, south, west, east that is not. That side
+  stops being an input; the others, the top reset, the step count and the analog level work as
+  before. One lit on its last step has the redstone blocks around it turned back to iron, as its next
+  step would have done. Turn one around by breaking and placing
+  it again.
 - **Networks of any size are rebuilt** (#42). A rebuild used to run whole in one tick, so a
   network over about 1,600 blocks ran past the game's command limit and was never rebuilt: after
   a break inside it, it stayed dead and was tried again every quarter of a second. A rebuild now

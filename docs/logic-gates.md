@@ -42,12 +42,12 @@ cube.
 | Block | Does | Setting | Default |
 | --- | --- | --- | --- |
 | UNI Gate | A logic gate: `and`, `or`, `not`, `xor`, `nand`, `nor`, `xnor` | `gate_type` | `and` |
-| Clock | Pulses the output for one tick, every `cooldown` ticks, forever | `cooldown` (ticks, at least 2) | 20 |
-| Delayer | Turns on `delay` ticks after the input turns on | `delay` (ticks) | 20 |
-| Extender | Stays on for `extend` ticks after the input turns off | `extend` (ticks) | 20 |
+| Clock | Pulses the output for one tick, every `cooldown` ticks, forever | `cooldown` (ticks, 2 to 72000) | 20 |
+| Delayer | Turns on `delay` ticks after the input turns on | `delay` (ticks, 1 to 72000) | 20 |
+| Extender | Stays on for `extend` ticks after the input turns off | `extend` (ticks, 1 to 72000) | 20 |
 | Randomizer | Each time the input turns on, turns on with `chance`% probability | `chance` (0–100) | 50 |
-| Shortener | Turns any input into a pulse of exactly `pulse` ticks | `pulse` (ticks) | 2 |
-| Counter | Counts the times the input turns on; fires when the count reaches `target`. Top side resets | `target` (1–1000), `hold` | 10, off |
+| Shortener | Turns any input into a pulse of exactly `pulse` ticks | `pulse` (ticks, 1 to 1200) | 2 |
+| Counter | Counts the times the input turns on; fires when the count reaches `target`. Top side resets | `target` (1–100000), `hold` | 10, off |
 | Edge Detector | A pulse of `pulse` ticks when the input turns on, off, or both | `mode` (`rising`, `falling`, `both`), `pulse` (ticks) | `rising`, 2 |
 | Signal Calculator | Maths on two signal levels: A from the sides and bottom, B from the top | `operation` | `add` |
 | Sequencer | Steps 1, 2, … `steps`, one step per input pulse; the step is its output level. Top side resets | `steps` (1–15) | 4 |
@@ -76,7 +76,7 @@ cube.
 | `falling` | the input turns off |
 | `both` | the input turns on or off |
 
-Each pulse lasts `pulse` ticks (1–200). An edge that arrives while a pulse is still on restarts
+Each pulse lasts `pulse` ticks (1–1200). An edge that arrives while a pulse is still on restarts
 it, so the output stays on rather than flickering. Any other value typed into `mode` acts as
 `rising`.
 

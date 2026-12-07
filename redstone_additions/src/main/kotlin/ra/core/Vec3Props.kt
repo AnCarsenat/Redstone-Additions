@@ -22,8 +22,9 @@ import io.github.ayfri.kore.functions.Function
  *            Values are integers in that unit.
  *   min/max  per axis, in the unit: what a player may set. For an ABSOLUTE frame they bound the
  *            distance from the block, not the world coordinate.
- *   adminMin/adminMax  per axis: what an admin may set (ADMINS BYPASS RANGE LIMITS, see [Admin]);
- *            also the technical cap [readVec3] clamps to at use time. Null: the players' range.
+ *   adminMin/adminMax  per axis: the technical bounds, the only range an admin meets (admins
+ *            have no players' limits, see [Admin]); also what [readVec3] clamps to at use time.
+ *            Null: [HARD_BLOCKS] blocks each way, in the unit.
  *   grid     values must be multiples of it (a step grid); 1 takes any integer.
  *   frame    [Vec3Frame]: LOCAL (the block's own frame, a display's right / up / out), RELATIVE
  *            (a world offset from the block, `~`), ABSOLUTE (world coordinates). Fixed per
@@ -67,14 +68,14 @@ class Vec3Spec(
 		require(steps.size in 1..MAX_STEPS && steps.all { it > 0 && it % grid == 0 }) { "vec3 steps: 1 to $MAX_STEPS positive multiples of the grid" }
 		for (i in 0..2) {
 			require(min[i] <= max[i]) { "vec3 min must not be above max" }
-			require((adminMin?.get(i) ?: min[i]) <= min[i] && (adminMax?.get(i) ?: max[i]) >= max[i]) { "vec3 admin range must contain the players' range" }
+			require(capMin[i] <= min[i] && capMax[i] >= max[i]) { "vec3 admin range must contain the players' range" }
 			require(frame == Vec3Frame.ABSOLUTE || default[i] in min[i]..max[i]) { "vec3 default must be in range" }
 		}
 	}
 
-	/** The technical cap: an admin's range, or the players' when none is declared. */
-	val capMin get() = adminMin ?: min
-	val capMax get() = adminMax ?: max
+	/** The technical bounds, an admin's range: the declared ones, or [HARD_BLOCKS] blocks each way. */
+	val capMin get() = adminMin ?: Vec3i(-HARD_BLOCKS * unit)
+	val capMax get() = adminMax ?: Vec3i(HARD_BLOCKS * unit)
 
 	/** [n] steps of the unit as a reader sees it: "1/16", "1/4", "1", "4". */
 	fun label(n: Int): String {
@@ -89,8 +90,8 @@ class Vec3Spec(
 	fun snbtFields(): String = buildList {
 		add("min:${min.intArray()}")
 		add("max:${max.intArray()}")
-		adminMin?.let { add("amin:${it.intArray()}") }
-		adminMax?.let { add("amax:${it.intArray()}") }
+		add("amin:${capMin.intArray()}")
+		add("amax:${capMax.intArray()}")
 		add("unit:$unit")
 		add("grid:$grid")
 		add("frame:${frame.code}")
@@ -103,6 +104,13 @@ class Vec3Spec(
 
 	companion object {
 		const val MAX_STEPS = 4
+
+		/**
+		 * The default technical bound of a vec3, in blocks each way. The Data Handler outlines the
+		 * point with a display translated by (value * 10000 / unit) in a 32-bit score, which
+		 * overflows past 214,748 blocks; 100,000 keeps a margin for the block's own position.
+		 */
+		const val HARD_BLOCKS = 100_000
 	}
 }
 

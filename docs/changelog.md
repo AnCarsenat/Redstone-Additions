@@ -15,10 +15,54 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### Changed
 
+- **Fan**: an admin can set its range up to 256 blocks (it was unlimited); a longer Fan lagged the
+  server, since it scans its whole range every tick.
 - **Unchanged networks are no longer rebuilt after a load** (#42). A network whose loaded blocks
   match its record (same block count, same total capacity, its root loaded) is left as it is;
   only the others are rebuilt. A world settles faster after a load, and a network too big to
   rebuild in one tick keeps working after a `/reload` or a restart.
+- **Admins have no limits in the Data Handler and the Clipboard** (#208). Players with
+  server-settings access (`ra.admin`) are no longer held to a block's minimum, maximum, list length
+  or position range, only to technical bounds that keep the game working (a 30,000,000-block
+  distance, the Sprinkler's 51-block `fill`, 10 blocks a tick of Motion for the Fan and the
+  Conveyor, 32-bit scores; the full list is in [Tools: Admins](tools.md#admins)). The rates players
+  only see (valves, the Liquid Filter, the Electric Breaker, the ender vaults, the Electric
+  Generator, the Industrial Light) are now admin-only settings instead of read-only, so admins can
+  change them. Before, an admin went past a few ranges only, up to a ceiling as low as 10.
+- **An admin's value stays** (#208). A value outside the players' range (marked **(admin)**) can
+  only be changed by an admin: another player's Data Handler edit is refused with the reason, a
+  player's Clipboard paste leaves it on the target, and the Wrench's cycle (Tesla Coil, Experience
+  Absorber, Conveyor, Item Pipe Splitter) leaves it too. A list an admin made longer than players
+  may is kept the same way. The Alarm's interval, the Magic Crate's
+  radius, the Tesla Coil's damage and a display's offset are no longer clamped back to the players'
+  range when the block runs.
+- **The Clipboard checks list lengths** (#208): a list longer than its holder may make it is left
+  out of a paste, as a number out of range already was.
+- **Fairer player limits** (#209). Ranges that held players back for no cost to the server are
+  wider: timers up to an hour (Clock, Delayer, Extender: 72,000 ticks), pulses up to a minute
+  (Shortener, Edge Detector, Keypad: 1,200), the Counter up to 100,000, the Alarm interval up to
+  6,000 ticks, the Alarm, Doorbell and Elevator ranges up to 128 blocks, the Held Item and Player
+  Detectors up to 32 blocks (and 32 names), the Experience Absorber up to 16, the Fan up to 24,
+  the Tesla Coil up to 24, the Sprinkler up to 12, the Magic Crate up to 24, the Conveyor speed up
+  to 8, the Item Pipe Splitter's shares up to 64, the Block Detector's target 32 blocks each way,
+  a display's scale 10 to 800 % and its offset 2 blocks each way, and tag lists up to 32. The
+  Block Breaker's, Block Placer's and Magic Crate's `cooldown` is no longer admin-only: players set
+  10 to 1,200 ticks, faster stays an admin's. The Wrench cycles follow the new ranges (Tesla Coil
+  4 to 24, Experience Absorber 2 to 16, Conveyor 1 to 8), and so do the server settings' defaults.
+  Every limit is in one table, [Tools: Limits](tools.md#limits).
+- **Better Data Handler editors** (#210).
+  - A medium is picked with buttons, one per medium, the current one in gold: the Creative Fluid
+    Source's `medium` and the Liquid Filter's `filter_medium`, which also has **[Any]** (every
+    medium passes). Nothing to type.
+  - An item setting's buttons are **[Modify]**, **[Hand]** and **[Clear]**; hovering over a known
+    item shows it, with its name, and a tag is shown as an *item tag*. The Block Detector and the
+    Held Item Detector take tags (`#minecraft:logs`); the Item Pipe's filter refuses one, since it
+    matches one item only.
+  - A position (a Block Detector's `target`) shows the world block it points at and has
+    **[Reset]** on its row; each axis says which way + goes (east, up, south; or right, up, out
+    for a display's offset).
+  - The Clipboard copies and pastes a medium choice, and drops a value that is not one of its
+    options, or a tag where the block takes none.
 
 ### Fixed
 
@@ -33,6 +77,10 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### For contributors
 
+- **`choice(name, options, default)`** (#210): a property that is one of a fixed list of strings,
+  edited with one button per option (`PropType.CHOICE`, code 10, schema keys `ch`, `chn`, `chb`;
+  at most 12 options). **`item(name, tags = true)`** marks an item property whose block takes a
+  tag. See the developer docs' property table.
 - **Kore SNAPSHOT** (#199). The Kore library is now `2.28.0-26.3-SNAPSHOT` (Kore master, from
   the Sonatype snapshot repository); the Gradle plugin stays on `2.28.0-26.3`, which has no
   snapshot (`kore` and `kore-plugin` in `gradle/libs.versions.toml`). The workarounds for the
@@ -64,6 +112,13 @@ This page mirrors key datapack milestones from the main project changelog.
   `condition:` keys and `block_state:{Name:}` in SNBT, item summons without an `Item`, ungated
   load messages, named providers without a file. `-Pra.strict=false` now turns Kore's
   `undefined-reference` into warnings.
+- **Admin bounds** (#208). `number(adminMin = , adminMax = )` and `list(adminMax = )` /
+  `textList(adminMax = )` declare the technical bounds, the only ones an admin meets; every
+  declared number gets `admin_min` / `admin_max` in the schema (default `min` and
+  `Admin.NUMBER_CAP`), every list `admin_max_length` (default `Admin.LIST_CAP`, or `max` when
+  padded), every vec3 `amin` / `amax` (default `Vec3Spec.HARD_BLOCKS` blocks). `Admin.adminBounds`
+  and `Admin.outsidePlayerRange` replace `raiseMaxForAdmin` and `overPlayerMax`. See
+  [Admin limits](tools-and-registries.md#admin-limits).
 
 ## [v6.0.3] - 2026-11-11 - Automation, farms, rails and sound
 

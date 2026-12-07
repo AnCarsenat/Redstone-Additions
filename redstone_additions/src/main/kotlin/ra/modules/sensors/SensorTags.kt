@@ -30,7 +30,7 @@ import ra.modules.sensors.SensorsModule.SELECTOR_SETTING
  * Working storage: `ra:temp sensor_tags` {in, ok, w, c, t}, removed by [done].
  */
 object SensorTags {
-	const val MAX = 16
+	const val MAX = 32
 
 	/** A new block's list, and the Data Handler's default for one that has none. */
 	val DEFAULT = listOf("custom_tag")

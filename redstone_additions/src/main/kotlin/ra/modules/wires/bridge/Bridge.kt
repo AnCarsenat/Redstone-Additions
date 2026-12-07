@@ -294,7 +294,8 @@ object Bridge : PackPart {
 			// than in read_src because read_src runs `as` the neighbouring node, and the
 			// property is on the bridge -- by then @s is somebody else.
 			data(Storage.WIRES) { remove("filter") }
-			raw("execute if data entity @s data.properties.filter_medium run data modify storage ra:wires filter.medium set from entity @s data.properties.filter_medium")
+			// "" is the Data Handler's "Any": no filter, as an absent filter_medium.
+			raw("execute if data entity @s data.properties.filter_medium unless data entity @s data.properties{filter_medium:\"\"} run data modify storage ra:wires filter.medium set from entity @s data.properties.filter_medium")
 
 			raw("\$execute positioned ~\$(sx) ~\$(sy) ~\$(sz) as @e[type=marker,tag=ra.tr.node,distance=..0.75,limit=1] if score @s ra.tr.class = #br.class ra.wires.tmp run function ${Bridge.readSrc.asId()}")
 			raw("\$execute positioned ~\$(dx) ~\$(dy) ~\$(dz) as @e[type=marker,tag=ra.tr.node,distance=..0.75,limit=1] if score @s ra.tr.class = #br.class ra.wires.tmp run function ${Bridge.readDst.asId()}")

@@ -84,7 +84,7 @@ object PowerVault {
 			// Pasted inside quotes into the link commands: no quote, no backslash.
 			text("channel", TextFormat.NAME)
 			text("mode")
-			number("transfer_rate", min = 1, max = 10000, readonly = true)
+			number("transfer_rate", min = 1, max = 10000, adminMax = 100_000_000, adminOnly = true)
 		}
 		pack.blockRegisterMessage(block)
 		pack.enderGive(block, item, """{text:" — wire into it like a switch",color:"gray"}""")

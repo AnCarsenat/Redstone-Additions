@@ -15,6 +15,8 @@ internal object PropRows {
 	val rowList = tool("data_handler/props/row_list")
 	val rowString = tool("data_handler/props/row_string")
 	val rowItem = tool("data_handler/props/row_item")
+	val rowItemNamed = tool("data_handler/props/row_item_named")
+	val rowItemTag = tool("data_handler/props/row_item_tag")
 	val rowLocked = tool("data_handler/props/row_locked")
 	val rowCompound = tool("data_handler/props/row_compound")
 
@@ -24,8 +26,8 @@ internal object PropRows {
 	 * that names the guess ($(guess)) on hover. $(note) is " (hidden from players)" on a row only an
 	 * admin sees, "" otherwise. [ADMIN_MARK] follows it.
 	 */
-	private fun head(valueColor: String = "green") =
-		"""{text:"  "},{text:"$(warn)",color:"yellow",hover_event:{action:"show_text",value:[{text:"Undeclared type",color:"yellow"},{text:" — guessed $(guess) from the value.\nDeclare it in the block's properties { }.",color:"gray"}]}},{text:"$(name)",color:"white"},{text:"$(note)",color:"dark_gray",italic:true},$ADMIN_MARK,{text:": ",color:"white"},{text:"[",color:"dark_gray"},{nbt:"properties.$(name)",storage:"ra:dh",color:"$valueColor"},{text:"]",color:"dark_gray"},{text:" "}"""
+	private fun head(valueColor: String = "green", valueHover: String = "") =
+		"""{text:"  "},{text:"$(warn)",color:"yellow",hover_event:{action:"show_text",value:[{text:"Undeclared type",color:"yellow"},{text:" — guessed $(guess) from the value.\nDeclare it in the block's properties { }.",color:"gray"}]}},{text:"$(name)",color:"white"},{text:"$(note)",color:"dark_gray",italic:true},$ADMIN_MARK,{text:": ",color:"white"},{text:"[",color:"dark_gray"},{nbt:"properties.$(name)",storage:"ra:dh",color:"$valueColor"$valueHover},{text:"]",color:"dark_gray"},{text:" "}"""
 
 	/**
 	 * $(admin): " (admin)" on a property only an admin may change, or on a number an admin set
@@ -58,7 +60,7 @@ internal object PropRows {
 		// The item_name row -- a property whose value is an item id.
 		//
 		// Two buttons. [Modify] is the ordinary text form, for typing an id out or for setting one
-		// while empty-handed. [Set from hand] is the one people will use: it copies the id of
+		// while empty-handed. [Hand] is the one people will use: it copies the id of
 		// whatever the player is holding, which is the whole reason this type exists. Filters are
 		// configured by holding up the thing you want filtered, not by remembering how to spell
 		// minecraft:polished_blackstone_slab.
@@ -66,12 +68,20 @@ internal object PropRows {
 		// Its action is 400 + the row index (in $(hand_action)), a second action space over the
 		// same list, so no per-property handler is needed for it either. [Clear] ($(clear_action),
 		// 550 + the row index) empties it again.
-		row(
-			rowItem, head(), """{text:"item",color:"aqua"}""", """{text:" "}""",
-			button("[Modify]", "Type an item id in the input book"), """{text:" "}""",
-			button("[Set from hand]", "Copy the id of the item you are holding", color = "aqua", action = "hand_action"), """{text:" "}""",
+		// Three looks, one set of buttons: an id the game knows shows the item itself on hover (its
+		// name and tooltip), $(iv) being that id, checked first (DataHandlerProps.itemRow); a tag
+		// says so; anything else (empty, unknown) is the plain row.
+		val itemButtons = arrayOf(
+			button("[Modify]", "Type an item id in the input book (or a tag like #minecraft:logs, where the block takes one)"), """{text:" "}""",
+			button("[Hand]", "Copy the id of the item you are holding", color = "aqua", action = "hand_action"), """{text:" "}""",
 			button("[Clear]", "Set no item", color = "red", action = "clear_action"),
 		)
+		row(rowItem, head(), """{text:"item",color:"aqua"}""", """{text:" "}""", *itemButtons)
+		row(
+			rowItemNamed, head(valueHover = """,hover_event:{action:"show_item",id:"$(iv)"}"""),
+			"""{text:"item",color:"aqua",hover_event:{action:"show_item",id:"$(iv)"}},{text:" (hover for the item)",color:"dark_gray",italic:true}""", """{text:" "}""", *itemButtons,
+		)
+		row(rowItemTag, head(), """{text:"item tag",color:"aqua",hover_event:{action:"show_text",value:"Any item or block in this tag"}}""", """{text:" "}""", *itemButtons)
 
 		// A compound: shown, with no editor. There is no safe way to type one in (see DataHandlerList
 		// for what a typed list needs checking for), so it is left to the Creative Data Handler.

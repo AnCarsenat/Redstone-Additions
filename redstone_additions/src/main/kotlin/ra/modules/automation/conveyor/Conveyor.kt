@@ -71,8 +71,9 @@ object Conveyor {
 	}
 
 	const val DEFAULT_SPEED = 2
-	const val MAX_SPEED = 5
-	const val ADMIN_MAX_SPEED = 10
+	const val MAX_SPEED = 8
+	/** Technical only (ra.core.Admin): the game drops an entity Motion above 10 blocks a tick, 0.05 x 200. */
+	const val ADMIN_MAX_SPEED = 200
 
 	/** Ticks between two looks for what stands on the Conveyors. */
 	const val POLL = 5
@@ -129,9 +130,11 @@ object Conveyor {
 			finishPlacement(block)
 		}
 
-		// Shift+RMB with the Wrench: 1 to 5 and round; anything else (an admin's speed) goes back to 1.
+		// Shift+RMB with the Wrench: 1 to MAX_SPEED and round; an admin's speed stays.
 		pack.define(cycleSpeed) {
 			readProperty("speed", default = DEFAULT_SPEED, min = 1)
+			// A value outside the players' range was set by an admin: the wrench leaves it (ra.core.Admin).
+			raw("""execute unless score #prop ra.temp matches 1..${MAX_SPEED} run return run tellraw $WRENCH_READOUT [{text:"[Wrench] ",color:"gold"},{text:"Set by an admin; change it with the Data Handler.",color:"gray"}]""")
 			raw("scoreboard players set #cv.s $T 1")
 			for (s in 1 until MAX_SPEED) raw("execute if score #prop $T matches $s run scoreboard players set #cv.s $T ${s + 1}")
 			raw("execute store result entity @s data.properties.speed int 1 run scoreboard players get #cv.s $T")

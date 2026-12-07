@@ -65,8 +65,8 @@ object Doorbell {
 	private val cycleChime = block.fn("cycle_chime")
 
 	const val DEFAULT_RANGE = 24
-	const val MAX_RANGE = 64
-	const val ADMIN_MAX_RANGE = 256
+	const val MAX_RANGE = 128
+	const val ADMIN_MAX_RANGE = ra.core.Admin.WORLD
 
 	/** On the marker while its button is down and it has rung. */
 	private const val RANG = "ra.au.rang"
@@ -84,9 +84,9 @@ object Doorbell {
 	fun Ra.registerDoorbell() {
 		block(block)
 		properties(block) {
-			number("chime", min = 0, max = chimes.size - 1, default = 0, goggles = false)
+			number("chime", min = 0, max = chimes.size - 1, adminMax = chimes.size - 1, default = 0, goggles = false)
 			number("range", min = 1, max = MAX_RANGE, adminMax = ADMIN_MAX_RANGE, default = DEFAULT_RANGE)
-			number("volume", min = 10, max = 100, default = 100)
+			number("volume", min = 10, max = 100, adminMin = 1, adminMax = 100, default = 100)
 		}
 		wrenchCycle(block.id, WrenchCycle("Chime", "chime", cycleChime))
 		pack.blockRegisterMessage(block)

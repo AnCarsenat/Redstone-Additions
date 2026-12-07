@@ -55,7 +55,7 @@ object Clock {
 	fun Ra.registerClock() {
 		block(block)
 		properties(block) {
-			number("cooldown", min = 2, max = 1200)
+			number("cooldown", min = 2, max = 72000)
 			// The pre-5.1 name of cooldown, folded into it every tick.
 			number("delay", readonly = true, visible = false)
 		}

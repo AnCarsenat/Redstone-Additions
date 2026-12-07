@@ -40,7 +40,7 @@ object Extender {
 	fun Ra.registerExtender() {
 		block(block)
 		properties(block) {
-			number("extend", min = 1, max = 1200)
+			number("extend", min = 1, max = 72000)
 		}
 		pack.blockGive(block)
 		pack.blockRecipe(block, unlockedBy = Items.REPEATER) {

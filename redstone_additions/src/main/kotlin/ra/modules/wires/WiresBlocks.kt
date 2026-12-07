@@ -44,6 +44,17 @@ import ra.modules.wires.fluid.Drain
  * `blocks/<marker>/goggles`). They differ only for the pipe and the wire, whose items kept their
  * tier names (`liquid_pipe_copper`, `electric_wire_copper`) after the tiers merged.
  */
+
+/**
+ * The media a player picks in the Data Handler (a Creative Fluid's, a Liquid Filter's), value to
+ * name: the keys of the registry in ra_wires:media/init (media/Media.kt), in its order.
+ */
+internal val MEDIUM_CHOICES = listOf(
+	"water" to "Water", "lava" to "Lava", "powder_snow" to "Powder Snow", "milk" to "Milk",
+	"experience" to "Experience", "potion" to "Potion", "steam" to "Steam", "smoke" to "Smoke",
+	"oxygen" to "Oxygen", "toxic_gas" to "Toxic Gas",
+)
+
 object WiresBlocks : PackPart {
 	/**
 	 * How a recipe's unlock advancement names its ingredient criterion, as each file had it.
@@ -196,20 +207,23 @@ object WiresBlocks : PackPart {
 
 		// Property schemas, by marker type (what data.type holds -- liquid_pipe, not
 		// liquid_pipe_copper). `readonly` ones are the block's own working numbers: shown by the Data
-		// Handler, never edited there or cycled by the wrench.
+		// Handler, never edited there or cycled by the wrench. The rates fixed at placement are
+		// `adminOnly`: players see them, admins may change them.
 		for (t in listOf("liquid_pipe", "liquid_tank", "gas_tank", "liquid_pump", "gas_pump", "electric_wire", "electric_switch", "battery", "creative_eu", "boiler", "network_gauge"))
 			properties(t) {}
 		for (t in listOf("liquid_valve", "gas_valve", "electric_breaker"))
-			properties(t) { number("rate", min = 1, max = 1000000, readonly = true) }
+			properties(t) { number("rate", min = 1, max = 1000000, adminMax = 100_000_000, adminOnly = true) }
 		properties("liquid_filter") {
-			number("rate", min = 1, max = 1000000, readonly = true)
-			text("filter_medium")
+			number("rate", min = 1, max = 1000000, adminMax = 100_000_000, adminOnly = true)
+			// "" passes any medium (Bridge.kt), as no filter_medium at all does.
+			choice("filter_medium", listOf("" to "Any") + MEDIUM_CHOICES, default = "water")
 		}
 		// Rate (mL/s), for taking in and pouring out alike: one 5000 mL action every 100000 / rate
 		// ticks (5000 = one source block a second). An admin knob, kept off the Goggles; the role
 		// (take in / pour out) is redstone.
 		properties("liquid_drain") {
-			number("rate", min = Drain.MIN_RATE, max = Drain.MAX_RATE, adminOnly = true, goggles = false)
+			// MAX_RATE is one action a tick, the fastest there is.
+			number("rate", min = Drain.MIN_RATE, max = Drain.MAX_RATE, adminMin = 1, adminMax = Drain.MAX_RATE, adminOnly = true, goggles = false)
 			// Pre-6.0.2 name, removed by the 6.0.2 migration (ra_migrations:6.0.1-to-6.0.2/liquid_drain).
 			number("speed", readonly = true, visible = false)
 			// Pre-6.0.1 names, removed by the 6.0.1 migration (ra_migrations:6.0.0-to-6.0.1/liquid_drain).
@@ -217,16 +231,17 @@ object WiresBlocks : PackPart {
 			number("interval", readonly = true, visible = false)
 			text("mode", readonly = true, visible = false)
 		}
-		properties("electric_generator") { number("generation_rate", min = 1, max = 10000, readonly = true) }
+		properties("electric_generator") { number("generation_rate", min = 1, max = 10000, adminMax = 100_000_000, adminOnly = true) }
 		// No properties: a Solar Panel's output comes from the daylight detector's power level
 		// (blocks/solar_panel/tick), never from a generation_rate.
 		properties("solar_panel") {}
 		// eu_use is the consumer's setting, not a fixed rate: the wrench cycles it 20 / 40 / 80.
 		properties("electric_consumer") { number("eu_use", min = 1, max = 10000) }
-		properties("industrial_light") { number("eu_use", min = 0, max = 1000, readonly = true) }
+		properties("industrial_light") { number("eu_use", min = 0, max = 1000, adminMax = 100_000_000, adminOnly = true) }
 		properties("creative_fluid") {
-			text("medium")
-			number("rate", min = 0, max = 1000000)
+			choice("medium", MEDIUM_CHOICES, default = "water")
+			// Technical: a network amount is a 32-bit score.
+			number("rate", min = 0, max = 1000000, adminMax = 100_000_000)
 		}
 		properties("electric_furnace") {
 			text("mode")

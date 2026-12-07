@@ -60,7 +60,7 @@ object MessageBlock {
 	 * An admin's (see ra.core.Admin): a sane ceiling rather than a cost one. A message is one
 	 * player selector on a rising edge, not a tick cost.
 	 */
-	const val ADMIN_MAX_RANGE = 1024
+	const val ADMIN_MAX_RANGE = ra.core.Admin.WORLD
 
 	private const val WAS_POWERED = "ra.was_powered"
 

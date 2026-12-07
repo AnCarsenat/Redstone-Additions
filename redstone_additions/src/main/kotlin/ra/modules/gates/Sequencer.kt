@@ -3,7 +3,6 @@ package ra.modules.gates
 import io.github.ayfri.kore.arguments.types.literals.self
 import io.github.ayfri.kore.commands.data
 import io.github.ayfri.kore.commands.function
-import io.github.ayfri.kore.commands.returnRun
 import io.github.ayfri.kore.features.recipes.types.key
 import io.github.ayfri.kore.features.recipes.types.pattern
 import io.github.ayfri.kore.functions.Function
@@ -12,7 +11,6 @@ import io.github.ayfri.kore.generated.Items
 import ra.core.Ns
 import ra.core.Obj
 import ra.core.Ra
-import ra.core.Tag
 import ra.core.WrenchCycle
 import ra.core.block.BreakTest
 import ra.core.block.CustomBlock
@@ -40,8 +38,8 @@ import ra.core.define
 import ra.core.item.loreItem
 import ra.core.item.loreLine
 import ra.core.raw
-import ra.lib.redstone.Side
-import ra.lib.redstone.SideReaders
+import ra.modules.gates.FacingStepper.defineStepInputs
+import ra.modules.gates.FacingStepper.stepOnEdges
 
 /**
  * Sequencer: a chaser. Each input pulse lights the next block of the iron track in front of it.
@@ -78,8 +76,6 @@ object Sequencer {
 		)
 	}
 	val process = block.fn("process")
-	private val readInput = block.fn("read_input")
-	private val readReset = block.fn("read_reset")
 	private val advance = block.fn("advance")
 	private val reset = block.fn("reset")
 	val output = block.fn("output")
@@ -92,10 +88,6 @@ object Sequencer {
 	const val MAX_STEPS = 15
 	private const val DEFAULT_STEPS = 4
 
-	/** The reset side is powered this tick / was last tick. */
-	private const val RESET_IN = "ra.sequencer.reset_in"
-	private const val RESET_WAS = "ra.sequencer.reset_was"
-
 	private const val RESYNC = 40
 
 	private const val T = Obj.TEMP
@@ -104,9 +96,6 @@ object Sequencer {
 	private const val L = "#seq.l"
 	private const val TRACK = "#seq.t"
 	private const val NEW = "#seq.new"
-
-	/** World sides that are an input, with the ra.facing values that exclude them (the front; the bottom is the reset when facing up). */
-	private val INPUT_SIDES = listOf(Side.NORTH to "2", Side.SOUTH to "3", Side.WEST to "4", Side.EAST to "5", Side.DOWN to "0..1")
 
 	fun Ra.registerSequencer() {
 		block(block)
@@ -126,16 +115,7 @@ object Sequencer {
 		pack.blockRegisterMessage(block)
 		pack.define(block.handlePlacement) { handlePlacement() }
 		pack.define(process) { process() }
-		pack.define(readInput) {
-			for ((s, front) in INPUT_SIDES)
-				raw("execute unless score @s ${Obj.FACING} matches $front if function ${readSide(s).asId()} run return 1")
-			raw("return 0")
-		}
-		for (s in Side.entries) pack.define(readSide(s)) { returnRun { function(SideReaders.anySide, s.args()) } }
-		pack.define(readReset) {
-			raw("execute if score @s ${Obj.FACING} matches 1 run return run function ${readSide(Side.DOWN).asId()}")
-			raw("return run function ${readSide(Side.UP).asId()}")
-		}
+		defineStepInputs(block)
 		pack.define(trackLength) {
 			// Iron blocks, and the redstone block this Sequencer lit (#seq.l): a redstone block placed by
 			// hand ends the track, since it could never be put out.
@@ -181,8 +161,6 @@ object Sequencer {
 		}
 	}
 
-	private fun readSide(s: Side) = block.fn("read_${s.id}")
-
 	private fun Function.handlePlacement() {
 		placementGuard(block, checkExisting = false)
 		placeBlock(block)
@@ -195,23 +173,7 @@ object Sequencer {
 	}
 
 	/** As the marker, at its position. Only edges write anything. */
-	private fun Function.process() {
-		val p = Tag.POWERED
-		raw("tag @s add $IGNORE_BLOCKS")
-		raw("tag @s remove $p")
-		raw("execute if function ${readInput.asId()} run tag @s add $p")
-		raw("tag @s remove $RESET_IN")
-		raw("execute if function ${readReset.asId()} run tag @s add $RESET_IN")
-		raw("tag @s remove $IGNORE_BLOCKS")
-
-		raw("execute if entity @s[tag=$RESET_IN,tag=!$RESET_WAS] run function ${reset.asId()}")
-		raw("execute if entity @s[tag=$p,tag=!$WAS_POWERED,tag=!$RESET_IN] run function ${advance.asId()}")
-
-		raw("tag @s[tag=$RESET_IN] add $RESET_WAS")
-		raw("tag @s[tag=!$RESET_IN] remove $RESET_WAS")
-		raw("tag @s[tag=$p] add $WAS_POWERED")
-		raw("tag @s[tag=!$p] remove $WAS_POWERED")
-	}
+	private fun Function.process() = stepOnEdges(block, reset.asId(), advance.asId())
 
 	/** `#seq.s` = the steps property, 1-15. */
 	private fun Function.readStepsProperty() {

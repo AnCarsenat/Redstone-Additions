@@ -42,6 +42,8 @@ object Obj {
 	const val TR_CLASS = "ra.tr.class"
 	const val TR_CARRY = "ra.tr.carry"
 	const val TR_OLD = "ra.tr.old"
+	/** The network a node will have once the rebuild running now commits (rebuild/Job.kt). */
+	const val TR_NEXT = "ra.tr.next"
 	const val TR_TMP = "ra.tr.tmp"
 
 	const val INV_COUNT = "ra.inv.count"

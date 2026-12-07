@@ -13,6 +13,14 @@
 
 ### Changed
 
+- **Networks of any size are rebuilt** (#42). A rebuild used to run whole in one tick, so a
+  network over about 1,600 blocks ran past the game's command limit and was never rebuilt: after
+  a break inside it, it stayed dead and was tried again every quarter of a second. A rebuild now
+  works through at most 512 blocks a tick and switches over in one go when it is done. Until
+  then the network keeps working exactly as it was: machines on it see no gap. A 3,000-block line
+  shows a split after about 14 ticks. Blocks placed or broken while a rebuild runs are taken into
+  the next one. A rebuild that makes no progress for 10 seconds is stopped and tried again later,
+  and admins are told once.
 - **Fan**: an admin can set its range up to 256 blocks (it was unlimited); a longer Fan lagged the
   server, since it scans its whole range every tick.
 - **Unchanged networks are no longer rebuilt after a load** (#42). A network whose loaded blocks

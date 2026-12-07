@@ -9,7 +9,6 @@ import io.github.ayfri.kore.commands.returnValue
 import io.github.ayfri.kore.commands.scoreboard.Operation
 import io.github.ayfri.kore.commands.scoreboard.scoreboard
 import io.github.ayfri.kore.features.predicates.providers.add
-import io.github.ayfri.kore.features.predicates.providers.constant
 import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import ra.core.macroCall
 import ra.core.snbt
@@ -25,12 +24,12 @@ import ra.core.define
 import ra.core.raw
 import ra.lib.lib
 import ra.lib.transport.TR
+import ra.lib.transport.TrTag
 import ra.lib.transport.tr
 
 /** Folding each node's capacity and carried contents into the network it landed in. */
 internal object Absorb {
-	val accumulateNode = lib("transport/rebuild/accumulate_node")
-	val accumulate = lib("transport/rebuild/accumulate")
+	val commitNet = lib("transport/rebuild/commit_net")
 	val absorb = lib("transport/rebuild/absorb")
 	val absorbNext = lib("transport/rebuild/absorb_next")
 	val absorbOne = lib("transport/rebuild/absorb_one")
@@ -39,21 +38,26 @@ internal object Absorb {
 	val adoptMediumWrite = lib("transport/rebuild/adopt_medium_write")
 
 	fun Ra.registerAbsorb() {
-		// Internal: fold one node's capacity and carried contents into the network it was given in
-		// this rebuild -- a fresh one, or a kept one it was adopted into.
-		pack.define(accumulateNode) {
-			raw("execute store result score #node_cap ${Obj.TR_TMP} run scoreboard players get @s ${Obj.TR_CAP}")
-			raw("execute store result score #node_carry ${Obj.TR_TMP} run scoreboard players get @s ${Obj.TR_CARRY}")
-			storeNetId("arg")
-			function(accumulate, TR, "arg")
-		}
-
-		// `accumulate {id}`, internal: the dynamic-name half of accumulate_node.
-		pack.define(accumulate) {
+		// `commit_net {id}`, internal: add the capacity, carried total and count of every node the
+		// commit just put in network <id> (tagged ra.tr.claimed) to its record: a new record, or a
+		// kept one nodes were adopted into.
+		//
+		// ONE SUM PER NETWORK, NOT PER NODE. `scoreboard players operation #x += @e[...] <obj>`
+		// adds every selected entity's score in one command. A commit runs in one tick whatever the
+		// network's size, and the per-node version (a macro call and three /compute a node) cost
+		// ~8 commands a node: 80,000 for a 10,000-node network, past the 65,536 a tick may run.
+		pack.define(commitNet) {
 			// Adopted into a network with no record: one emptied by the old rebuild while it was out
-			// of view. Adding to it would make a record counting only this node; have the whole
+			// of view. Adding to it would make a record counting only these nodes; have the whole
 			// network rebuilt instead, now that it has a loaded node to start from.
 			raw("\$execute unless data storage ra:transport nets.n\$(id) run return run ${macroCall(Read.requestRebuild, "{id:\$(id)}")}")
+
+			val claimed = "@e[type=marker,tag=${TrTag.CLAIMED},scores={${Obj.TR_NET}=\$(id)}]"
+			raw("scoreboard players set #node_cap ${Obj.TR_TMP} 0")
+			raw("scoreboard players set #node_carry ${Obj.TR_TMP} 0")
+			raw("\$scoreboard players operation #node_cap ${Obj.TR_TMP} += $claimed ${Obj.TR_CAP}")
+			raw("\$scoreboard players operation #node_carry ${Obj.TR_TMP} += $claimed ${Obj.TR_CARRY}")
+			raw("\$execute store result score #node_n ${Obj.TR_TMP} if entity $claimed")
 
 			for ((key, node) in listOf("capacity" to "#node_cap", "amount" to "#node_carry")) {
 				val path = "nets.n\$(id).$key"
@@ -62,10 +66,10 @@ internal object Absorb {
 
 			// The node count net/leave_record uses to tell "last node gone" from "rest out of view".
 			// Only a record that already counts is counted into: a record written before counts
-			// existed would otherwise start at 1 with the rest of its nodes unknown, and the next
-			// leave would delete a network that still has nodes.
+			// existed would otherwise start with only these nodes, and the next leave would delete
+			// a network that still has nodes.
 			val nodes = "nets.n\$(id).nodes"
-			raw("\$execute if data storage ra:transport $nodes run data modify storage ra:transport $nodes set compute default integer ${numberProvider { add(storageOf(TR, nodes), constant(1)) }.snbt()}")
+			raw("\$execute if data storage ra:transport $nodes run data modify storage ra:transport $nodes set compute default integer ${numberProvider { add(storageOf(TR, nodes), scoreOf("#node_n", Obj.TR_TMP)) }.snbt()}")
 		}
 
 		// Internal: fold one node's carried contents into the network it landed in, medium by

@@ -27,6 +27,15 @@ internal object TrTag {
 	/** Rebuild only: the root of a network created from nothing in this rebuild, the only kind the clamp may trim. */
 	const val FRESH = "ra.tr.fresh"
 
+	/**
+	 * Rebuild job only: a node the running job will give a network to (the nodes of the networks
+	 * it took in, and the nodes that had none when it started). Its new network is `ra.tr.next`.
+	 */
+	const val JOB = "ra.tr.job"
+
+	/** Rebuild job only: a node the current phase has already looked at (edge test, adoption). */
+	const val CHECKED = "ra.tr.checked"
+
 	/** Load only: a node whose network is already on `fullq`, while rebuild/full_collect lists them. */
 	const val LISTED = "ra.tr.listed"
 

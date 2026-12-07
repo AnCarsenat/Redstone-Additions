@@ -237,7 +237,10 @@ internal object Purge {
 			// Transport: every network record and every queued rebuild. `#net_seq` is kept on
 			// purpose -- it is what stops a retired network id being handed out again.
 			raw("data modify storage ra:transport nets set value {}")
-			for (key in listOf("dirtyq", "dirtyset", "pending", "full")) raw("data remove storage ra:transport $key")
+			// A running rebuild job goes too, with its scratch (`rb`) and the shadow assignment
+			// (`ra.tr.next`) on markers out of view, which would come back to a world with no job.
+			for (key in listOf("dirtyq", "dirtyset", "pending", "full", "fullq", "job", "rb")) raw("data remove storage ra:transport $key")
+			raw("scoreboard players reset * ra.tr.next")
 			raw("data modify storage ra:transport dirty set value 0b")
 			// Ender: the Teleport Anchor destinations table. Every anchor was just removed (loaded
 			// ones here, the others by the sweep below), so no entry has an anchor any more.

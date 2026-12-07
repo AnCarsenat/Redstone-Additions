@@ -26,6 +26,7 @@ import ra.lib.transport.TR
 import ra.lib.transport.TrTag
 import ra.lib.transport.net.Flow.registerFlow
 import ra.lib.transport.net.Read.registerRead
+import ra.lib.transport.rebuild.Job
 import ra.lib.transport.tr
 import ra.lib.transport.trMarkers
 
@@ -44,6 +45,8 @@ object Net {
 		// `class` is one of "fluid", "item", "electric". Nodes only ever join a network of their
 		// own class.
 		pack.define(RaLib.Transport.Net.join) {
+			// A node still taking part in a running rebuild job leaves it first (rebuild/job_leave).
+			raw("execute if entity @s[tag=${TrTag.JOB}] run function ${Job.leave.asId()}")
 			tag(self()) { add(TrTag.NODE) }
 			tag(self()) { add(TrTag.NEW) }
 			tag(self()) { remove(TrTag.REFUSED) }
@@ -64,6 +67,7 @@ object Net {
 		// does not have to remember and restate the node's capacity -- getting that wrong silently
 		// changes how much the whole network can hold.
 		pack.define(RaLib.Transport.Net.rejoin) {
+			raw("execute if entity @s[tag=${TrTag.JOB}] run function ${Job.leave.asId()}")
 			tag(self()) { add(TrTag.NODE) }
 			tag(self()) { add(TrTag.NEW) }
 			tag(self()) { remove(TrTag.REFUSED) }
@@ -87,6 +91,8 @@ object Net {
 				ifCondition { score(self(), Obj.TR_NET) greaterThanOrEqualTo 1 }
 				run { function(leaveRecord) }
 			}
+			// Then out of a running rebuild job, which names the network the job had given it.
+			raw("execute if entity @s[tag=${TrTag.JOB}] run function ${Job.leave.asId()}")
 
 			scoreboard.players.set(tr("#handover"), Obj.TR_TMP, 0)
 			raw("execute if entity @s[tag=${TrTag.ROOT}] run scoreboard players operation #leave_net ${Obj.TR_TMP} = @s ${Obj.TR_NET}")

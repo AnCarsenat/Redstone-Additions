@@ -3,7 +3,7 @@
 > Open problem: it is hard for a player to tell which structure they are building.
 > (planning/v6.0.3-ideas.md, Multiblocks)
 
-Status: proposal. Nothing here is built yet; implementation waits for the maintainer's choice.
+Status: decided 2026-12-05 (O1 + O5 + O2, O4 kept); built in v6.0.4. O6 later.
 
 ## The problem
 

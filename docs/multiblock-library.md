@@ -43,7 +43,7 @@ the Blast Forge (`modules/multiblock/blastforge/BlastForge.kt`) a 26-block one.
 
 ```kotlin
 val SPEC = multiblockSpec("rock_metallic_drill", "Rock Metallic Drill", "copper") {
-	hint = "Need: barrel in front of the base, iron bars under the barrel, smooth stone under the base"
+	hint = "A barrel in front of the base, iron bars under the barrel, smooth stone under the base."
 	block(0, 0, 0, "minecraft:waxed_copper_block")
 	block(0, 0, -1, "minecraft:barrel")
 	block(0, -1, -1, "minecraft:iron_bars")
@@ -101,6 +101,34 @@ For every spec, from `multiblocklib/spec/Compiled.kt`:
 | `spec/validate`, `spec/check_structure`, `spec/setup_type`, `spec/debug` | static dispatchers (one line per type, no macro, no registry walk), hooked after any structure's own hook and ahead of `generic/*` |
 | `spec/try_tier`, `spec/tier/<tier>` | the compiled types of each tier, tried by `try_tier` before the storage registry |
 | `spec/load` | called from `init` before `#ra_lib_multiblock:load`: writes `types.<id>` as one literal and appends the id to `registry` |
+| `spec/<id>/count/<facing>` | at a base: how many of the blocks around it stand (the base's own position is not counted) |
+| `spec/<id>/closest`, `spec/closest/<tier>`, `spec/closest_reset`, `spec/closest_info` | the closest structure ([below](#telling-which-structure-is-being-built)) |
+| `spec/<id>/ghost/<facing>`, `spec/<id>/show/<facing>`, `spec/<id>/show_auto`, `ghost/show`, `ghost/clear_here`, `ghost/tick` | ghost blocks |
+
+### Telling which structure is being built
+
+From `multiblocklib/spec/Closest.kt`, entry points in `MultiblockLib.Closest` and
+`MultiblockLib.Ghost`. Nothing runs on its own except `ghost/tick`, and only while ghosts are out.
+
+- `spec/closest/<tier>` (at a base) tries every compiled structure of the tier in each facing and
+  keeps the best share of blocks in place, in thousandths: `#mbc.best`, `#mbc.code` (the winner's
+  show code, -1 when nothing is built) and `#mbc.ok` (its blocks in place), all on `ra.temp`.
+  `spec/closest_reset` then `spec/<id>/closest` does the same for one structure.
+  `spec/closest_info` writes `storage ra:multiblock closest {id,name,hint,facing,where,total}`.
+- A show code is spec index * 5 + facing index + 1 (facings north, south, east, west), or spec index
+  * 5 + 5 for "its best facing, else `#mbc.look`". `ghost/show` (at a base, `#mbc.show` set)
+  clears the base's ghosts and draws the structure's: a half-size glowing `block_display` of the
+  needed block at each wrong or missing position, tagged `ra`, `ra.mb_ghost` and
+  `ra.mb_ghost.m<n>` (which match it waits for). It returns how many it drew, -1 for an unknown code.
+- Ghosts expire 600 ticks after they are drawn (game time in `ra.mb_timer`). `ghost/tick`, hooked
+  into `#ra_lib_multiblock:tick`, removes expired ones and each one whose block is now right.
+  Assembly and a base's break call `ghost/clear_here`.
+- A spec that matches a block tag names the block its ghost draws: `preview("#ra_multiblock:blast_forge_bricks", "minecraft:nether_bricks")`.
+  The build fails on a tag without one. Names and hints may not contain quotes or backslashes,
+  and `any` is not a valid id (it is a base's "no target" value).
+
+Structures registered only in storage (`ra_lib_multiblock:register`) still assemble, but get no
+count, report or ghosts.
 
 `spec.facings`, `spec.blocksFacing(facing)`, `spec.portsFacing(spec.inputs, facing)` and
 `spec.predicate(facing)` give the rotated data and the predicate id in Kotlin, for a custom check
@@ -188,7 +216,11 @@ The Multiblock Base is **one** block type with five tiers (copper, iron, gold, d
 netherite). `BaseTier` (`modules/multiblock/blocks/BaseTier.kt`) describes each tier once and
 produces its item, give and placement data; `Bases.kt` registers them, marks `tier` and
 `tier_level` read-only, and handles breaking. The wrench's plain-RMB on a base tries to assemble
-(`tools/wrench/WrenchMultiblock.kt`).
+(`tools/wrench/WrenchMultiblock.kt`); when nothing assembles it reports the closest structure with
+[Show] buttons (`/trigger ra.wrench`, values from 100000, stamped with `ra.wr.mb` so only the
+player's latest report is accepted). `registerBaseStructures`, called after the module's
+structures register, gives each tier with structures a `target` choice (any, or one structure id;
+absent reads as any), its Wrench cycle, and a Goggles readout of the closest structure.
 
 ## Goggles
 

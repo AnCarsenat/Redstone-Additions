@@ -86,6 +86,8 @@ internal fun Ra.registerLoad() {
 		scoreboard.objectives.add(WR_X)
 		scoreboard.objectives.add(WR_Y)
 		scoreboard.objectives.add(WR_Z)
+		// Which multiblock report a [Show missing] button belongs to (ra.tools.wrench.WrenchMultiblock).
+		scoreboard.objectives.add(Tools.Wrench.MB_STAMP)
 
 		// Settings. After the modules have loaded, because each module registers its own page
 		// through #ra_settings:register and cannot do that before it exists.

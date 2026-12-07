@@ -4,6 +4,12 @@
 
 ### Added
 
+- **Note Sequencer** (#99, Audio). A chiseled quartz block that plays a song laid out in note
+  blocks on the floor in front of it, one chord per redstone pulse: each chord is a 2x2 square, so
+  up to four note blocks (each with its own pitch and instrument) play at once. A square with no
+  note block is a rest; the song ends at the first empty square, up to 15 chords. It steps like the
+  Sequencer: back, sides or bottom play the next chord, the top goes back to the start. Crafted
+  from 3 note blocks, 2 repeaters, a comparator and 3 quartz blocks.
 - **Telling which multiblock you are building** (#78). When the Wrench cannot assemble a
   structure, it now tells you which machine of the base's tier is closest, which way it faces and
   how many of its blocks are in place (`Closest: Blast Forge, facing north, 19/26 blocks in

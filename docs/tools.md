@@ -374,6 +374,7 @@ only show text, a flag, a direction, a facing or a colour have no limits and are
 | multiblock_base.iron | `tier_level` | number | 1 to 5 | 1 to 1,000,000,000 |  | nobody (the block sets it) |
 | multiblock_base.netherite | `tier_level` | number | 1 to 5 | 1 to 1,000,000,000 |  | nobody (the block sets it) |
 | nether_generator | `cooldown` | number | 1 to 1,200 | 1 to 1,000,000,000 |  | admins |
+| note_sequencer | `step` | number | 0 to 15 | 0 to 1,000,000,000 | 0 | nobody (the block sets it) |
 | player_detector | `players` | list | 32 entries | 256 entries | [] | everyone |
 | player_detector | `radius` | number | 1 to 32 | 1 to 30,000,000 | 5 | everyone |
 | poppy_generator | `cooldown` | number | 1 to 1,200 | 1 to 1,000,000,000 |  | admins |

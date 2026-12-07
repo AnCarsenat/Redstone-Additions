@@ -12,6 +12,7 @@ import ra.core.ref
 import ra.modules.audio.Alarm.registerAlarm
 import ra.modules.audio.AudioPlayer.registerAudioPlayer
 import ra.modules.audio.Doorbell.registerDoorbell
+import ra.modules.audio.NoteSequencer.registerNoteSequencer
 import ra.modules.audio.jukebox.JukeboxController
 import ra.modules.audio.jukebox.JukeboxController.registerJukeboxController
 import ra.modules.audio.jukebox.JukeboxOps.resetPoll
@@ -35,15 +36,16 @@ object AudioModule : GameplayModule {
 		registerAlarm()
 		registerDoorbell()
 		registerJukeboxController()
+		registerNoteSequencer()
 
-		val blocks = listOf(Alarm.block, Doorbell.block, JukeboxController.block)
+		val blocks = listOf(Alarm.block, Doorbell.block, JukeboxController.block, NoteSequencer.block)
 
 		pack.define(ref(ns, "items/give_all")) {
 			for (b in blocks) function(b.give)
 		}
 		bundles += GiveBundle(
-			"audio", "Audio Bundle", "Alarms, doorbells and a jukebox controller", ns,
-			listOf(Alarm.item, Doorbell.item, JukeboxController.item).map { it.stackNbt() },
+			"audio", "Audio Bundle", "Alarms, doorbells, a jukebox controller and a note sequencer", ns,
+			listOf(Alarm.item, Doorbell.item, JukeboxController.item, NoteSequencer.item).map { it.stackNbt() },
 		)
 
 		pack.define(load) {

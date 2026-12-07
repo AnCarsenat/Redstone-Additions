@@ -1,7 +1,12 @@
 # Design note: oversized network rebuilds (#42)
 
 Status: decided (B, G, F, E, D). B landed in v6.0.4: the rebuild is its own `#minecraft:tick`
-entry, so the "where the time goes" section below describes the code before that change.
+entry, so the "where the time goes" section below describes the code before that change. G, F
+and E (with A as its watchdog, `rebuild/Job.kt`) landed in v6.0.4 too. E differs from the sketch
+in two places: the edge test is the job's first phase (a batch a tick) rather than part of the
+start, and the commit does not repeat it: a count of the job's markers every tick catches any
+that went out of view, for one command instead of ~8 a node. The commit also sums capacity per
+network (`rebuild/commit_net`), which is D1; only D2 remains.
 
 ## The problem
 

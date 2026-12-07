@@ -410,6 +410,12 @@ you extend it.
   by flood fill when a node is placed or broken (debounced to one rebuild every 5 ticks). Pipes,
   tanks, valves and wires do no work per tick; only blocks that move something between the world
   and a network are ticked.
+- **Large networks.** A rebuild works through at most 512 blocks a tick and switches the networks
+  over in one go when it is done, so a network of any size is rebuilt without a lag spike. A
+  3,000-block line takes about three quarters of a second to show a split; until then it keeps
+  working exactly as it was. Blocks placed or broken meanwhile are taken into the next rebuild.
+  A rebuild that stops making progress for 10 seconds is stopped and tried again later, and
+  admins are told once.
 - **Maximum network size.** A server setting (Power & Fluids › Networks, 10000 blocks by default,
   16 to 10000) caps how many blocks one network may have. A pipe, wire or Item Pipe that would take
   a network past it, or that would join two networks whose total is past it, stays unconnected:
@@ -426,9 +432,10 @@ you extend it.
   See [Scoped rebuilds](developer-guide.md#scoped-rebuilds).
 - **After a load.** Every loaded network is checked once. One whose loaded blocks match its
   record (same block count, same total capacity, root loaded) has not changed and is left as it
-  is. The others are rebuilt, a few hundred blocks at a time every 5 ticks, so a large world
-  settles over a second or two instead of overrunning the command limit in one tick. Networks
-  keep working with their contents while they wait their turn.
+  is. The others are rebuilt a few hundred blocks at a time, so a large world settles over a
+  second or two instead of overrunning the command limit in one tick. Networks keep working with
+  their contents while they wait their turn and while they are rebuilt. A rebuild under way when
+  the world was saved starts again after the load; nothing it had done was final.
 - **Storage.** Each network is `storage ra:transport nets.n<id>`: `amount` (total), `capacity`,
   `nodes` (block count), `amounts` (per fluid), `media` (fluids in arrival order), `medium` (the
   primary), and `potion`.

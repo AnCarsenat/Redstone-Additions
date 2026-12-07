@@ -58,9 +58,11 @@ internal object Scope {
 	val fullSame = lib("transport/rebuild/full_same")
 
 	/**
-	 * Loaded nodes put in scope per rebuild while working through `fullq` after a load. A scoped
-	 * rebuild costs ~35-40 commands a node, so this keeps a batch near 20000 of the 65536 a tick
-	 * may run, with room for whatever else that rebuild and that tick are doing.
+	 * Loaded nodes put in scope per rebuild job while working through `fullq` after a load. Since
+	 * 6.0.4 a job is spread over as many ticks as it needs (rebuild/Job.kt, [Job.TICK_BUDGET_NODES]
+	 * flooded a tick), so this no longer protects the command limit. It keeps each job short, so a
+	 * break or a placement made while a world settles after a load waits for one small job, not
+	 * for every network in view. A network is still taken whole, however big.
 	 */
 	const val FULL_BATCH_NODES = 512
 
@@ -84,8 +86,9 @@ internal object Scope {
 			raw("execute if data storage ra:transport {full:1b} run function ${fullCollect.asId()}")
 			raw("execute unless score #rb_again ${Obj.TR_TMP} matches 1 if data storage ra:transport fullq[0] run function ${fullBatch.asId()}")
 
-			// Hold back whatever may reach past the loaded area.
-			raw("execute as @e[type=marker,tag=${TrTag.SCOPE}] at @s run function ${edge.asId()}")
+			// Holding back whatever may reach past the loaded area is the job's first phase
+			// (rebuild/job_edge), a budget of nodes per tick: at ~7 commands a node it does not fit
+			// one tick for a network of 10,000.
 		}
 
 		// Internal: walk rb.q.
@@ -108,6 +111,8 @@ internal object Scope {
 		pack.define(scopeId) {
 			raw("\$execute if data storage ra:transport rb.seen.n\$(id) run return 0")
 			raw("\$data modify storage ra:transport rb.seen.n\$(id) set value 1b")
+			// What a stopped job puts back on `pending` (rebuild/job_abort).
+			raw("\$data modify storage ra:transport job.named append value \$(id)")
 			raw("\$tag @e[type=marker,tag=${TrTag.NODE},scores={${Obj.TR_NET}=\$(id)}] add ${TrTag.SCOPE}")
 			raw("\$execute if data storage ra:transport nets.n\$(id).rootless run tag @e[type=marker,tag=${TrTag.NODE},scores={${Obj.TR_NET}=\$(id)},limit=1] add ${TrTag.ROOT}")
 			raw("\$execute if entity @e[type=marker,tag=${TrTag.ROOT},scores={${Obj.TR_NET}=\$(id)},limit=1] run data remove storage ra:transport nets.n\$(id).rootless")
@@ -134,6 +139,12 @@ internal object Scope {
 		pack.define(holdId) {
 			raw("\$execute unless data storage ra:transport nets.n\$(id) run return 0")
 			raw("\$tag @e[type=marker,tag=${TrTag.NODE},scores={${Obj.TR_NET}=\$(id)}] remove ${TrTag.SCOPE}")
+			// Out of the job too: its nodes are a kept network's again, and the count the job checks
+			// every tick (rebuild/job_tick) loses them.
+			raw("\$execute store result score #h ${Obj.TR_TMP} if entity @e[type=marker,tag=${TrTag.JOB},scores={${Obj.TR_NET}=\$(id)}]")
+			raw("scoreboard players operation #job_n ${Obj.TR_TMP} -= #h ${Obj.TR_TMP}")
+			raw("\$scoreboard players reset @e[type=marker,tag=${TrTag.JOB},scores={${Obj.TR_NET}=\$(id)}] ${Obj.TR_NEXT}")
+			raw("\$tag @e[type=marker,tag=${TrTag.JOB},scores={${Obj.TR_NET}=\$(id)}] remove ${TrTag.JOB}")
 			raw("scoreboard players operation #net_seq ${Obj.TR_TMP} > @s ${Obj.TR_NET}")
 			raw("\$execute if data storage ra:transport rb.seen.n\$(id) run ${macroCall(pend, "{id:\$(id)}")}")
 		}
@@ -166,7 +177,8 @@ internal object Scope {
 		}
 
 		// Internal: put the next networks on `fullq` in scope, up to [FULL_BATCH_NODES] loaded
-		// nodes. Always at least one network, however big: a network is rebuilt whole or not at all.
+		// nodes. Always at least one network, however big: a network is rebuilt whole or not at all
+		// (over as many ticks as it needs, rebuild/Job.kt).
 		// What is left waits for the next rebuild, which `dirty` asks for; until then those networks
 		// keep working from their records, exactly as they were before the load.
 		//
@@ -205,6 +217,8 @@ internal object Scope {
 			// budget, so a world of thousands of tiny networks is still worked through in batches.
 			raw("execute if score #full_skip ${Obj.TR_TMP} matches 1 run return run scoreboard players remove #full_budget ${Obj.TR_TMP} 1")
 			raw("scoreboard players operation #full_budget ${Obj.TR_TMP} -= #full_n ${Obj.TR_TMP}")
+			// What a stopped job puts back on `fullq` (rebuild/job_abort).
+			raw("\$data modify storage ra:transport job.full append value \$(id)")
 			raw("\$tag @e[type=marker,tag=${TrTag.NODE},scores={${Obj.TR_NET}=\$(id)}] add ${TrTag.SCOPE}")
 		}
 

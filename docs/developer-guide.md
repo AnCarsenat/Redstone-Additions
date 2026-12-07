@@ -247,31 +247,74 @@ the medium name.
   standing.
 
 **The rebuild is where it gets hard.** Contents belong to the network, and a
-rebuild takes networks apart, so the contents have to survive outside one:
+rebuild takes networks apart, so the contents have to survive outside one.
 
-1. `rebuild/scope` — decides which networks are taken apart (below). Everything
-   else is left exactly as it is.
-2. `rebuild/snapshot` — each of those networks' root marker parks the **whole
-   breakdown** as `data.data.carry`, a list of `{m,a}`, and `ra.tr.carry` is
-   summed from those entries rather than read off `amount`. Summing it is what
-   keeps the total and the breakdown from disagreeing on the way back. The
-   record is then deleted. Only the first root of an id snapshots, so a network
-   that somehow has two roots is never carried twice.
-3. `rebuild/adopt` — every unassigned node (new, or from a network taken apart)
-   touching a **kept** network joins it, and a flood carries that number on
-   through the unassigned nodes behind it.
-4. `rebuild/assign_next` — what is left gets fresh networks, old roots first, so
-   a component containing an old root inherits its number. A fresh id comes from
-   `#net_seq`, which only goes up, and skips any id that still has a record.
-5. `rebuild/accumulate_node` — capacity, carried total and node count of every
-   node placed in this rebuild, added to its network: a fresh record, or a kept
-   one it was adopted into.
-6. `rebuild/absorb` — folds each carrier's `{m,a}` list back in, medium by
-   medium, so two runs joined by a new pipe arrive as two breakdowns that add up.
-7. `rebuild/clamp` — a network that lost a tank can be over capacity. The excess
-   comes off the **newest** medium first, walked from `media[-1]`, which is the
-   same rule the primary follows from the other end. Only networks built fresh
-   in this rebuild are clamped: they were wholly in view.
+Since 6.0.4 a rebuild is a **job spread over ticks** (`rebuild/Job.kt`, #42).
+`rebuild/run` chooses the scope and tags the nodes taking part `ra.tr.job` (the
+nodes of the networks in scope, and every node with no network); `ra.tr.next`
+0 on each. `transport/tick` then calls `rebuild/job_tick` once a tick, instead
+of starting a new rebuild, until the job commits. The job floods **in the
+shadow**: it writes the network each node will have to `ra.tr.next` and leaves
+`ra.tr.net`, the roots and the records alone, so machines keep using the old
+networks until the commit. Each tick has a budget of 2048 units
+(`Job.TICK_BUDGET`): a node tested for the edge costs 1, a node adopted or
+flooded costs 4 (`Job.FLOOD_COST`), so a tick floods at most 512 nodes
+(`Job.TICK_BUDGET_NODES`, the lag knob). Phases, in `storage ra:transport job`
+`phase`, chained within a tick while the budget lasts:
+
+1. `rebuild/scope` (in `run`) — decides which networks are taken apart (below).
+   Everything else is left exactly as it is.
+2. `edge` — `rebuild/edge` on every node in scope, a batch a tick; a network
+   that reaches out of view is taken back out of the job (`rebuild/hold_id`).
+3. `adopt` — every job node touching a **kept** network joins it
+   (`rebuild/adopt`, `ra.tr.next` = the kept id), a batch a tick.
+4. `kept` — the adoption flood carries that number on through the job nodes
+   behind it (`rebuild/spread_kept`: meetings, the maximum network size).
+5. `fresh` — `rebuild/assign_next`: what is left gets fresh networks, old roots
+   first, so a component containing an old root inherits its number (once:
+   `rb.inh`). A fresh id comes from `#net_seq`, which only goes up, and skips
+   any id that still has a record (the records of the networks being rebuilt
+   still exist, so no fresh id can be one of theirs). Waves are cut to the
+   budget (`expand_wave`'s `limit`); the frontier tags carry over to the next tick.
+6. `commit` — one tick (`rebuild/job_commit`), on the same tick when the job is
+   smaller than what is left of the budget, otherwise on the next:
+   - `rebuild/snapshot` — each scoped network's root parks the **whole
+     breakdown** as `data.data.carry`, a list of `{m,a}`, and `ra.tr.carry` is
+     summed from those entries rather than read off `amount`. Summing it is
+     what keeps the total and the breakdown from disagreeing on the way back.
+     The record is then deleted. Only the first root of an id snapshots, so a
+     network that somehow has two roots is never carried twice.
+   - `ra.tr.net` = `ra.tr.next` on every claimed node; the seeds (`ra.tr.fresh`)
+     become roots and get a fresh record (`rebuild/reset_net`).
+   - `rebuild/commit_net {id}` — capacity, carried total and node count of the
+     claimed nodes of each new network and of each kept network that adopted
+     some (`rb.kept`), summed with one `scoreboard players operation #x +=
+     @e[...] <obj>` each rather than per node: a commit has to fit one tick.
+   - nodes refused for the maximum network size during the flood
+     (`ra.tr.next` -1) are refused now (`net_cap_refuse_now`).
+   - `rebuild/absorb` — folds each carrier's `{m,a}` list back in, medium by
+     medium, so two runs joined by a new pipe arrive as two breakdowns that add up.
+   - `rebuild/clamp` — a network that lost a tank can be over capacity. The
+     excess comes off the **newest** medium first, walked from `media[-1]`, which
+     is the same rule the primary follows from the other end. Only networks built
+     fresh in this job are clamped: they were wholly in view.
+
+**While a job runs.** A node placed is not part of it: it stays on network 0 and
+the next job takes it in (`mark_dirty` only queues). A job node broken
+(`net/leave` calls `rebuild/job_leave`) leaves the job, names the network the
+job had given it in `dirtyq` for the next job, and hands `ra.tr.fresh` on if it
+was a seed. Every tick `job_tick` first counts the `ra.tr.job` markers against
+`#job_n`: a difference means a job node went out of view (or a marker with an
+older job's tags came into view), and the job is stopped (`rebuild/job_lost`)
+and started again. That count is what stands in for repeating the edge test at
+the commit, which at ~8 commands a node would not fit one tick for a large
+network. **Watchdog:** a job with no progress (`#job_done`) for 200 ticks is
+stopped (`rebuild/job_stall`) and admins (`ra.admin`) are told once per load.
+Stopping a job (`rebuild/job_abort`) drops the shadow and puts the networks it
+was asked for back on `pending` (and the load's list back on `fullq`); nothing
+was changed for good before the commit. A job saved with the world is dropped
+by `transport/init` (its named networks go back on `pending`), and the next
+`rebuild/run` clears the tags it left.
 
 #### Scoped rebuilds
 
@@ -294,7 +337,7 @@ A rebuild now works on a **scope**:
   `fullq` (`rebuild/full_collect`, about one command per node), and each rebuild
   then takes networks off the front of it until 512 loaded nodes are in scope
   (`rebuild/full_batch`, `Scope.FULL_BATCH_NODES`) and sets `dirty` again while
-  any are left, so the list is worked through one rebuild every 5 ticks. A
+  any are left, so the list is worked through one job after another. A
   network is rebuilt whole or not at all, so a batch always takes at least one,
   however big. Networks still waiting keep working from their records. Until
   v6.0.2 the load put every loaded node in scope for a single rebuild; at ~40
@@ -313,16 +356,18 @@ A rebuild now works on a **scope**:
   swap between equal capacities that keeps the count goes unnoticed until the
   next change in that network; until then a split it made is not applied and its
   parts share one pool, as for a network held back.
-- **A cut rebuild** (the command limit stopped it) is recovered from. Every
-  rebuild starts by removing `ra.tr.scope`, `ra.tr.claimed`, `ra.tr.fresh`,
-  `ra.tr.frontier` and `ra.tr.wave` from every marker, since none of them means
-  anything between rebuilds and a leftover one would be read as the current
-  rebuild's (a claimed node counted twice, a kept network clamped). `running:1b`
-  is set for the length of a rebuild; `transport/tick` finding it still set asks
-  for another rebuild, which takes in the nodes the cut left on network 0.
-  Since 6.0.4 `transport/tick` is its own `#minecraft:tick` entry, with its own
-  budget of `max_command_sequence_length` commands, so a cut stops only the
-  rebuild: the module ticks, the Goggles and the menus run as usual.
+- **No size ceiling** (since 6.0.4). A rebuild used to run whole in one tick,
+  so at ~40 commands a node a network over ~1,600 nodes ran past the 65,536
+  commands a tick may run, was cut, and was tried again for ever. The job above
+  floods at most 512 nodes a tick, so any network is rebuilt; a 3,000-node line
+  takes about 15 ticks. Every job starts by removing `ra.tr.scope`,
+  `ra.tr.claimed`, `ra.tr.fresh`, `ra.tr.frontier`, `ra.tr.wave`, `ra.tr.job`
+  and `ra.tr.checked` from every marker and resetting `ra.tr.next`, since none
+  of them means anything between jobs. A wave cut short by the command limit
+  anyway goes back on the frontier the next tick. `transport/tick` is its own
+  `#minecraft:tick` entry, with its own budget of `max_command_sequence_length`
+  commands, so even a cut stops only the rebuild: the module ticks, the Goggles
+  and the menus run as usual.
 - **Held back.** A network in scope with a loaded node standing next to a chunk
   that is not loaded — or in one — may continue out of view. `rebuild/edge`
   tests the node's own position and its four horizontal sides with `execute if
@@ -338,7 +383,7 @@ A rebuild now works on a **scope**:
   size of what changed, not the number of pipes in the world.
 - **Two kept networks meeting** (a pipe laid between them) are found by
   `rebuild/meet` during the adoption flood. Both go on `pending` and the rebuild
-  goes round once more straight away; whichever is wholly in view is taken apart
+  starts the next job at once; whichever is wholly in view is taken apart
   and adopted by the other.
 - **Maximum network size** (since 6.0.4, `rebuild/NetCap.kt`). The rebuild reads
   the server setting `max_network_size` once (`#max_net`, default 10000, fail
@@ -353,7 +398,9 @@ A rebuild now works on a **scope**:
   `spread_kept` runs `meet` before claiming; `conflict_ids` adds every network
   touched, once each, onto `#cap_m` (the total of all merges asked for in this
   rebuild), and `meet_settle` either pends them all or, past the cap, refuses the
-  node and pends nothing. A refused node (`net_cap_refuse`) loses `ra.tr.node`,
+  node and pends nothing. Counting and refusing work on the shadow assignment; a
+  refused node gets `ra.tr.next` -1 during the flood (`net_cap_refuse`), and at the
+  commit (`net_cap_refuse_now`) loses `ra.tr.node`,
   gets `ra.tr.refused` and network 0, and the players within 16 blocks are told;
   the blocks that re-enrol nodes without `ra.tr.node` skip it, and `net/join`,
   `net/rejoin` and `net/leave` clear it. Not covered: nodes placed within 5 ticks

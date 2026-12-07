@@ -137,7 +137,7 @@ internal object Snapshot {
 	 * So the per-medium figures are carried too, as a list of {m,a} on the marker, and
 	 * ra.tr.carry is summed from them rather than read off `amount`. Summing it is what keeps the
 	 * total and the breakdown from disagreeing: whatever absorb puts back per medium is exactly
-	 * what accumulate adds to the total.
+	 * what the commit (rebuild/commit_net) adds to the total.
 	 */
 	private fun io.github.ayfri.kore.functions.Function.snapshotRead() {
 		// A network written before multi-medium has no breakdown to carry. Give it one first, with
@@ -173,7 +173,7 @@ internal object Snapshot {
 		//
 		// So the invariant is that `amount` is exactly the sum of `amounts`, and it is enforced by
 		// the only thing that can enforce it: a rebuild carries the breakdown and nothing else, and
-		// rebuild/accumulate sums the total back from what was carried. An amount with no breakdown
+		// the commit (rebuild/commit_net) sums the total back from what was carried. An amount with no breakdown
 		// is not contents, it is a bookkeeping error, and it goes.
 		raw("\$execute unless data storage ra:transport nets.n\$(id).media[0] run return 0")
 

@@ -40,9 +40,15 @@ import ra.lib.transport.TrTag
  *   first thing every tick, and on any difference stops the job (rebuild/job_lost) and asks for a
  *   new one. A chunk unloading under the job, or a marker coming back into view with the tags of
  *   an older job, is caught that way. It also stands in for testing the edge again at the commit:
- *   the edge phase proved every job network wholly loaded, and a node can only go out of view by
- *   changing the count. (The edge test itself costs ~7 commands a node, past what one tick may run
- *   for a network of 10,000.)
+ *   the edge phase proved every network taken in wholly loaded, and a node can only go out of view
+ *   by changing the count. (The edge test itself costs ~7 commands a node, past what one tick may
+ *   run for a network of 10,000.) As before 6.0.4, only the networks taken in are edge-tested:
+ *   nodes that had no network carry nothing, and a new network built from them at the edge of the
+ *   loaded area only meets what lies beyond once that loads and a later rebuild sees it.
+ *   Not caught: a job node unloading in the very tick a marker with an older job's tags loads
+ *   (equal counts). Stale tags only exist on markers that were out of view when a job ended, so
+ *   this needs two unrelated chunk events in one tick; the worst outcome is an old record left
+ *   beside the new ones, with its contents parked on an unloaded root, nothing deleted.
  * - **Watchdog** (#42, option A): a job that makes no progress (nodes tested, adopted or flooded,
  *   or a phase finished) for [WATCHDOG_TICKS] is stopped (rebuild/job_stall), its networks go back
  *   on `pending`, and admins are told once per load. It would take a tick cut short every time by

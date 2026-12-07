@@ -48,13 +48,13 @@ import ra.lib.redstone.SideReaders
  *
  * - Facing: placed like a dispenser (dir_type 3: the marker carries the facing and a rotation, so
  *   `^ ^ ^k` is the k-th block in front; the smooth quartz block itself has no facing).
- * - Track: the straight run of iron blocks (and redstone blocks: a lit one) leaving the front, at
+ * - Track: the straight run of iron blocks (and the one redstone block it lit) leaving the front, at
  *   most [MAX_STEPS]. Step k turns the k-th track block into a redstone block and the previous lit
  *   one back to iron: the pack's sensor output convention, one position per step. The track length
  *   is the step count; with no track at all, the `steps` property counts instead (Wrench), so a
  *   Sequencer used only for its analog output keeps working.
  * - Input: a rising edge on the back, the two sides or the bottom adds one to the step (1 .. steps,
- *   then back to 1).
+ *   then back to 1). Facing down or up, the bottom is the track or the reset: only the four sides step.
  * - Reset: a rising edge on the TOP (the bottom when facing up) sets the step to 0, nothing lit;
  *   while it stays on, the input is ignored.
  * - Second output: the step number as an analog level on every target block in the 3x3x3 cube
@@ -137,8 +137,12 @@ object Sequencer {
 			raw("return run function ${readSide(Side.UP).asId()}")
 		}
 		pack.define(trackLength) {
-			for (k in 1..MAX_STEPS)
-				raw("execute positioned ^ ^ ^$k unless block ~ ~ ~ minecraft:iron_block unless block ~ ~ ~ minecraft:redstone_block run return ${k - 1}")
+			// Iron blocks, and the redstone block this Sequencer lit (#seq.l): a redstone block placed by
+			// hand ends the track, since it could never be put out.
+			for (k in 1..MAX_STEPS) {
+				raw("execute positioned ^ ^ ^$k unless block ~ ~ ~ minecraft:iron_block unless score $L $T matches $k run return ${k - 1}")
+				raw("execute if score $L $T matches $k positioned ^ ^ ^$k unless block ~ ~ ~ minecraft:iron_block unless block ~ ~ ~ minecraft:redstone_block run return ${k - 1}")
+			}
 			raw("return $MAX_STEPS")
 		}
 		// Macros {lit}, run with entity @s data.status: only ever an integer 1-15 stored from a score.
@@ -221,6 +225,8 @@ object Sequencer {
 	 * property when there is no track. Also data.status.steps, for the Goggles. As the marker, at it.
 	 */
 	private fun Function.measure() {
+		raw("scoreboard players set $L $T 0")
+		raw("execute store result score $L $T run data get entity @s data.status.lit")
 		raw("execute store result score $TRACK $T run function ${trackLength.asId()}")
 		readStepsProperty()
 		raw("execute if score $TRACK $T matches 1.. run scoreboard players operation $S $T = $TRACK $T")
@@ -252,7 +258,6 @@ object Sequencer {
 		// The position to light: the step, when the track reaches it.
 		raw("scoreboard players set $NEW $T 0")
 		raw("execute if score $N $T matches 1.. if score $N $T <= $TRACK $T run scoreboard players operation $NEW $T = $N $T")
-		raw("execute store result score $L $T run data get entity @s data.status.lit")
 		raw("execute if score $L $T matches 1.. unless score $L $T = $NEW $T run function ${unlight.asId()} with entity @s data.status")
 		raw("execute store result entity @s data.status.lit int 1 run scoreboard players get $NEW $T")
 		raw("execute if score $NEW $T matches 1.. run function ${light.asId()} with entity @s data.status")

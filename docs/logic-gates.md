@@ -115,10 +115,12 @@ A chaser: each pulse lights the next block of a line of iron blocks in front of 
 - **Placing:** it faces you when placed, like a dispenser (looking up or down places it facing
   down or up). The face looking at you is its **front**. The Goggles show the facing.
 - **Track:** the straight line of iron blocks leaving the front, up to 15. It ends at the first
-  block that is not an iron block (or a lit redstone block). The number of blocks in the line is
+  block that is not an iron block (the one block the Sequencer lit counts too; a redstone block
+  you place yourself ends the line). The number of blocks in the line is
   the number of steps: build 5 iron blocks, get 5 steps. Lengthen or shorten the line at any time.
 - **Stepping:** each time redstone on the back, either side or the bottom turns **on**, the step
-  goes up by one: 1, 2, … up to the track length, then back to 1. On step k, the k-th track block
+  goes up by one: 1, 2, … up to the track length, then back to 1 (facing down or up, only the
+  four sides step: the bottom is the track or the reset). On step k, the k-th track block
   turns into a **redstone block** and the one lit before goes back to iron. Dust, a lamp, a
   piston or a note block next to block k fires on step k. The last block is the carry for
   chaining Sequencers.

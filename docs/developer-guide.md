@@ -185,6 +185,15 @@ networks the change concerns (see [Scoped rebuilds](#scoped-rebuilds)).
 Classes (`fluid`, `item`, `electric`) never merge, so an item pipe and a fluid
 pipe can share a block line without interacting.
 
+A node's neighbours are the node markers 1 block away: the flood, adoption and
+meetings find all six with one selector, `@e[type=marker,distance=0.5..1.1,...]`,
+then compare the class as a score (#42, D2). That relies on **every node marker
+sitting at its block's centre**, where a face neighbour is at distance 1 and the
+nearest diagonal one at 1.41. Placement (`ra_lib:placement/place`) summons every
+custom block's marker there, and older markers were centred by the 6.0.1
+migration. A block from another pack that calls `net/join` must centre its
+marker first (`execute align xyz positioned ~0.5 ~0.5 ~0.5 run tp @s ~ ~ ~`).
+
 #### Multi-medium networks
 
 A network holds **several media at once**. Everything below exists to keep one

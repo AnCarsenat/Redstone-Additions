@@ -50,7 +50,7 @@ cube.
 | Counter | Counts the times the input turns on; fires when the count reaches `target`. Top side resets | `target` (1–100000), `hold` | 10, off |
 | Edge Detector | A pulse of `pulse` ticks when the input turns on, off, or both | `mode` (`rising`, `falling`, `both`), `pulse` (ticks) | `rising`, 2 |
 | Signal Calculator | Maths on two signal levels: A from the sides and bottom, B from the top | `operation` | `add` |
-| Sequencer | Steps 1, 2, … `steps`, one step per input pulse; the step is its output level. Top side resets | `steps` (1–15) | 4 |
+| Sequencer | Lights the next iron block of the line in front of it on each pulse; the line's length is the step count. The step is also its analog level. Top side resets | `steps` (1–15, used without a line) | 4 |
 
 20 ticks = 1 second.
 
@@ -105,16 +105,34 @@ Shift + right-click with the Wrench steps through them in this order. Any other 
 
 ### Sequencer
 
-- **Stepping:** each time redstone on the bottom or any of the four sides turns **on**, the step
-  goes up by one: 1, 2, … up to `steps` (1–15, default 4), then back to 1.
-- **Reset:** redstone on the **top** sets the step to 0 (no output). While the top stays powered,
-  the input is ignored; the next pulse after it is step 1.
-- **Output:** the step number is the level on the target blocks around it, so a single dust line
-  carries the whole state. To act on one step, decode it: a Signal Calculator set to `equal`
-  with that level on its top, or a comparator in subtract mode. Iron blocks around it turn into
-  redstone blocks on the **last** step only, which is the carry for chaining Sequencers.
-- Shift + right-click with the Wrench adds one step (15 wraps to 2). The step is shown by the
-  Goggles and the Data Handler (read only).
+A chaser: each pulse lights the next block of a line of iron blocks in front of it.
+
+```
+ pulse ──> [SEQ] [Fe] [Fe] [RB] [Fe] [Fe]   step 3 of 5
+                   1    2    3    4    5
+```
+
+- **Placing:** it faces you when placed, like a dispenser (looking up or down places it facing
+  down or up). The face looking at you is its **front**. The Goggles show the facing.
+- **Track:** the straight line of iron blocks leaving the front, up to 15. It ends at the first
+  block that is not an iron block (or a lit redstone block). The number of blocks in the line is
+  the number of steps: build 5 iron blocks, get 5 steps. Lengthen or shorten the line at any time.
+- **Stepping:** each time redstone on the back, either side or the bottom turns **on**, the step
+  goes up by one: 1, 2, … up to the track length, then back to 1. On step k, the k-th track block
+  turns into a **redstone block** and the one lit before goes back to iron. Dust, a lamp, a
+  piston or a note block next to block k fires on step k. The last block is the carry for
+  chaining Sequencers.
+- **Reset:** redstone on the **top** (the bottom, for a Sequencer facing up) sets the step to 0
+  and puts the lit block out. While it stays powered, the input is ignored; the next pulse after
+  it is step 1.
+- **Analog output:** the step number is also the level on the target blocks in the 3×3×3 cube
+  around it, so a single dust line carries the whole state (decode it with a Signal Calculator
+  set to `equal`, or a comparator).
+- **No track:** with no iron block in front, it counts up to its `steps` property (1–15, default
+  4) instead, and only the target blocks show the step. Shift + right-click with the Wrench adds
+  one to `steps` (15 wraps to 2); it only matters while there is no track.
+- The Goggles show the step, the step count and the facing; the Data Handler shows the step
+  (read only).
 
 ### UNI Gate modes
 
@@ -171,5 +189,8 @@ repeater on one side keeps an AND gate off.
   operation typed into the Data Handler and a target block placed since. The add, subtract,
   max, min and invert results are one `/compute` each. A, B and the output are kept in
   `data.status` for the Goggles.
-- The Sequencer reads its sides as the Counter does and writes only on an edge; every 40 ticks it
-  rewrites its output once, for target blocks placed since.
+- The Sequencer reads four sides and its reset side as the Counter does, and writes only on an
+  edge: one scan of the track (at most 15 block tests), the analog fill and two `setblock`s.
+  Every 40 ticks it rewrites its output once, for target blocks placed and track blocks changed
+  since. The marker carries the facing (`ra.facing`, its rotation and `data.status.facing`), so
+  the k-th track block is `^ ^ ^k`; the lit position is kept in `data.status.lit`.

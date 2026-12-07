@@ -291,7 +291,7 @@ The number prompt shows an admin's bounds. What remains is only what keeps the g
 | 10,000,000 EU | Water Wheel `eu_per_block` | multiplied by the flowing blocks and the period in `/compute`, which cancels past 32 bits |
 | 4000 %, 128 blocks | a display's `scale` and `offset` | its placement maths runs in 1/10,000,000 block in 32-bit scores |
 | 100,000 blocks | other positions (Block Detector `target`) | the Data Handler's outline of the point is computed in a 32-bit score |
-| the list itself | Alarm `sound`, Doorbell `chime`, Randomizer `chance` (a percentage), Sequencer `steps` (a redstone level), Teleport Anchor strengths, Anchor Terminal favourites | there is nothing past the end |
+| the list itself | Alarm `sound`, Doorbell `chime`, Randomizer `chance` (a percentage), Sequencer `steps` (a redstone level; used without a track), Teleport Anchor strengths, Anchor Terminal favourites | there is nothing past the end |
 | 256 entries | other lists | each entry is walked by a recursive function |
 | 1 | cooldowns, delays, pulses, radii | the smallest value the block can work with |
 

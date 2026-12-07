@@ -94,6 +94,13 @@ object Tools {
 	object Wrench {
 		val initRegistry = ref(Ns.RA, "tools/wrench/init_registry")
 		val menuAction = ref(Ns.RA, "tools/wrench/menu_action")
+
+		/**
+		 * On a player: the stamp of the last multiblock report the wrench gave them; on a base marker:
+		 * the stamp of the last report about it; `#mb_stamp` holds the latest. A report's buttons
+		 * carry it, so an older report's buttons are refused.
+		 */
+		const val MB_STAMP = "ra.wr.mb"
 	}
 
 	object DataHandler {

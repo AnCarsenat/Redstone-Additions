@@ -45,7 +45,7 @@ object RockMetallicDrill {
 	 * fourth) coordinate table to keep in step.
 	 */
 	val SPEC = multiblockSpec(ID, "Rock Metallic Drill", "copper") {
-		hint = "Need: barrel in front of the base, iron bars under the barrel, smooth stone under the base"
+		hint = "A barrel in front of the base, iron bars under the barrel, smooth stone under the base."
 		block(0, 0, 0, "minecraft:waxed_copper_block")
 		block(0, 0, -1, "minecraft:barrel")
 		block(0, -1, -1, "minecraft:iron_bars")

@@ -179,9 +179,12 @@ internal object Closest {
 		}
 
 		// The ghosts just drawn expire GHOST_TICKS from now, by game time: a ghost whose chunk
-		// unloads keeps its deadline and goes the next time the tick runs.
+		// unloads keeps its deadline and goes at the next tick or the next show, whichever runs.
 		pack.define(arm) {
 			raw("execute store result score $NOW $T run time query gametime")
+			// Ghosts past their deadline anywhere loaded: ones whose chunk was unloaded while the
+			// tick ran come back expired, and the tick has stopped by then.
+			raw("execute as @e[type=minecraft:block_display,tag=$GHOST,tag=!$NEW] if score @s ${Obj.MB_TIMER} <= $NOW $T run kill @s")
 			raw("scoreboard players operation @e[type=minecraft:block_display,tag=$NEW] ${Obj.MB_TIMER} = $NOW $T")
 			raw("scoreboard players add @e[type=minecraft:block_display,tag=$NEW] ${Obj.MB_TIMER} $GHOST_TICKS")
 			raw("tag @e[type=minecraft:block_display,tag=$NEW] remove $NEW")

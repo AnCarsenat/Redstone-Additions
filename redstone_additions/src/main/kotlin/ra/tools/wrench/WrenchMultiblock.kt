@@ -218,7 +218,10 @@ object WrenchMultiblock {
 			raw("execute $cond if score $BTN $T matches 1 run function ${buttonStart(spec).asId()} with storage ra:wrench mb.${spec.id}")
 		}
 		raw("execute $none run data remove storage ra:wrench mbt")
-		raw("execute $none run return run data remove storage ra:wrench mb")
+		raw("execute $none run data remove storage ra:wrench mb")
+		// `return 0`, not `return run data remove ...`: the report must stop here even when there
+		// was nothing to remove.
+		raw("execute $none run return 0")
 
 		// The closest structure (or the target) and how far along it is.
 		val label = if (target) "Target" else "Closest"
@@ -226,12 +229,13 @@ object WrenchMultiblock {
 		raw("""tellraw $USER [{text:"  "},{nbt:"closest.hint",$CLOSEST,color:"gray"}]""")
 		raw("scoreboard players operation #wrm.c $T = $BTN_BASE $T")
 		raw("scoreboard players operation #wrm.c $T += $CODE $T")
-		raw("execute if score $BTN $T matches 1 store result storage ra:wrench mb.missing.code int 1 run scoreboard players get #wrm.c $T")
-		raw("execute if score $BTN $T matches 1 run function ${buttonMissing.asId()} with storage ra:wrench mb.missing")
+		// Unreachable with nothing built (returned above); gated anyway, a code of -1 is no button.
+		raw("execute if score $BTN $T matches 1 if score $CODE $T matches 1.. store result storage ra:wrench mb.missing.code int 1 run scoreboard players get #wrm.c $T")
+		raw("execute if score $BTN $T matches 1 if score $CODE $T matches 1.. run function ${buttonMissing.asId()} with storage ra:wrench mb.missing")
 		if (!target) {
 			for (spec in specs) {
 				val i = all.indexOf(spec)
-				val other = "if score $BTN $T matches 1 unless data storage ra:multiblock closest{id:\"${spec.id}\"}"
+				val other = "if score $BTN $T matches 1 if score $CODE $T matches 1.. unless data storage ra:multiblock closest{id:\"${spec.id}\"}"
 				raw("execute $other run scoreboard players set #wrm.c $T ${Closest.autoCode(i)}")
 				raw("execute $other run scoreboard players operation #wrm.c $T += $BTN_BASE $T")
 				raw("execute $other store result storage ra:wrench mb.${spec.id}.code int 1 run scoreboard players get #wrm.c $T")

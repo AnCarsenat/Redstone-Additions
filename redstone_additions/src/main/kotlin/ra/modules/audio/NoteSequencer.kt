@@ -57,7 +57,7 @@ import kotlin.math.pow
  * unpitched; a player head with its own sound (`custom_head`) is silent.
  *
  * COST. Idle: the side reads every stepping gate pays. An edge: one track scan (at most 60 block
- * tests) and, per note block of the slice, at most 25 + 27 state tests.
+ * tests) and, per note block of the slice, at most 25 + 32 state tests.
  */
 object NoteSequencer {
 	const val PHYSICAL = "minecraft:chiseled_quartz_block"
@@ -135,7 +135,8 @@ object NoteSequencer {
 		}
 		// Horizontal only: a 2x2 floor square has no meaning on a vertical track. As the new marker.
 		pack.define(orient) {
-			val placer = "@a[tag=${Tag.PLACER},limit=1]"
+			// The same player ra_lib:placement/place read the yaw of.
+			val placer = "@p[tag=${Tag.PLACER}]"
 			raw("scoreboard players set $F $T 3")
 			for ((f, yaw, _) in FACINGS) raw("execute if score $placer ${Obj.YAW} matches $yaw run scoreboard players set $F $T $f")
 			raw("scoreboard players operation @s ${Obj.FACING} = $F $T")

@@ -167,7 +167,7 @@ blocks instead of iron blocks.
 
 | Tool | Does |
 | --- | --- |
-| Goggles | The chord just played, the number of chords, the facing |
+| Goggles | The chord just played, the number of chords (counted when placed and on each pulse), the facing |
 | Data Handler | `step`, the chord just played (read only) |
 
 Server admins set the Alarm's interval and range and the Doorbell's range for new blocks on the
@@ -194,7 +194,7 @@ Server admins set the Alarm's interval and range and the Doorbell's range for ne
 Every tick, each Alarm, Doorbell and Jukebox Controller gets one block test (broken? powered?
 pressed?), nothing else while it is idle. A Note Sequencer reads its four input sides and its top,
 as a logic gate does; only a rising edge does more: one scan of the track (at most 60 block
-tests), then, per note block of the chord, its note and instrument (at most 52 state tests) and
+tests), then, per note block of the chord, its note and instrument (at most 57 state tests) and
 one `playsound`. The Alarm reads `redstone_lamp[lit=true]`, the
 Doorbell `polished_blackstone_button[powered=true]`, the controller
 `waxed_copper_bulb[powered=true]`: the vanilla block carries the answer, so no redstone is read

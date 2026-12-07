@@ -62,7 +62,8 @@ object BlastForge {
 	 * handles it, as it did before the structure was compiled.
 	 */
 	val SPEC = multiblockSpec(ID, "Blast Forge", "copper") {
-		hint = "Blast Forge: 3x3x3 nether bricks + blast furnace + 2 barrels (input) + 1 barrel (output)"
+		hint = "A 3x3x3 of nether bricks with the base in the middle of its back face: a blast furnace in front of the base, a barrel on each side of the furnace (inputs) and one in front of it (output)."
+		preview(BRICKS, "minecraft:nether_bricks")
 		block(FURNACE.x, FURNACE.y, FURNACE.z, "minecraft:blast_furnace")
 		blocks("minecraft:barrel", INPUT_1, INPUT_2, OUTPUT_1)
 		// Middle layer: the four corners around the furnace column.

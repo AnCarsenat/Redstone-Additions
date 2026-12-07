@@ -6,6 +6,20 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### Added
 
+- **Telling which multiblock you are building** (#78). When the Wrench cannot assemble a
+  structure, it now tells you which machine of the base's tier is closest, which way it faces and
+  how many of its blocks are in place (`Closest: Blast Forge, facing north, 19/26 blocks in
+  place.`), followed by that machine's own building hint. On a bare base it lists every machine the
+  tier can build. The message goes to you alone, whatever your chat notice setting.
+- **Ghost blocks** (#78). The Wrench's **[Show missing]** button, and one **[Show <machine>]**
+  button per other machine of the tier, mark every wrong or missing block with a small glowing
+  ghost of the block that goes there, for 30 seconds. A ghost disappears once its block is right;
+  all of them go when the machine assembles or the base is broken.
+- **Choosing what a base builds** (#78). Shift+right-click a Multiblock Base with the Wrench to
+  cycle its target: any structure (the default) or one machine of its tier. A base set to one
+  machine checks, counts and shows only that one.
+- **Goggles on an unassembled base** (#78) show `Closest: <machine> n/total`, or the target's
+  progress, updated as you build.
 - **Maximum network size** (#42). A server setting, *Max network size* on the new **Networks**
   page under Power & Fluids (`/function ra_settings:admin/networks/max_network_size_blocks/...`),
   caps how many blocks one pipe, wire or Item Pipe network may have: 10000 by default, 16 to
@@ -98,6 +112,11 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### For contributors
 
+- Multiblock specs: `preview(tag, block)` names the block a ghost draws for a block tag match
+  (required for every tag a spec uses); names and hints may not contain quotes; `any` is reserved.
+  The library generates `spec/<id>/count/<facing>`, `spec/closest/<tier>`, `spec/closest_info` and
+  the ghost functions (`MultiblockLib.Closest`, `MultiblockLib.Ghost`). The wrench's hard-coded
+  hint lists are gone; it uses each spec's `hint`. New objective `ra.wr.mb`.
 - **`choice(name, options, default)`** (#210): a property that is one of a fixed list of strings,
   edited with one button per option (`PropType.CHOICE`, code 10, schema keys `ch`, `chn`, `chb`;
   at most 12 options). **`item(name, tags = true)`** marks an item property whose block takes a

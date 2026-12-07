@@ -28,7 +28,8 @@ give function (`/function ra:tools/wrench/give`, `ra:tools/goggles/give`,
 | --- | --- |
 | Shift + right-click a block | Cycles its settings |
 | Shift + right-click a minecart with a Ram Upgrade | Takes the upgrade off and gives it back ([Railworks](railworks.md#ram-upgrade)) |
-| Right-click a Multiblock Base | Assembles the machine built around it ([Multiblocks](multiblocks.md)); on one already assembled it only says so |
+| Right-click a Multiblock Base | Assembles the machine built around it ([Multiblocks](multiblocks.md)); on one already assembled it only says so. If nothing assembles, it says which machine is closest and how many of its blocks are in place, with **[Show missing]** buttons that mark the missing blocks with ghost blocks for 30 seconds |
+| Shift+right-click a Multiblock Base | Cycles which machine the base builds: any, or one of its tier ([Choosing the machine](multiblocks.md#when-it-does-not-assemble)) |
 
 What Shift + right-click does depends on the block:
 
@@ -55,6 +56,7 @@ What Shift + right-click does depends on the block:
 | Gauge Bar | facing, direction, colour, track colour |
 | Item Hologram | spin, name, facing, direction, name colour |
 | Text Screen | facing, direction, colour |
+| Copper Multiblock Base | target (any / Blast Forge / Rock Metallic Drill) |
 
 ## Goggles
 

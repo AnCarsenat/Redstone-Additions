@@ -210,6 +210,8 @@ object WrenchMenu {
 		// The trigger value is the row index. The block is whichever one this player last opened a
 		// menu on, remembered as three scores -- see open_menu for why it is not a re-raycast.
 		pack.define(menuAction) {
+			// A multiblock report's [Show] button (WrenchMultiblock), far above any row number.
+			raw("execute if score @s ra.wrench matches 100000.. run return run function ${WrenchMultiblock.mbAction.asId()}")
 			raw("execute store result score #wr.act ${Obj.TEMP} run scoreboard players get @s ra.wrench")
 			scoreboard.players.remove(literal("#wr.act"), Obj.TEMP, 1)
 			scoreboard.players.set(self(), "ra.wrench", 0)

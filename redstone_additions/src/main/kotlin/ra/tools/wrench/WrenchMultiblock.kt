@@ -243,6 +243,7 @@ object WrenchMultiblock {
 			raw("""tellraw $USER [{text:"  This base builds only this structure. Shift+right-click it with the Wrench to change that.",color:"dark_gray"}]""")
 		}
 		raw("data remove storage ra:wrench mb")
+		raw("data remove storage ra:wrench mbt")
 		raw("return 0")
 	}
 

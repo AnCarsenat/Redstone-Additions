@@ -73,6 +73,8 @@ object Wrench {
 	/** RMB, not sneaking: toggle wireless blocks, or assemble/toggle multiblocks. As the player. */
 	private fun Function.rmb() {
 		data(Storage.TEMP) { remove("wrench_found") }
+		// A multiblock report goes to this player alone (WrenchMultiblock).
+		tag(self()) { add("ra.wrench_user") }
 		// A toggle's readout (a Book Printer giving its Schematic back) goes to WRENCH_READOUT too.
 		tagReadoutHearers()
 		raycast("wrench_found", foundBlock)
@@ -85,6 +87,7 @@ object Wrench {
 
 		raw("""execute unless data storage ra:temp wrench_found run tellraw @s [{text:"[Wrench] ",color:"gold"},{text:"No custom block or multiblock found nearby.",color:"gray"}]""")
 		data(Storage.TEMP) { remove("wrench_found") }
+		tag(allPlayers()) { remove("ra.wrench_user") }
 		tag(allPlayers()) { remove(WRENCH_HEAR_TAG) }
 	}
 

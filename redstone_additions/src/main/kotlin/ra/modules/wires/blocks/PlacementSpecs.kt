@@ -57,6 +57,12 @@ internal val SPECS: List<Pair<String, String>> = listOf(
 	"network_gauge" to """{block:"minecraft:target",marker:"network_gauge",dir:3,readout:1b}""",
 	"usage_meter" to """{block:"minecraft:target",marker:"usage_meter",dir:3,readout:1b,props:{mode:"consumed",every:${ra.modules.wires.blocks.usage_meter.UsageMeter.DEFAULT_EVERY},total:0}}""",
 
+	// Signal networks (signal/Signal.kt): all three are nodes of the `signal` class, holding
+	// nothing. `signal` tags the marker ra.wires.signal_node, which a Signal Cable links to.
+	"signal_cable" to """{block:"minecraft:conduit[waterlogged=false]",marker:"signal_cable",signal:1b,net:"signal",capacity:0}""",
+	"signal_writer" to """{block:"${ra.modules.wires.signal.SignalNetwork.WRITER_BLOCK}",marker:"signal_writer",signal:1b,net:"signal",capacity:0,props:{duration:${ra.modules.wires.signal.SignalNetwork.DEFAULT_DURATION}}}""",
+	"signal_reader" to """{block:"minecraft:target",marker:"signal_reader",signal:1b,net:"signal",capacity:0}""",
+
 	// Machines on the once-a-second clock (ra_wires:machine): `clocked` tags the marker for it.
 	"tesla_coil" to """{block:"minecraft:waxed_lightning_rod",marker:"tesla_coil",electric:1b,net:"electric",capacity:0,clocked:1b,props:{radius:${ra.modules.wires.blocks.tesla_coil.TeslaCoil.DEFAULT_RADIUS},damage:${ra.modules.wires.blocks.tesla_coil.TeslaCoil.DEFAULT_DAMAGE},eu_per_zap:${ra.modules.wires.blocks.tesla_coil.TeslaCoil.DEFAULT_EU}}}""",
 	"air_charger" to """{block:"${ra.modules.wires.blocks.air_charger.AirCharger.BLOCK}",marker:"air_charger",fluid:1b,net:"fluid",capacity:1000,clocked:1b}""",

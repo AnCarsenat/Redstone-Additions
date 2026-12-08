@@ -153,6 +153,17 @@ object WiresBlocks : PackPart {
 		WiresItem(item("air_charger", "Air Charger", "minecraft:waxed_weathered_copper_grate", "minecraft:waxed_weathered_copper_grate"),
 			lore = listOf("Stand on it to fill an Air Tank" to "gray", "from its gas network's oxygen" to "gray"),
 			recipe = WiresRecipe(listOf("IPI", "CBC", "IRI"), listOf("I" to Items.IRON_INGOT, "P" to Items.HEAVY_WEIGHTED_PRESSURE_PLATE, "C" to Items.COPPER_INGOT, "B" to Items.GLASS_BOTTLE, "R" to Items.REDSTONE), Items.HEAVY_WEIGHTED_PRESSURE_PLATE, Criterion.INGREDIENT)),
+		// Signal networks (#47). The cable is a wire with redstone in it; the Writer is built round a
+		// repeater (it takes a signal in), the Reader round a comparator and a target (it gives one out).
+		WiresItem(item("signal_cable", "Signal Cable", "minecraft:red_candle", "minecraft:conduit"),
+			lore = listOf("Carries a redstone signal" to "gray", "any distance, without fading" to "gray"),
+			recipe = WiresRecipe(listOf("CRC"), listOf("C" to Items.COPPER_INGOT, "R" to Items.REDSTONE), Items.REDSTONE, Criterion.INGREDIENT, count = 8)),
+		WiresItem(item("signal_writer", "Signal Writer", "minecraft:repeater", ra.modules.wires.signal.SignalNetwork.WRITER_BLOCK),
+			lore = listOf("Puts the redstone level reaching it" to "gray", "on its signal network" to "gray"),
+			recipe = WiresRecipe(listOf("CRC", "CKC", "CCC"), listOf("C" to Items.COPPER_INGOT, "R" to Items.REDSTONE, "K" to Items.REPEATER), Items.REPEATER, Criterion.INGREDIENT)),
+		WiresItem(item("signal_reader", "Signal Reader", "minecraft:target", "minecraft:target"),
+			lore = listOf("Gives out its signal network's" to "gray", "level as redstone" to "gray"),
+			recipe = WiresRecipe(listOf("CRC", "CKC", "CTC"), listOf("C" to Items.COPPER_INGOT, "R" to Items.REDSTONE, "K" to Items.COMPARATOR, "T" to Items.TARGET), Items.COMPARATOR, Criterion.INGREDIENT)),
 	)
 
 	/** Goggles readouts, in the order `ra:tools/goggles/draw_block` listed the module's markers. */
@@ -162,6 +173,7 @@ object WiresBlocks : PackPart {
 		"electric_consumer", "electric_switch", "solar_panel", "battery", "creative_eu",
 		"creative_fluid", "electric_furnace", "industrial_light", "electric_breaker", "network_gauge", "usage_meter",
 		"tesla_coil", "spout", "water_wheel", "air_charger",
+		"signal_cable", "signal_writer", "signal_reader",
 	)
 
 	private fun loreNbt(lore: List<Pair<String, String>>) = NbtList(lore.map { (text, color) ->

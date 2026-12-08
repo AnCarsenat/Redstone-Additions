@@ -169,6 +169,8 @@ object Transport {
 					this["fluid"] = 1
 					this["item"] = 2
 					this["electric"] = 3
+					// Signal Cables, Writers and Readers (ra_wires signal/): no contents, capacity 0.
+					this["signal"] = 4
 				})
 			}
 		}

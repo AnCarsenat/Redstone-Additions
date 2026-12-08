@@ -1,9 +1,11 @@
 package ra.modules.wires.diving
 
 import io.github.ayfri.kore.arguments.components.data.EquipmentSlot
+import io.github.ayfri.kore.arguments.maths.Vec3f
 import io.github.ayfri.kore.commands.AttributeModifierOperation
 import io.github.ayfri.kore.features.enchantments.description
 import io.github.ayfri.kore.features.enchantments.effects
+import io.github.ayfri.kore.features.enchantments.effects.builders.applyImpulse
 import io.github.ayfri.kore.features.enchantments.effects.builders.attribute
 import io.github.ayfri.kore.features.enchantments.effects.entity.amount
 import io.github.ayfri.kore.features.enchantments.effects.entity.requirements
@@ -13,8 +15,12 @@ import io.github.ayfri.kore.features.enchantments.maxCost
 import io.github.ayfri.kore.features.enchantments.minCost
 import io.github.ayfri.kore.features.enchantments.slots
 import io.github.ayfri.kore.features.enchantments.supportedItems
+import io.github.ayfri.kore.features.enchantments.tick
+import io.github.ayfri.kore.features.enchantments.values.constantLevelBased
 import io.github.ayfri.kore.features.predicates.conditions.entityProperties
 import io.github.ayfri.kore.features.predicates.sub.flags
+import io.github.ayfri.kore.features.predicates.sub.movement
+import io.github.ayfri.kore.features.predicates.sub.y
 import io.github.ayfri.kore.features.recipes.types.RecipeCategory
 import io.github.ayfri.kore.features.recipes.types.key
 import io.github.ayfri.kore.features.recipes.types.pattern
@@ -74,8 +80,21 @@ object DivingItems : PackPart {
 	/** Iron boots' armour, and walking pace on the bottom. */
 	private const val BOOTS_MODS = """[{type:"minecraft:armor",amount:2.0d,operation:"add_value",id:"minecraft:armor.boots",slot:"feet"},{type:"minecraft:water_movement_efficiency",amount:1.0d,operation:"add_value",id:"ra_wires:heavy_boots",slot:"feet"}]"""
 
-	/** Gravity x4 in water: you sink at about 2 blocks a second, and still swim up when you jump. */
-	private const val HEAVY_GRAVITY = 3f
+	/**
+	 * Gravity x10 in water. The game takes gravity / 16 off the wearer's rise each tick in water
+	 * and holding jump adds 0.04: with gravity 0.8 that is 0.05 against 0.04, so jumping only
+	 * slows the sinking (about 0.8 blocks a second instead of 4). Climbing out at a ledge still
+	 * works: that push is 0.3 every tick the wearer walks into the ledge.
+	 */
+	private const val HEAVY_GRAVITY = 9f
+
+	/**
+	 * Sprint-swimming ignores gravity, so a swimmer who looks up would rise. Each tick a swimmer
+	 * is going up, this pushes them down by 0.1 x (cos pitch + sin pitch) blocks/tick: at least
+	 * 0.1 for any look from level to straight up, more than swimming (about 0.06) plus a jump
+	 * (0.04) can add. They can still swim along the bottom or dive.
+	 */
+	private const val SWIM_PUSH_DOWN = 0.1f
 
 	val airTank = ItemSpec.fromSnbt(
 		"minecraft:iron_chestplate",
@@ -123,6 +142,18 @@ object DivingItems : PackPart {
 					) {
 						amount(HEAVY_GRAVITY)
 						requirements { entityProperties { flags { isInWater = true } } }
+					}
+				}
+				// Local ^up and ^forward, both backwards, then only the world Y kept: a push down
+				// for any look between level and straight up (see SWIM_PUSH_DOWN).
+				tick {
+					applyImpulse(coordinateScale = Vec3f(0f, 1f, 0f), direction = Vec3f(0f, -1f, -1f), magnitude = constantLevelBased(SWIM_PUSH_DOWN)) {
+						requirements {
+							entityProperties {
+								flags { isSwimming = true }
+								movement { y(0.5, 1000) }
+							}
+						}
 					}
 				}
 			}

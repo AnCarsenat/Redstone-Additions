@@ -225,8 +225,9 @@ full in 15 seconds and takes 9000 mL. A step is all or nothing: a network holdin
 whole step gives none. Only oxygen fills a tank. The Goggles show `charging`, `full`, `idle`
 (nobody on it wearing a tank), `no_oxygen` or `no_network`.
 
-**Heavy Boots** (iron boots' armour) make you sink in water, about four times faster than
-without, and walk on the bottom at your usual pace; jumping still swims you up. On land they are
+**Heavy Boots** (iron boots' armour) make you sink in water, about 4 blocks a second, and walk
+on the bottom at your usual pace. Jumping only slows the sinking, and sprint-swimming cannot take
+you up (you can still swim along the bottom or dive). To get out, walk into a ledge or use a ladder. On land they are
 ordinary boots. Their weight is the boots' own enchantment, **Heavy**, so it goes where the
 enchantment goes (an anvil or the Disenchanter can move it to other iron boots).
 
@@ -542,9 +543,10 @@ you extend it.
   `ra_wires:diving/write` rewrites the tank (custom data, lore, and the modifiers, without the
   breath once it reaches 0). The Air Charger serves the nearest player standing on it, one per
   second. The Heavy Boots carry `water_movement_efficiency` +1 and the enchantment
-  `ra_wires:heavy`, whose `location_changed` effect adds `gravity` x4
+  `ra_wires:heavy`, whose `location_changed` effect adds `gravity` x10
   (`ra_wires:heavy_boots_gravity`) while the wearer is in water; the game removes it when they
-  leave. Neither item runs a function.
+  leave. Its `tick` effect gives a swimmer who is rising (vertical speed above 0.5 blocks a
+  second) an `apply_impulse` down of at least 0.1 blocks a tick. Neither item runs a function.
 - **Water Wheel** (`ra_wires:blocks/water_wheel/*`): property `eu_per_block` (1–1000, admin
   only); status `data.status.wheel`, `water`, `output` (EU/t), `accepted`. The marker's facing
   (placed with dir 3) is the axle: north or south turns the wheel in the X-Y plane, anything else

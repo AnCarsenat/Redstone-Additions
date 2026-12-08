@@ -44,6 +44,10 @@
 
 ### Changed
 
+- **Analog Receiver** (#229): it is now a locked barrel, so a **comparator** reads the channel's
+  level from it directly (target blocks and iron blocks around it still work). It cannot be
+  opened, and a hopper placed where it could take from it breaks off. Receivers already placed
+  become barrels when the world loads.
 - **Wire** (#227): drawn a little thicker, so the conduit it is built on no longer shows through
   it. Wires already placed are redrawn when the world loads.
 - **Networks of any size are rebuilt** (#42). A rebuild used to run whole in one tick, so a

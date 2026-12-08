@@ -31,6 +31,9 @@ import ra.modules.wires.common.Common
 import ra.modules.wires.common.SIGNAL
 import ra.modules.wires.common.conduitCore
 import ra.modules.wires.common.conduitLinks
+import ra.core.Obj
+import ra.lib.redstone.Side
+import kotlin.math.sqrt
 
 /**
  * Signal networks (#47): redstone signals carried over any distance, without decay.
@@ -63,6 +66,14 @@ import ra.modules.wires.common.conduitLinks
  * TIME. The expiry is compared as `until - now`, never `until <= now`: the scoreboard wraps at
  * 2^31, so with an admin's huge duration in an old world `until` may wrap negative while the
  * difference stays right.
+ *
+ * DIRECTION (#227). The Writer and the Reader are placed facing the player, like a dispenser, and
+ * the face that looks at the player is their redstone face: the Writer reads redstone there only
+ * (`ra_lib:redstone/side` on that one side), and the Reader's arrows point out of it. The marker
+ * carries the facing (`ra.facing`, 0-5 in ra_lib:placement's order, and `data.status.facing`).
+ * Their look ([drawDirection]): a red plate on the redstone face and an arrow on each of the four
+ * faces around it, pointing the way the signal goes (into the block for a Writer, out of it for a
+ * Reader). The arrows are item displays of `minecraft:arrow`, turned by a matrix worked out here.
  *
  * OUTPUT. The Reader is a target block, like the Network Gauge: its `power` state is the level it
  * gives every neighbour, so dust beside it carries exactly that level and a comparator reads it.
@@ -112,6 +123,20 @@ object SignalNetwork : PackPart {
 	private val writerBreak = ref(Ns.WIRES, "blocks/$WRITER/on_break")
 	private val readerBreak = ref(Ns.WIRES, "blocks/$READER/on_break")
 
+	/** Tag on the Writer's and Reader's direction displays. */
+	const val DIR_DISPLAY = "ra.wires.signal_dir"
+
+	/** ra_lib:placement's facing order, with each one's unit vector. */
+	private val FACINGS = listOf(
+		"down" to intArrayOf(0, -1, 0), "up" to intArrayOf(0, 1, 0),
+		"north" to intArrayOf(0, 0, -1), "south" to intArrayOf(0, 0, 1),
+		"west" to intArrayOf(-1, 0, 0), "east" to intArrayOf(1, 0, 0),
+	)
+
+	private val writerInput = ref(Ns.WIRES, "blocks/$WRITER/input")
+	private fun drawFn(id: String, facing: String) = ref(Ns.WIRES, "blocks/$id/draw_$facing")
+	private fun drawAny(id: String) = ref(Ns.WIRES, "blocks/$id/draw")
+
 	private fun sel(id: String, extra: String = "") = "@e[type=marker,tag=ra.custom_block.$id$extra]"
 	private val liveWriter = sel(WRITER, ",scores={$LVL=1..},limit=1")
 	private val litReader = sel(READER, ",scores={$LVL=1..},limit=1")
@@ -138,6 +163,9 @@ object SignalNetwork : PackPart {
 			executeRun("as ${sel(CABLE)} at @s unless block ~ ~ ~ conduit", cableBreak)
 			executeRun("as ${sel(WRITER)} at @s unless block ~ ~ ~ $WRITER_BLOCK", writerBreak)
 			executeRun("as ${sel(READER)} at @s unless block ~ ~ ~ minecraft:target", readerBreak)
+			// The direction look, drawn the first tick a Writer or Reader has none (placement, a /kill).
+			for (id in listOf(WRITER, READER))
+				executeRun("as ${sel(id)} at @s unless entity @e[type=item_display,tag=$DIR_DISPLAY,distance=..0.7,limit=1]", drawAny(id))
 
 			raw("execute unless entity ${sel(WRITER, ",limit=1")} unless entity $litReader run return 0")
 			raw("execute store result score #sig.now $T run time query gametime")
@@ -148,7 +176,7 @@ object SignalNetwork : PackPart {
 
 		// As a Writer, at it: write while the input is on, then expire.
 		pack.define(write) {
-			raw("execute store result score #sig.in $T run function ${RaLib.Redstone.any.asId()}")
+			raw("execute store result score #sig.in $T run function ${writerInput.asId()}")
 			raw("execute if score #sig.in $T matches 1.. run function ${writeOn.asId()}")
 			raw("scoreboard players operation #sig.left $T = @s $UNTIL")
 			raw("scoreboard players operation #sig.left $T -= #sig.now $T")
@@ -157,12 +185,31 @@ object SignalNetwork : PackPart {
 
 		// As a Writer with an input: its level (detect reads 16 for a block of redstone) and a new expiry.
 		pack.define(writeOn) {
-			function(RaLib.Redstone.detect)
-			raw("scoreboard players operation @s $LVL = @s ra.power")
+			raw("scoreboard players operation @s $LVL = #sig.in $T")
 			raw("execute if score @s $LVL matches 16.. run scoreboard players set @s $LVL 15")
 			readCappedProperty("duration", default = DEFAULT_DURATION, min = 1, adminMax = Admin.NUMBER_CAP)
 			raw("scoreboard players operation @s $UNTIL = #sig.now $T")
 			raw("scoreboard players operation @s $UNTIL += #prop ra.temp")
+		}
+
+		// As a Writer: the level reaching its redstone face (16 for a block of redstone), 0 for none.
+		pack.define(writerInput) {
+			FACINGS.forEachIndexed { i, (name, _) ->
+				val side = Side.valueOf(name.uppercase())
+				raw("execute if score @s ${Obj.FACING} matches $i run return run function ${RaLib.Redstone.side.asId()} ${side.args().toSnbt()}")
+			}
+			raw("return 0")
+		}
+
+		for (id in listOf(WRITER, READER)) {
+			val inward = id == WRITER
+			val plate = if (inward) "minecraft:redstone_block" else "minecraft:redstone_lamp"
+			FACINGS.forEach { (name, f) -> pack.define(drawFn(id, name)) { drawDirection(f, inward, plate) } }
+			pack.define(drawAny(id)) {
+				raw("kill @e[type=item_display,tag=$DIR_DISPLAY,distance=..0.7]")
+				raw("kill @e[type=block_display,tag=$DIR_DISPLAY,distance=..0.7]")
+				FACINGS.forEachIndexed { i, (name, _) -> raw("execute if score @s ${Obj.FACING} matches $i run return run function ${drawFn(id, name).asId()}") }
+			}
 		}
 
 		pack.define(update) {
@@ -219,6 +266,7 @@ object SignalNetwork : PackPart {
 		pack.define(readerGoggles) {
 			gogglesHeader("Signal Reader", nameY = 1.0)
 			networkStatus()
+			dataLine("facing", "Output face: ", "gray", y = 0.4)
 			dataLine("level", "Output: ", "red", y = 0.8)
 			dataLine("network", "Network: ", "aqua", y = 0.6)
 		}
@@ -238,6 +286,7 @@ object SignalNetwork : PackPart {
 			dataLine("left", "Left: ", "gray", y = 0.7, suffix = " ticks")
 			propLine("duration", "Duration: ", "aqua", y = 0.6, suffix = " ticks")
 			dataLine("network", "Network: ", "aqua", y = 0.4)
+			dataLine("facing", "Input face: ", "gray", y = 0.3)
 		}
 
 		pack.define(cableBreak) {
@@ -247,16 +296,64 @@ object SignalNetwork : PackPart {
 			dropItem(CABLE)
 		}
 		pack.define(writerBreak) {
+			killDirection()
 			leaveAndRedraw()
 			killVanillaDrop(WRITER_BLOCK)
 			dropItem(WRITER)
 		}
 		pack.define(readerBreak) {
+			killDirection()
 			leaveAndRedraw()
 			killVanillaDrop("minecraft:target")
 			dropItem(READER)
 		}
 	}
+
+	private fun Function.killDirection() {
+		raw("kill @e[type=item_display,tag=$DIR_DISPLAY,distance=..0.7]")
+		raw("kill @e[type=block_display,tag=$DIR_DISPLAY,distance=..0.7]")
+	}
+
+	private fun fmt(v: Double): String {
+		val r = Math.round(v * 10000) / 10000.0
+		return (if (r == 0.0) "0" else r.toString()) + "f"
+	}
+
+	/**
+	 * The look of a Writer or Reader facing [f], at the block centre: a [plate] on the redstone face,
+	 * and on each of the four faces around it a flat arrow pointing along the face, into the block
+	 * ([inward], a Writer) or out of it (a Reader).
+	 *
+	 * The arrow item's picture points up and right, along (1,1)/sqrt 2 in the display's XY plane, and
+	 * the picture faces +Z. A rotation R takes that diagonal to the signal's direction d, the other
+	 * diagonal (-1,1)/sqrt 2 to w = n x d, and +Z to the face normal n; scaled by [ARROW_SCALE] and
+	 * moved out onto the face, it is the display's transformation as a row-major 4x4 matrix.
+	 */
+	private fun Function.drawDirection(f: IntArray, inward: Boolean, plate: String) {
+		val d = DoubleArray(3) { (if (inward) -f[it] else f[it]).toDouble() }
+		// The plate: 0.5 x 0.5, 0.03 thick, just outside the redstone face.
+		val tr = DoubleArray(3) { if (f[it] == 0) -0.25 else if (f[it] > 0) 0.5 else -0.53 }
+		val sc = DoubleArray(3) { if (f[it] == 0) 0.5 else 0.03 }
+		raw("execute align xyz positioned ~0.5 ~0.5 ~0.5 run summon block_display ~ ~ ~ {Tags:[\"ra\",\"$DIR_DISPLAY\"],block_state:{id:\"$plate\"}," +
+			"transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[${tr.joinToString(",") { fmt(it) }}],scale:[${sc.joinToString(",") { fmt(it) }}]}}")
+		val k = 1 / sqrt(2.0)
+		val u = doubleArrayOf(k, k, 0.0)
+		val v = doubleArrayOf(-k, k, 0.0)
+		val z = doubleArrayOf(0.0, 0.0, 1.0)
+		for (axis in 0..2) for (sign in intArrayOf(1, -1)) {
+			if (f[axis] != 0) continue
+			val n = DoubleArray(3) { if (it == axis) sign.toDouble() else 0.0 }
+			val w = doubleArrayOf(n[1] * d[2] - n[2] * d[1], n[2] * d[0] - n[0] * d[2], n[0] * d[1] - n[1] * d[0])
+			// R = [d w n] * [u v z]^T, then scaled, then moved 0.51 out along n.
+			val m = Array(3) { r -> DoubleArray(3) { c -> (d[r] * u[c] + w[r] * v[c] + n[r] * z[c]) * ARROW_SCALE } }
+			val t = DoubleArray(3) { n[it] * 0.51 }
+			val rows = (0..2).flatMap { r -> listOf(m[r][0], m[r][1], m[r][2], t[r]) } + listOf(0.0, 0.0, 0.0, 1.0)
+			raw("execute align xyz positioned ~0.5 ~0.5 ~0.5 run summon item_display ~ ~ ~ {Tags:[\"ra\",\"$DIR_DISPLAY\"],item:{id:\"minecraft:arrow\",count:1}," +
+				"transformation:[${rows.joinToString(",") { fmt(it) }}]}")
+		}
+	}
+
+	private const val ARROW_SCALE = 0.5
 
 	/** As a cable or Reader: `data.status.network` and `level`, the network's level now. */
 	private fun Function.networkStatus() {

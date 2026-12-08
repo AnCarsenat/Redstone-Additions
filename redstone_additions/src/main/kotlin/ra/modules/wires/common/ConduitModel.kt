@@ -14,9 +14,12 @@ import java.math.BigDecimal
 data class ConduitModel(val display: String, val node: String, val block: String, val half: String)
 
 val PIPE = ConduitModel("ra.wires.pipe_display", "ra.wires.fluid_node", "copper_block", "0.28")
-val WIRE = ConduitModel("ra.wires.wire_display", "ra.wires.electric_node", "orange_concrete", "0.13")
-/** The Signal Cable: thinner still, in redstone, linked to every signal block beside it. */
-val SIGNAL = ConduitModel("ra.wires.signal_display", "ra.wires.signal_node", "redstone_block", "0.09")
+val WIRE = ConduitModel("ra.wires.wire_display", "ra.wires.electric_node", "orange_concrete", "0.22")
+/**
+ * The Signal Cable: a little thinner than the Wire, in redstone, linked to every signal block beside
+ * it. Both are wider than the conduit block under them (0.375), so the conduit never shows through.
+ */
+val SIGNAL = ConduitModel("ra.wires.signal_display", "ra.wires.signal_node", "redstone_block", "0.2")
 
 /** A neighbour direction: where it is, the way back, and which axis (0 x, 1 y, 2 z) it lies on. */
 data class Side(val offset: String, val back: String, val axis: Int, val positive: Boolean)

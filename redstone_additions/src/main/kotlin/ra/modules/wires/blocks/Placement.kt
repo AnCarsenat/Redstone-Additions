@@ -99,6 +99,8 @@ object Placement : PackPart {
 			raw("execute if data storage ra:wires spec.electric run tag @s add ra.wires.electric_node")
 			// The signal blocks: what a Signal Cable draws a link to.
 			raw("execute if data storage ra:wires spec.signal run tag @s add ra.wires.signal_node")
+			// The Writer and the Reader: which face is their redstone face, for the Goggles.
+			raw("execute if data storage ra:wires spec{signal:1b,dir:3} run data modify entity @s data.status.facing set from storage ra:temp facing_name")
 			// A bridge is deliberately not a node: ra_wires:bridge/tick reaches into the
 			// networks on either side of it instead of joining one.
 			raw("execute if data storage ra:wires spec.bridge run tag @s add ra.wires.bridge")

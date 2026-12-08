@@ -83,7 +83,6 @@ what the pack actually contains rather than what someone remembered to add.
 | [Item Mover](#interactive-machines) | [Interactive Machines](interactive-machines.md) | Crafting table |
 | [Item Pipe](#interactive-machines) | [Interactive Machines](interactive-machines.md) | Crafting table |
 | [Item Pipe Splitter](#automation) | [Automation](automation.md) | Crafting table |
-| [Jukebox Controller](#audio) | [Audio](audio.md) | Crafting table |
 | [Keypad](#security) | [Security](security.md) | Crafting table |
 | [Lift Kit](#jetpacks) | [Jetpacks](jetpacks.md) | Crafting table |
 | [Light Sensor](#sensors) | [Sensors](sensors.md) | Crafting table |
@@ -101,7 +100,6 @@ what the pack actually contains rather than what someone remembered to add.
 | [Nether Generator](#infinite-generators) | [Infinite Generators](infinite-generators.md) | Crafting table, shapeless |
 | [Netherite Multiblock Base](#multiblocks) | [Multiblocks](multiblocks.md) | Crafting table |
 | [Network Gauge](#transport-networks) | [Transport Networks](transport-networks.md) | Crafting table |
-| [Note Sequencer](#audio) | [Audio](audio.md) | Crafting table |
 | [Overstar](#not-crafted-won-on-an-enchanting-table) | [Ender Links](ender-links.md) | Enchanting table |
 | [Pager](#wireless-redstone) | [Wireless Redstone](wireless-redstone.md) | Crafting table |
 | [Pattern](#automation) | [Automation](automation.md) | Crafting table |
@@ -114,7 +112,6 @@ what the pack actually contains rather than what someone remembered to add.
 | [Redstone Remote](#wireless-redstone) | [Wireless Redstone](wireless-redstone.md) | Crafting table |
 | [Route Rail](#railworks) | [Railworks](railworks.md) | Crafting table |
 | [Scorch Kit](#jetpacks) | [Jetpacks](jetpacks.md) | Crafting table |
-| [Sequencer](#logic-gates) | [Logic Gates](logic-gates.md) | Crafting table |
 | [Shortener](#logic-gates) | [Logic Gates](logic-gates.md) | Crafting table |
 | [Signal Cable](#transport-networks) | [Transport Networks](transport-networks.md) | Crafting table |
 | [Signal Calculator](#logic-gates) | [Logic Gates](logic-gates.md) | Crafting table |
@@ -150,8 +147,6 @@ Module page: [Audio](audio.md) — give everything: `/function ra_audio:items/gi
 | ---- | ------ | ------- | ------------ |
 | **Alarm** | ![Alarm recipe](images/recipes/ra_audio/alarm.png){ width="220" } | Crafting table | `ra_audio:alarm` |
 | **Doorbell** | ![Doorbell recipe](images/recipes/ra_audio/doorbell.png){ width="220" } | Crafting table | `ra_audio:doorbell` |
-| **Jukebox Controller** | ![Jukebox Controller recipe](images/recipes/ra_audio/jukebox_controller.png){ width="220" } | Crafting table | `ra_audio:jukebox_controller` |
-| **Note Sequencer** | ![Note Sequencer recipe](images/recipes/ra_audio/note_sequencer.png){ width="220" } | Crafting table | `ra_audio:note_sequencer` |
 
 ## Automation
 
@@ -273,7 +268,6 @@ Module page: [Logic Gates](logic-gates.md) — give everything: `/function ra_ga
 | **Edge Detector** | ![Edge Detector recipe](images/recipes/ra_gates/edge_detector.png){ width="220" } | Crafting table | `ra_gates:edge_detector` |
 | **Extender** | ![Extender recipe](images/recipes/ra_gates/extender.png){ width="220" } | Crafting table | `ra_gates:extender` |
 | **Randomizer** | ![Randomizer recipe](images/recipes/ra_gates/randomizer.png){ width="220" } | Crafting table | `ra_gates:randomizer` |
-| **Sequencer** | ![Sequencer recipe](images/recipes/ra_gates/sequencer.png){ width="220" } | Crafting table | `ra_gates:sequencer` |
 | **Shortener** | ![Shortener recipe](images/recipes/ra_gates/shortener.png){ width="220" } | Crafting table | `ra_gates:shortener` |
 | **Signal Calculator** | ![Signal Calculator recipe](images/recipes/ra_gates/signal_calculator.png){ width="220" } | Crafting table | `ra_gates:signal_calculator` |
 | **UNI Gate** | ![UNI Gate recipe](images/recipes/ra_gates/uni_gate.png){ width="220" } | Crafting table | `ra_gates:uni_gate` |

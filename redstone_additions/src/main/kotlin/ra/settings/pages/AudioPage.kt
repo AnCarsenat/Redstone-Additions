@@ -14,7 +14,5 @@ val AudioPage = Page(
 	) + blocks(
 		"alarm" to "Alarm",
 		"doorbell" to "Doorbell",
-		"jukebox_controller" to "Jukebox Controller",
-		"note_sequencer" to "Note Sequencer",
 	),
 )

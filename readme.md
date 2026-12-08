@@ -104,7 +104,6 @@ listed A to Z and grouped by module.
 - Counter
 - Edge Detector
 - Signal Calculator
-- Sequencer
 
 ### Interactive Machines (14)
 - Block Breaker
@@ -242,7 +241,6 @@ Items: Ram Upgrade (a minecart that hurts what it runs into) and Rail Builder (a
 ### Audio (3)
 - Alarm — sounds one of seven alarms while powered, heard within its range
 - Doorbell — a button that plays one of six chimes when pressed
-- Jukebox Controller — redstone plays, stops and skips the jukebox next to it; a chest of discs is the playlist
 
 ### Multiblock Bases (5)
 - Copper Multiblock Base
@@ -397,7 +395,7 @@ Starter command:
 | `/function ra_security:items/give_all` | Keypad |
 | `/function ra_farming:items/give_all` | Sprinkler, Breeder, a Capture Net and a Master Capture Net |
 | `/function ra_railworks:items/give_all` | Route Rail, Ram Upgrade and Rail Builder |
-| `/function ra_audio:items/give_all` | Alarm, Doorbell and Jukebox Controller |
+| `/function ra_audio:items/give_all` | Alarm and Doorbell |
 | `/function ra:tools/wrench/give` | Wrench |
 | `/function ra:tools/data_handler/give` | Data Handler |
 | `/function ra:tools/creative_data_handler/give` | Creative Data Handler |

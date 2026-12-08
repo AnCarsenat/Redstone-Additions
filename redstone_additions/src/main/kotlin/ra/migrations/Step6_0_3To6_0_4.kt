@@ -2,10 +2,9 @@ package ra.migrations
 
 import io.github.ayfri.kore.functions.Function
 import ra.core.Ns
-import ra.core.Obj
+import ra.core.block.targetPowerFill
 import ra.core.fn
 import ra.core.raw
-import ra.modules.gates.Sequencer
 
 /**
  * 6.0.3 -> 6.0.4.
@@ -14,45 +13,70 @@ import ra.modules.gates.Sequencer
  * `return` (that would end the whole step and skip the actions after it).
  */
 internal val m6_0_3 = migration("6.0.3", "6.0.4") {
-	// Sequencer: a facing, for the track output (#128).
-	entity("sequencer") { sequencerFacing() }
+	// The Sequencer, the Note Sequencer and the Jukebox Controller are gone (#226).
+	world { removedBlocksStorage() }
+	entity("sequencer") { removeSequencer() }
+	entity("note_sequencer") { removeBlock("note_sequencer", "minecraft:chiseled_quartz_block") }
+	entity("jukebox_controller") { removeJukeboxController() }
+}
+
+/** The removed blocks' ids. */
+private val REMOVED = listOf("sequencer", "note_sequencer", "jukebox_controller")
+
+/**
+ * Their Data Handler schemas, which only their own `register_block` wrote, and the Jukebox
+ * Controller's poll schedule, which would call a function that no longer exists.
+ */
+private fun Function.removedBlocksStorage() {
+	raw("schedule clear ra_audio:poll/run")
+	for (id in REMOVED) {
+		raw("data remove storage ra:dh types.$id")
+		raw("data remove storage ra:dh order.$id")
+		raw("data remove storage ra:dh defaults.$id")
+	}
+	raw("data remove storage ra:temp au")
+	raw("data remove storage ra:temp ns")
 }
 
 /**
- * As each Sequencer placed before 6.0.4, once.
- *
- * A 6.0.3 Sequencer had no facing (its marker says south, the default for a block without one)
- * and stepped from a rising edge on any side but the top. 6.0.4 reads the front as the track and
- * not as an input, so the facing chosen here is the one that loses the least: DOWN, unless the
- * block below is an iron or redstone block (it would become a one-block track), then north,
- * south, west, east by the same test, and down when all of them are. Up is never chosen, as it
- * would move the reset to the bottom. With no track in front, the Sequencer counts its `steps`
- * property as before, and its target blocks keep the analog level.
- *
- * The 6.0.3 carry (iron blocks in the cube lit on the last step only) is gone: a lit cube is put
- * back to iron. Skipped for a marker that already has a facing, so running it twice is harmless.
+ * As the marker of a removed block, at it: the block goes, with no item (no refund, by the
+ * maintainer's decision), and so does the marker. A marker whose block is already something else
+ * (broken while the pack was off) only loses the marker.
  */
-private fun Function.sequencerFacing() {
-	val T = Obj.TEMP
-	val f = "#mg.seq"
-	val body = fn(Ns.MIGRATIONS, "6.0.3-to-6.0.4/sequencer_facing") {
-		raw("execute if entity @s[tag=ra.sequencer.lit] run fill ~-1 ~-1 ~-1 ~1 ~1 ~1 minecraft:iron_block replace minecraft:redstone_block")
-		raw("tag @s remove ra.sequencer.lit")
-		raw("tag @s remove ra.sequencer.last")
-		raw("scoreboard players set $f $T -1")
-		for ((face, off) in listOf(0 to "~ ~-1 ~", 2 to "~ ~ ~-1", 3 to "~ ~ ~1", 4 to "~-1 ~ ~", 5 to "~1 ~ ~"))
-			raw("execute if score $f $T matches -1 unless block $off minecraft:iron_block unless block $off minecraft:redstone_block run scoreboard players set $f $T $face")
-		raw("execute if score $f $T matches -1 run scoreboard players set $f $T 0")
-		for ((face, name, rot) in listOf(
-			Triple(0, "down", "[0f,90f]"), Triple(2, "north", "[180f,0f]"), Triple(3, "south", "[0f,0f]"),
-			Triple(4, "west", "[90f,0f]"), Triple(5, "east", "[-90f,0f]"),
-		)) {
-			raw("execute if score $f $T matches $face run data modify entity @s Rotation set value $rot")
-			raw("execute if score $f $T matches $face run data modify entity @s data.status.facing set value \"$name\"")
-		}
-		raw("scoreboard players operation @s ${Obj.FACING} = $f $T")
-		// A separate command, so `at @s` picks up the new rotation: the analog level and data.status.steps.
-		raw("execute at @s run function ${Sequencer.output.asId()}")
+private fun Function.removeBlock(id: String, physical: String) {
+	val body = fn(Ns.MIGRATIONS, "6.0.3-to-6.0.4/remove_$id") {
+		raw("execute if block ~ ~ ~ $physical run setblock ~ ~ ~ minecraft:air")
+		raw("kill @s")
 	}
-	raw("execute unless data entity @s data.status.facing at @s run function ${body.asId()}")
+	raw("execute at @s run function ${body.asId()}")
+}
+
+/**
+ * A 6.0.3 Sequencer lit the iron blocks of its 3x3x3 cube on its last step, and a 6.0.4 build
+ * lit one block of its track: both are put back to iron. Its target blocks are set back to 0.
+ */
+private fun Function.removeSequencer() {
+	val unlightTrack = fn(Ns.MIGRATIONS, "6.0.3-to-6.0.4/sequencer_unlight") {
+		raw("\$execute positioned ^ ^ ^\$(lit) if block ~ ~ ~ minecraft:redstone_block run setblock ~ ~ ~ minecraft:iron_block")
+	}
+	val body = fn(Ns.MIGRATIONS, "6.0.3-to-6.0.4/remove_sequencer") {
+		raw("execute if entity @s[tag=ra.sequencer.lit] run fill ~-1 ~-1 ~-1 ~1 ~1 ~1 minecraft:iron_block replace minecraft:redstone_block")
+		raw("execute if data entity @s data.status.lit unless data entity @s data.status{lit:0} run function ${unlightTrack.asId()} with entity @s data.status")
+		raw(targetPowerFill(1, "0"))
+		raw("execute if block ~ ~ ~ minecraft:smooth_quartz run setblock ~ ~ ~ minecraft:air")
+		raw("kill @s")
+	}
+	raw("execute at @s rotated as @s run function ${body.asId()}")
+}
+
+/** The disc a Jukebox Controller was holding is the player's: it drops. The block does not. */
+private fun Function.removeJukeboxController() {
+	val body = fn(Ns.MIGRATIONS, "6.0.3-to-6.0.4/remove_jukebox_controller") {
+		raw("""execute if data entity @s data.data.held run summon minecraft:item ~ ~ ~ {Tags:["ra","ra.mg.disc"],Item:{id:"minecraft:stone",count:1}}""")
+		raw("execute if data entity @s data.data.held run data modify entity @n[type=minecraft:item,tag=ra.mg.disc] Item set from entity @s data.data.held")
+		raw("tag @e[type=minecraft:item,tag=ra.mg.disc] remove ra.mg.disc")
+		raw("execute if block ~ ~ ~ minecraft:waxed_copper_bulb run setblock ~ ~ ~ minecraft:air")
+		raw("kill @s")
+	}
+	raw("execute at @s run function ${body.asId()}")
 }

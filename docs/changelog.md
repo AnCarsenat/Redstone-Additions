@@ -16,12 +16,6 @@ This page mirrors key datapack milestones from the main project changelog.
   no limit for admins. With several Writers the strongest live signal wins. Signal blocks never
   join a pipe, a wire or an Item Pipe beside them. The Goggles show each block's signal and
   network. See [Signal networks](transport-networks.md#signal-networks).
-- **Note Sequencer** (#99, Audio). A chiseled quartz block that plays a song laid out in note
-  blocks on the floor in front of it, one chord per redstone pulse: each chord is a 2x2 square, so
-  up to four note blocks (each with its own pitch and instrument) play at once. A square with no
-  note block is a rest; the song ends at the first empty square, up to 15 chords. It steps like the
-  Sequencer: back, sides or bottom play the next chord, the top goes back to the start. Crafted
-  from 3 note blocks, 2 repeaters, a comparator and 3 quartz blocks.
 - **Telling which multiblock you are building** (#78). When the Wrench cannot assemble a
   structure, it now tells you which machine of the base's tier is closest, which way it faces and
   how many of its blocks are in place (`Closest: Blast Forge, facing north, 19/26 blocks in
@@ -45,19 +39,6 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### Changed
 
-- **Sequencer: a chaser with a track** (#128). It now has a facing, set when placed like a
-  dispenser, and lights a line of iron blocks in front of it: each pulse turns the next iron block
-  into a redstone block and the one before back to iron. The number of iron blocks in the line
-  (up to 15) is the number of steps. The back, the sides and the bottom step it (only the sides
-  when it faces down or up); the top still resets it (the bottom, for one facing up). The target blocks around it still carry the step as
-  an analog level. The iron blocks around it no longer light on the last step: the last block of
-  the line is the carry. With no line in front, it counts its `steps` setting (Wrench) as before.
-  **Sequencers placed in 6.0.3** get a facing when the world loads: down, or, if the block below
-  is an iron or redstone block, the first of north, south, west, east that is not. That side
-  stops being an input; the others, the top reset, the step count and the analog level work as
-  before. One lit on its last step has the redstone blocks around it turned back to iron, as its next
-  step would have done. Turn one around by breaking and placing
-  it again.
 - **Networks of any size are rebuilt** (#42). A rebuild used to run whole in one tick, so a
   network over about 1,600 blocks ran past the game's command limit and was never rebuilt: after
   a break inside it, it stayed dead and was tried again every quarter of a second. A rebuild now
@@ -117,6 +98,13 @@ This page mirrors key datapack milestones from the main project changelog.
     for a display's offset).
   - The Clipboard copies and pastes a medium choice, and drops a value that is not one of its
     options, or a tag where the block takes none.
+
+### Removed
+
+- **Sequencer, Note Sequencer and Jukebox Controller** (#226). The three blocks are gone, with
+  their recipes and advancements. Any placed in a world are removed when it loads, with no item
+  back; a lit Sequencer's iron blocks are put back to iron first, and a disc held by a Jukebox
+  Controller drops.
 
 ### Fixed
 

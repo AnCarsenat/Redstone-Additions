@@ -97,7 +97,7 @@ The redstone level feeding it picks what it shows:
 2. Put items in its first fifteen slots, one per name to show: a renamed item shows its anvil
    name, any other its usual name, in your language. Long names wrap onto a second line.
 3. Feed it redstone from any side. The strongest level wins; a repeater or comparator pointing
-   into it reads as 15. A dust line from a Sequencer, a Signal Calculator or a comparator turns
+   into it reads as 15. A dust line from a Signal Calculator or a comparator turns
    it into a small message board.
 
 The screen changes as soon as the level does; a change to the barrel's contents shows within a

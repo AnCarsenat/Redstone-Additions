@@ -53,9 +53,12 @@ This page mirrors key datapack milestones from the main project changelog.
   a break inside it, it stayed dead and was tried again every quarter of a second. A rebuild now
   works through at most 512 blocks a tick and switches over in one go when it is done. Until
   then the network keeps working exactly as it was: machines on it see no gap. A 3,000-block line
-  shows a split after about 14 ticks. Blocks placed or broken while a rebuild runs are taken into
+  shows a split after about 12 ticks. Blocks placed or broken while a rebuild runs are taken into
   the next one. A rebuild that makes no progress for 10 seconds is stopped and tried again later,
   and admins are told once.
+- **Cheaper network rebuilds** (#42). A rebuild finds a block's six neighbours with one search
+  instead of six. A 1,000-block line rebuilds in about two thirds of the time it took, and a
+  rebuild now works through 682 blocks a tick instead of 512 for the same cost per tick.
 - **Fan**: an admin can set its range up to 256 blocks (it was unlimited); a longer Fan lagged the
   server, since it scans its whole range every tick.
 - **Unchanged networks are no longer rebuilt after a load** (#42). A network whose loaded blocks

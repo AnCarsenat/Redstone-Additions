@@ -185,6 +185,15 @@ networks the change concerns (see [Scoped rebuilds](#scoped-rebuilds)).
 Classes (`fluid`, `item`, `electric`) never merge, so an item pipe and a fluid
 pipe can share a block line without interacting.
 
+A node's neighbours are the node markers 1 block away: the flood, adoption and
+meetings find all six with one selector, `@e[type=marker,distance=0.5..1.1,...]`,
+then compare the class as a score (#42, D2). That relies on **every node marker
+sitting at its block's centre**, where a face neighbour is at distance 1 and the
+nearest diagonal one at 1.41. Placement (`ra_lib:placement/place`) summons every
+custom block's marker there, and older markers were centred by the 6.0.1
+migration. A block from another pack that calls `net/join` must centre its
+marker first (`execute align xyz positioned ~0.5 ~0.5 ~0.5 run tp @s ~ ~ ~`).
+
 #### Multi-medium networks
 
 A network holds **several media at once**. Everything below exists to keep one
@@ -258,8 +267,8 @@ shadow**: it writes the network each node will have to `ra.tr.next` and leaves
 `ra.tr.net`, the roots and the records alone, so machines keep using the old
 networks until the commit. Each tick has a budget of 2048 units
 (`Job.TICK_BUDGET`): a node tested for the edge costs 1, a node adopted or
-flooded costs 4 (`Job.FLOOD_COST`), so a tick floods at most 512 nodes
-(`Job.TICK_BUDGET_NODES`, the lag knob). Phases, in `storage ra:transport job`
+flooded costs 3 (`Job.FLOOD_COST`), so a tick floods at most 682 nodes
+(`Job.TICK_BUDGET_NODES`). `TICK_BUDGET` is the lag knob. Phases, in `storage ra:transport job`
 `phase`, chained within a tick while the budget lasts:
 
 1. `rebuild/scope` (in `run`) — decides which networks are taken apart (below).
@@ -359,8 +368,8 @@ A rebuild now works on a **scope**:
 - **No size ceiling** (since 6.0.4). A rebuild used to run whole in one tick,
   so at ~40 commands a node a network over ~1,600 nodes ran past the 65,536
   commands a tick may run, was cut, and was tried again for ever. The job above
-  floods at most 512 nodes a tick, so any network is rebuilt; a 3,000-node line
-  takes about 15 ticks. Every job starts by removing `ra.tr.scope`,
+  floods at most 682 nodes a tick, so any network is rebuilt; a 3,000-node line
+  takes about 12 ticks. Every job starts by removing `ra.tr.scope`,
   `ra.tr.claimed`, `ra.tr.fresh`, `ra.tr.frontier`, `ra.tr.wave`, `ra.tr.job`
   and `ra.tr.checked` from every marker and resetting `ra.tr.next`, since none
   of them means anything between jobs. A wave cut short by the command limit

@@ -57,8 +57,12 @@ import ra.modules.wires.common.conduitLinks
  *
  * COST. Writers are polled every tick for their input, like a logic gate: the cheap any-side test
  * (`ra_lib:redstone/any`), and the full level read only when it finds something. Expiry and the
- * Readers run only while a Writer holds a live signal or a Reader is still above 0: nothing at all
- * while every signal network is idle. A Reader costs one test per live Writer.
+ * Readers run only while a Writer holds a live signal or a Reader is still above 0, so an idle
+ * signal network costs one input test per Writer a tick. A Reader costs one test per live Writer.
+ *
+ * TIME. The expiry is compared as `until - now`, never `until <= now`: the scoreboard wraps at
+ * 2^31, so with an admin's huge duration in an old world `until` may wrap negative while the
+ * difference stays right.
  *
  * OUTPUT. The Reader is a target block, like the Network Gauge: its `power` state is the level it
  * gives every neighbour, so dust beside it carries exactly that level and a comparator reads it.
@@ -146,7 +150,9 @@ object SignalNetwork : PackPart {
 		pack.define(write) {
 			raw("execute store result score #sig.in $T run function ${RaLib.Redstone.any.asId()}")
 			raw("execute if score #sig.in $T matches 1.. run function ${writeOn.asId()}")
-			raw("execute if score @s $LVL matches 1.. if score @s $UNTIL <= #sig.now $T run scoreboard players set @s $LVL 0")
+			raw("scoreboard players operation #sig.left $T = @s $UNTIL")
+			raw("scoreboard players operation #sig.left $T -= #sig.now $T")
+			raw("execute if score @s $LVL matches 1.. if score #sig.left $T matches ..0 run scoreboard players set @s $LVL 0")
 		}
 
 		// As a Writer with an input: its level (detect reads 16 for a block of redstone) and a new expiry.
@@ -221,11 +227,11 @@ object SignalNetwork : PackPart {
 			gogglesHeader("Signal Writer", nameY = 1.0)
 			raw("execute store result entity @s data.status.network int 1 run scoreboard players get @s ra.tr.net")
 			raw("scoreboard players set #sig.w $T 0")
-			raw("scoreboard players set #sig.left $T 0")
 			raw("execute store result score #sig.now2 $T run time query gametime")
-			raw("execute if score @s $LVL matches 1.. if score @s $UNTIL > #sig.now2 $T run scoreboard players operation #sig.w $T = @s $LVL")
-			raw("execute if score #sig.w $T matches 1.. run scoreboard players operation #sig.left $T = @s $UNTIL")
-			raw("execute if score #sig.w $T matches 1.. run scoreboard players operation #sig.left $T -= #sig.now2 $T")
+			raw("scoreboard players operation #sig.left $T = @s $UNTIL")
+			raw("scoreboard players operation #sig.left $T -= #sig.now2 $T")
+			raw("execute if score @s $LVL matches 1.. if score #sig.left $T matches 1.. run scoreboard players operation #sig.w $T = @s $LVL")
+			raw("execute unless score #sig.w $T matches 1.. run scoreboard players set #sig.left $T 0")
 			raw("execute store result entity @s data.status.level int 1 run scoreboard players get #sig.w $T")
 			raw("execute store result entity @s data.status.left int 1 run scoreboard players get #sig.left $T")
 			dataLine("level", "Writing: ", "red", y = 0.8)

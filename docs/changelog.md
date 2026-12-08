@@ -121,10 +121,10 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### Fixed
 
-- **Heavy Boots** (#224): the wearer now stays on the bottom. Holding jump in water only slows
-  the sinking instead of lifting you, and sprint-swimming can no longer take you up: you can still
-  swim along the bottom or dive, and climb out at a ledge by walking into it. You sink faster than
-  before, about 4 blocks a second.
+- **Heavy Boots** (#224, #234): the wearer now stays on the bottom. You sink faster than before,
+  about 4 blocks a second, and cannot swim: in water the boots bring your hunger bar down to 3
+  (too low to sprint), and give the food back when you leave the water or take them off. Jumping on
+  the bottom works like a jump on land (about 1.25 blocks). Climb out at a ledge by walking into it.
 - **Input Data Handler**: its menu buttons did nothing (their trigger was never created, as in the
   beet version), and after the first use the tool stopped responding. Both work now.
 - **A transport rebuild too big for one tick no longer stops the rest of the pack** (#42). The

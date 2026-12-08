@@ -58,7 +58,8 @@ private val PLAYER_TAGS = listOf(
 	"ra.wrench_active", "ra.cdh_active", "ra.dh_active", "ra.goggles_active", "ra.wrench_clicked",
 	"ra.cdh_clicked", "ra.dh_clicked", "ra.remote_active", "ra.remote_clicked",
 	"ra.pager_active", "ra.pager_clicked", "ra.pager.paged",
-	"ra.input_handler_active", "ra.input_handler_clicked", "ra.input.active", "ra.wires.ac_user", "ra.wires.ac_user.now", Tag.DEBUG,
+	"ra.input_handler_active", "ra.input_handler_clicked", "ra.input.active", "ra.wires.ac_user", "ra.wires.ac_user.now",
+	"ra.wires.hb_drained", "ra.wires.hb_fed", Tag.DEBUG,
 )
 
 /**

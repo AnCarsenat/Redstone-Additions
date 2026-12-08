@@ -7,6 +7,7 @@ import io.github.ayfri.kore.features.enchantments.description
 import io.github.ayfri.kore.features.enchantments.effects
 import io.github.ayfri.kore.features.enchantments.effects.builders.applyImpulse
 import io.github.ayfri.kore.features.enchantments.effects.builders.attribute
+import io.github.ayfri.kore.features.enchantments.effects.builders.runFunction
 import io.github.ayfri.kore.features.enchantments.effects.entity.amount
 import io.github.ayfri.kore.features.enchantments.effects.entity.requirements
 import io.github.ayfri.kore.features.enchantments.enchantment
@@ -18,6 +19,15 @@ import io.github.ayfri.kore.features.enchantments.supportedItems
 import io.github.ayfri.kore.features.enchantments.tick
 import io.github.ayfri.kore.features.enchantments.values.constantLevelBased
 import io.github.ayfri.kore.features.predicates.conditions.entityProperties
+import io.github.ayfri.kore.features.predicates.conditions.entityScores
+import io.github.ayfri.kore.features.predicates.providers.ConstantContextIntProvider
+import io.github.ayfri.kore.features.predicates.providers.ContextIntProviderBounds
+import io.github.ayfri.kore.features.predicates.providers.ContextIntProviderRange
+import io.github.ayfri.kore.features.predicates.sub.input
+import io.github.ayfri.kore.features.predicates.sub.player
+import io.github.ayfri.kore.features.predicates.sub.typeSpecific
+import io.github.ayfri.kore.features.predicates.types.EntityTarget
+import io.github.ayfri.kore.features.predicates.Predicate
 import io.github.ayfri.kore.features.predicates.sub.flags
 import io.github.ayfri.kore.features.predicates.sub.movement
 import io.github.ayfri.kore.features.predicates.sub.y
@@ -55,7 +65,8 @@ import ra.core.ref
  * (`water_movement_efficiency`, Depth Strider III's value), which only ever acts in water. The
  * weight is the boots' own enchantment, `ra_wires:heavy`: a `location_changed` effect, like Soul
  * Speed's, adds gravity while the wearer is in water and the game takes it away again once they
- * step out, so a jump on land is a normal jump. No function runs for either item.
+ * step out, so a jump on land is a normal jump. The same enchantment gives a jump on the bottom
+ * and runs [HeavyBoots]' hunger drain, which keeps the wearer from sprint-swimming.
  */
 object DivingItems : PackPart {
 	/** A full tank, in seconds of breathing under water: fifteen minutes. */
@@ -95,6 +106,21 @@ object DivingItems : PackPart {
 	 * (0.04) can add. They can still swim along the bottom or dive.
 	 */
 	private const val SWIM_PUSH_DOWN = 0.1f
+
+	/**
+	 * Upward speed of a jump on the bottom. In water the wearer keeps 0.8 of it each tick and loses
+	 * 0.05 to the weight, while holding jump gives 0.04 back: 0.3 rises about 1.25 blocks, a jump on land.
+	 */
+	private const val JUMP_PUSH = 0.3f
+
+	/** In water, standing on the bottom, jump held, and the cooldown over. */
+	private fun Predicate.jumpReady() {
+		entityProperties {
+			flags { isInWater = true; isOnGround = true }
+			typeSpecific { player { input { jump = true } } }
+		}
+		entityScores(EntityTarget.THIS, mapOf(HeavyBoots.JUMP to ContextIntProviderRange(ContextIntProviderBounds(min = ConstantContextIntProvider(0), max = ConstantContextIntProvider(0)))))
+	}
 
 	val airTank = ItemSpec.fromSnbt(
 		"minecraft:iron_chestplate",
@@ -147,6 +173,19 @@ object DivingItems : PackPart {
 				// Local ^up and ^forward, both backwards, then only the world Y kept: a push down
 				// for any look between level and straight up (see SWIM_PUSH_DOWN).
 				tick {
+					// The hunger drain (see HeavyBoots), and the jump cooldown's count down.
+					runFunction(HeavyBoots.drain) {
+						requirements { entityProperties { flags { isInWater = true } } }
+					}
+					// A jump on the bottom: in deep water the game only swims up 0.04 a tick, which
+					// the weight cancels. This gives the push of a jump on land (about 1.25 blocks
+					// while jump is held), once per HeavyBoots.JUMP_COOLDOWN ticks.
+					applyImpulse(coordinateScale = Vec3f(0f, 1f, 0f), direction = Vec3f(0f, 1f, 0f), magnitude = constantLevelBased(JUMP_PUSH)) {
+						requirements { jumpReady() }
+					}
+					runFunction(HeavyBoots.jumped) {
+						requirements { jumpReady() }
+					}
 					applyImpulse(coordinateScale = Vec3f(0f, 1f, 0f), direction = Vec3f(0f, -1f, -1f), magnitude = constantLevelBased(SWIM_PUSH_DOWN)) {
 						requirements {
 							entityProperties {

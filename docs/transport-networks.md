@@ -226,8 +226,11 @@ whole step gives none. Only oxygen fills a tank. The Goggles show `charging`, `f
 (nobody on it wearing a tank), `no_oxygen` or `no_network`.
 
 **Heavy Boots** (iron boots' armour) make you sink in water, about 4 blocks a second, and walk
-on the bottom at your usual pace. Jumping only slows the sinking, and sprint-swimming cannot take
-you up (you can still swim along the bottom or dive). To get out, walk into a ledge or use a ladder. On land they are
+on the bottom at your usual pace. Jumping on the bottom works like a jump on land (about 1.25
+blocks). You cannot swim with them: in water they bring your hunger bar down to 3, too low to
+sprint, and give the food back when you leave the water or take them off. Until the bar is down
+(about 6 seconds from full) a swimmer is pushed down instead. To get out, walk into a ledge or use
+a ladder. On land they are
 ordinary boots. Their weight is the boots' own enchantment, **Heavy**, so it goes where the
 enchantment goes (an anvil or the Disenchanter can move it to other iron boots).
 
@@ -553,7 +556,12 @@ you extend it.
   `ra_wires:heavy`, whose `location_changed` effect adds `gravity` x10
   (`ra_wires:heavy_boots_gravity`) while the wearer is in water; the game removes it when they
   leave. Its `tick` effect gives a swimmer who is rising (vertical speed above 0.5 blocks a
-  second) an `apply_impulse` down of at least 0.1 blocks a tick. Neither item runs a function.
+  second) an `apply_impulse` down of at least 0.1 blocks a tick. Another `tick` effect runs
+  `ra_wires:diving/heavy_drain` in water: Hunger 255 (hidden particles) until `foodLevel` is 3,
+  counting the points taken in `ra.wires.hb`; `ra_wires:diving/heavy_tick` gives them back
+  (one tick of Saturation) once the player is out of water or without the boots. A jump on the
+  bottom is an `apply_impulse` of 0.3 up when the player is in water, on the ground and holding
+  jump, with a 5-tick cooldown in `ra.wires.hbj`.
 - **Water Wheel** (`ra_wires:blocks/water_wheel/*`): property `eu_per_block` (1–1000, admin
   only); status `data.status.wheel`, `water`, `output` (EU/t), `accepted`. The marker's facing
   (placed with dir 3) is the axle: north or south turns the wheel in the X-Y plane, anything else

@@ -21,6 +21,7 @@ import ra.modules.wires.blocks.electric_furnace.ElectricFurnaceSettings
 import ra.modules.wires.bridge.Bridge
 import ra.modules.wires.common.Common
 import ra.modules.wires.diving.AirTank
+import ra.modules.wires.diving.HeavyBoots
 import ra.modules.wires.electric.Electric
 import ra.modules.wires.fluid.Fluid
 import ra.modules.wires.media.Media
@@ -52,6 +53,7 @@ object WiresLifecycle : PackPart {
 			scoreboard.objectives.add("ra.wires.tmp")
 			scoreboard.objectives.add("ra.wires.tmp2")
 			with(SignalNetwork) { objectives() }
+			with(HeavyBoots) { objectives() }
 
 			function(Media.init)
 			function(Media.potions)
@@ -88,6 +90,7 @@ object WiresLifecycle : PackPart {
 			function(Readout.tick)
 			function(MachineClock.tick)
 			function(SignalNetwork.tick)
+			function(HeavyBoots.tick)
 		}
 	}
 }

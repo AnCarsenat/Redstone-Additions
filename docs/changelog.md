@@ -6,6 +6,11 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### Added
 
+- **Parrot in a Box** (#228, Audio). A waxed copper bulb that, while powered, plays any sound
+  by its id (set in the Data Handler) every `interval` ticks, heard by everyone within `range`.
+  For players it is no louder than a vanilla sound: volume up to 100 %, range up to 32 blocks, one
+  sound a second at most, pitch 50 to 200 %. Admins have no limits. Crafted from 6 copper ingots,
+  a feather, a note block and redstone.
 - **Signal networks** (#47). Three new Transport Networks blocks carry a redstone signal, 1 to 15,
   over any distance without fading: the **Signal Cable** (copper and redstone, 8 at a time), the
   **Signal Writer** (built round a repeater) and the **Signal Reader** (round a comparator and a

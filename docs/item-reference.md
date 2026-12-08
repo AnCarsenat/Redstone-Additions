@@ -106,6 +106,7 @@ one page, A to Z and by module.
 | ra_railworks:route_rail              | Route Rail                | ![Route Rail recipe](images/recipes/ra_railworks/route_rail.png){ width="220" } |
 | ra_audio:alarm                       | Alarm                     | ![Alarm recipe](images/recipes/ra_audio/alarm.png){ width="220" } |
 | ra_audio:doorbell                    | Doorbell                  | ![Doorbell recipe](images/recipes/ra_audio/doorbell.png){ width="220" } |
+| ra_audio:parrot_box                  | Parrot in a Box           | ![Parrot in a Box recipe](images/recipes/ra_audio/parrot_box.png){ width="220" } |
 
 ## Crafting Items
 

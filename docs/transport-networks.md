@@ -410,9 +410,9 @@ you extend it.
   by flood fill when a node is placed or broken (debounced to one rebuild every 5 ticks). Pipes,
   tanks, valves and wires do no work per tick; only blocks that move something between the world
   and a network are ticked.
-- **Large networks.** A rebuild works through at most 512 blocks a tick and switches the networks
+- **Large networks.** A rebuild works through at most 682 blocks a tick and switches the networks
   over in one go when it is done, so a network of any size is rebuilt without a lag spike. A
-  3,000-block line takes about three quarters of a second to show a split; until then it keeps
+  3,000-block line takes about 12 ticks (0.6 seconds) to show a split; until then it keeps
   working exactly as it was. Blocks placed or broken meanwhile are taken into the next rebuild.
   A rebuild that stops making progress for 10 seconds is stopped and tried again later, and
   admins are told once.

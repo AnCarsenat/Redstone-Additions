@@ -80,20 +80,22 @@ object Job {
 	private val nameDirty = lib("transport/rebuild/job_name_dirty")
 
 	/**
-	 * Nodes flooded per tick. The lag knob: a flooded node costs ~35-40 commands, so 512 is about
-	 * 20,000 of the 65,536 a tick may run. Lower it if a rebuild tick is felt in game.
+	 * Budget units per tick: the lag knob. Lower it if a rebuild tick is felt in game.
 	 */
-	const val TICK_BUDGET_NODES = 512
+	const val TICK_BUDGET = 2048
 
 	/**
-	 * Budget units a flooded or adopted node costs (both look for a node on each of six sides,
-	 * ~15 commands). A node tested for the edge costs one unit (~8 commands, no selector), so a
-	 * tick tests up to four times as many nodes as it floods.
+	 * Budget units a flooded or adopted node costs. Both find their six face neighbours with one
+	 * selector (#42, D2); a node tested for the edge costs one unit (~8 commands, no selector).
+	 * Before D2 a node ran six selectors and cost 4. In the emulator's profile of a 1,000-node line
+	 * a rebuild now takes about two thirds of the time it did (a spread node about a third), so at 3
+	 * a full tick floods 682 nodes for about what 512 used to cost: rebuilds finish sooner and a
+	 * rebuild tick is no heavier. At 2 the heaviest tick was about 40% dearer than before D2.
 	 */
-	const val FLOOD_COST = 4
+	const val FLOOD_COST = 3
 
-	/** Budget units per tick. */
-	const val TICK_BUDGET = TICK_BUDGET_NODES * FLOOD_COST
+	/** Nodes flooded per tick at most: 682. */
+	const val TICK_BUDGET_NODES = TICK_BUDGET / FLOOD_COST
 
 	/** Ticks without progress before a job is stopped (the watchdog, option A). */
 	const val WATCHDOG_TICKS = 200
@@ -163,7 +165,7 @@ object Job {
 
 		// Phase 2: adoption, a batch of job nodes at a time. Only once every hold is known: a held
 		// network is a kept one, and a node next to it joins it.
-		// A node costs as much as a flooded one: both look for a node on each of six sides.
+		// A node costs as much as a flooded one: both look for their six face neighbours.
 		pack.define(adopt) {
 			raw("scoreboard players operation #lim $T = #job_budget $T")
 			raw("scoreboard players operation #lim $T /= #job_cost $T")

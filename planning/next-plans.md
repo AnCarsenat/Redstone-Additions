@@ -38,7 +38,7 @@ Decided order: B, G, F, E, D (maintainer, 2026-12-05). A worker is on B, G and F
 | G | Unchanged networks are not rebuilt after a load | Most load-time rebuilds disappear | Low (must still notice a pipe swapped while the pack was off) | in progress |
 | F | Admin "max network size", default 10000, lowerable | Servers can bound network size | Low | in progress |
 | E | One rebuild split across ticks, flooded in the shadow, committed in one tick; A as its watchdog | Removes the size ceiling | High: a state machine in the engine's most delicate code | next |
-| D | Cheaper flood and absorb | Faster rebuilds | Medium | only if measured worth it (below) |
+| D | Cheaper flood and absorb | Faster rebuilds | Medium | landed in 6.0.4 (D1 in E, D2 one selector) |
 
 ### E, in practice
 

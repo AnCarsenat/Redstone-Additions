@@ -47,8 +47,16 @@ internal object Flood {
 	private const val T = Obj.TR_TMP
 	private const val NX = Obj.TR_NEXT
 
-	/** The six neighbours as text, in the same order as [ra.lib.transport.Transport.neighbours]. */
-	private val offsets = listOf("~1 ~ ~", "~-1 ~ ~", "~ ~ ~1", "~ ~ ~-1", "~ ~1 ~", "~ ~-1 ~")
+	/**
+	 * The six face neighbours, in one selector (#42, option D2). Every node marker sits at its
+	 * block's centre (placement summons it there, and the 6.0.1 migration and the wires load
+	 * straighten older ones), so a face neighbour is exactly 1 block away and the nearest diagonal
+	 * one about 1.41: `distance=0.5..1.1` takes the six faces and nothing else. The lower bound
+	 * leaves out the node itself. The rebuild ran one `positioned ~1 ~ ~ as @e[distance=..0.75]`
+	 * per face before 6.0.4, six selectors where one does; a node of another pack that joins with
+	 * its marker off its block's centre must centre it first.
+	 */
+	private const val FACES = "type=marker,distance=0.5..1.1"
 
 	/** A job node not reached yet. */
 	private val unreached = "@e[type=marker,tag=${TrTag.JOB},scores={$NX=0},limit=1]"
@@ -161,7 +169,7 @@ internal object Flood {
 			raw("\$tag @e[type=marker,tag=${TrTag.FRONTIER},limit=\$(n)] add ${TrTag.WAVE}")
 		}
 
-		// Internal: claim the six neighbours of this node for the network this node will be in.
+		// Internal: claim the six face neighbours of this node for the network this node will be in.
 		//
 		// Networks never merge across classes: a fluid network and an item network can run through
 		// the same block space without touching. The class is compared as a score rather than
@@ -180,8 +188,8 @@ internal object Flood {
 			raw("execute if score #meet $T matches 1 run return run function ${spreadKept.asId()}")
 			raw("scoreboard players operation #cur_class $T = @s ${Obj.TR_CLASS}")
 			raw("scoreboard players operation #cur_net $T = @s $NX")
-			for (offset in offsets) raw(
-				"execute positioned $offset as @e[type=marker,tag=${TrTag.JOB},distance=..0.75,limit=1,scores={$NX=0}] " +
+			raw(
+				"execute as @e[$FACES,tag=${TrTag.JOB},scores={$NX=0}] " +
 					"if score @s ${Obj.TR_CLASS} = #cur_class $T run function ${claim.asId()}"
 			)
 		}
@@ -200,8 +208,8 @@ internal object Flood {
 			raw("function ${meet.asId()}")
 			raw("execute if score #met $T matches 1 run function ${meetSettle.asId()}")
 			raw("execute unless score @s $NX matches 1.. run return 0")
-			for (offset in offsets) raw(
-				"execute positioned $offset as @e[type=marker,tag=${TrTag.JOB},distance=..0.75,limit=1,scores={$NX=0}] " +
+			raw(
+				"execute as @e[$FACES,tag=${TrTag.JOB},scores={$NX=0}] " +
 					"if score @s ${Obj.TR_CLASS} = #cur_class $T run function ${claimKept.asId()}"
 			)
 		}
@@ -227,7 +235,7 @@ internal object Flood {
 			raw("tag @s add ${TrTag.CLAIMED}")
 		}
 
-		// Internal: as a job node not reached yet, at it. Join the first KEPT network of its own
+		// Internal: as a job node not reached yet, at it. Join a KEPT network of its own
 		// class found on one of its six sides, if any: a network this job is not rebuilding (its
 		// nodes are not tagged ra.tr.job), read through `ra.tr.net`. Not through a job node adopted
 		// just before: that one may still be refused (NetCap), and this one would be left in a
@@ -244,8 +252,11 @@ internal object Flood {
 		pack.define(adopt) {
 			raw("scoreboard players operation #cur_class $T = @s ${Obj.TR_CLASS}")
 			raw("scoreboard players set #adopt $T 0")
-			for (offset in offsets) raw(
-				"execute if score #adopt $T matches 0 positioned $offset as @e[type=marker,tag=${TrTag.NODE},tag=!${TrTag.JOB},distance=..0.75,scores={${Obj.TR_NET}=1..}] " +
+			// Every matching neighbour writes #adopt, so the last one found wins. Which kept network
+			// a node touching two of them joins does not matter: the adoption flood out of it
+			// (rebuild/meet) finds the other one and asks for the two to be merged.
+			raw(
+				"execute as @e[$FACES,tag=${TrTag.NODE},tag=!${TrTag.JOB},scores={${Obj.TR_NET}=1..}] " +
 					"if score @s ${Obj.TR_CLASS} = #cur_class $T run scoreboard players operation #adopt $T = @s ${Obj.TR_NET}"
 			)
 			raw("execute if score #adopt $T matches 0 run return 0")
@@ -270,12 +281,12 @@ internal object Flood {
 		// both are, and they merge as fresh). Fresh networks never need this: they are seeded only
 		// after adoption, from nodes no kept network touches.
 		pack.define(meet) {
-			for (offset in offsets) raw(
-				"execute positioned $offset as @e[type=marker,tag=${TrTag.NODE},tag=!${TrTag.JOB},distance=..0.75,scores={${Obj.TR_NET}=1..}] " +
+			raw(
+				"execute as @e[$FACES,tag=${TrTag.NODE},tag=!${TrTag.JOB},scores={${Obj.TR_NET}=1..}] " +
 					"if score @s ${Obj.TR_CLASS} = #cur_class $T unless score @s ${Obj.TR_NET} = #cur_net $T run function ${conflict.asId()}"
 			)
-			for (offset in offsets) raw(
-				"execute positioned $offset as @e[type=marker,tag=${TrTag.JOB},distance=..0.75,scores={$NX=1..}] " +
+			raw(
+				"execute as @e[$FACES,tag=${TrTag.JOB},scores={$NX=1..}] " +
 					"if score @s ${Obj.TR_CLASS} = #cur_class $T unless score @s $NX = #cur_net $T run function ${conflictNext.asId()}"
 			)
 		}

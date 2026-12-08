@@ -61,7 +61,7 @@ is the shortcut: one sample per module, and where to read about it.
 | [Security](security.md) | Keypad, a crafter whose slots are the code | ![Keypad recipe](images/recipes/ra_security/keypad.png){ width="220" } |
 | [Farming](farming.md) | Sprinkler, Breeder and the Capture Nets: crops, animals, carrying mobs | ![Sprinkler recipe](images/recipes/ra_farming/sprinkler.png){ width="220" } |
 | [Railworks](railworks.md) | Route Rail, a junction that sends each cart its own way; the Ram Upgrade and the Rail Builder cart | ![Route Rail recipe](images/recipes/ra_railworks/route_rail.png){ width="220" } |
-| [Audio](audio.md) | Alarm and Doorbell | ![Alarm recipe](images/recipes/ra_audio/alarm.png){ width="220" } |
+| [Audio](audio.md) | Alarm, Doorbell and Parrot in a Box | ![Alarm recipe](images/recipes/ra_audio/alarm.png){ width="220" } |
 
 Current pack totals:
 
@@ -91,7 +91,7 @@ Current pack totals:
 | `/function ra_security:items/give_all` | Keypad |
 | `/function ra_farming:items/give_all` | Sprinkler, Breeder, a Capture Net and a Master Capture Net |
 | `/function ra_railworks:items/give_all` | Route Rail, Ram Upgrade and Rail Builder |
-| `/function ra_audio:items/give_all` | Alarm and Doorbell |
+| `/function ra_audio:items/give_all` | Alarm, Doorbell and Parrot in a Box |
 | `/function ra:uninstall` | Opens uninstall confirmation dialog |
 
 ## Tools At A Glance

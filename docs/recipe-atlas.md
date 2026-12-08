@@ -102,6 +102,7 @@ what the pack actually contains rather than what someone remembered to add.
 | [Network Gauge](#transport-networks) | [Transport Networks](transport-networks.md) | Crafting table |
 | [Overstar](#not-crafted-won-on-an-enchanting-table) | [Ender Links](ender-links.md) | Enchanting table |
 | [Pager](#wireless-redstone) | [Wireless Redstone](wireless-redstone.md) | Crafting table |
+| [Parrot in a Box](#audio) | [Audio](audio.md) | Crafting table |
 | [Pattern](#automation) | [Automation](automation.md) | Crafting table |
 | [Player Detector](#sensors) | [Sensors](sensors.md) | Crafting table |
 | [Poppy Core](#not-crafted-won-on-an-enchanting-table) | [Infinite Generators](infinite-generators.md) | Enchanting table |
@@ -147,6 +148,7 @@ Module page: [Audio](audio.md) — give everything: `/function ra_audio:items/gi
 | ---- | ------ | ------- | ------------ |
 | **Alarm** | ![Alarm recipe](images/recipes/ra_audio/alarm.png){ width="220" } | Crafting table | `ra_audio:alarm` |
 | **Doorbell** | ![Doorbell recipe](images/recipes/ra_audio/doorbell.png){ width="220" } | Crafting table | `ra_audio:doorbell` |
+| **Parrot in a Box** | ![Parrot in a Box recipe](images/recipes/ra_audio/parrot_box.png){ width="220" } | Crafting table | `ra_audio:parrot_box` |
 
 ## Automation
 

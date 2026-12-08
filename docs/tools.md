@@ -282,7 +282,7 @@ The number prompt shows an admin's bounds. What remains is only what keeps the g
 | Bound | Where | Why |
 | --- | --- | --- |
 | 1,000,000,000 | any number without a bound of its own | a time added to the game time, or two such values added, must fit in a 32-bit score |
-| 30,000,000 blocks | radii and ranges (Big Torch, Magic Crate, Message Block, Alarm, Doorbell, Tesla Coil, detectors, Experience Absorber) | nothing in the world is farther |
+| 30,000,000 blocks | radii and ranges (Big Torch, Magic Crate, Message Block, Alarm, Doorbell, Parrot in a Box, Tesla Coil, detectors, Experience Absorber) | nothing in the world is farther |
 | 256 blocks | Fan range | a powered Fan scans its whole range with two box selectors every tick |
 | 4064 blocks | Elevator `range` | the tallest world the game allows |
 | 51 | Sprinkler `radius` | its watering `fill` is (2r + 1)² × 3 blocks, and the game refuses a `fill` above 32,768 |
@@ -334,6 +334,11 @@ only show text, a flag, a direction, a facing or a colour have no limits and are
 | doorbell | `chime` | number | 0 to 5 | 0 to 5 | 0 | everyone |
 | doorbell | `range` | number | 1 to 128 | 1 to 30,000,000 | 24 | everyone |
 | doorbell | `volume` | number | 10 to 100 | 1 to 100 | 100 | everyone |
+| parrot_box | `interval` | number | 20 to 6,000 | 1 to 1,000,000,000 | 20 | everyone |
+| parrot_box | `pitch` | number | 50 to 200 | 50 to 200 | 100 | everyone |
+| parrot_box | `range` | number | 1 to 32 | 1 to 30,000,000 | 16 | everyone |
+| parrot_box | `sound` | text (ID) | a sound id | a sound id | `minecraft:entity.parrot.ambient` | everyone |
+| parrot_box | `volume` | number | 10 to 100 | 1 to 10,000 | 100 | everyone |
 | edge_detector | `pulse` | number | 1 to 1,200 | 1 to 1,000,000,000 | 2 | everyone |
 | electric_breaker | `rate` | number | 1 to 1,000,000 | 1 to 100,000,000 |  | admins |
 | electric_consumer | `eu_use` | number | 1 to 10,000 | 1 to 1,000,000,000 |  | everyone |

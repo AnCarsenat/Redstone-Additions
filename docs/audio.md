@@ -1,7 +1,8 @@
 # Audio
 
 Blocks that make sound on a redstone signal. The **Alarm** sounds while it is powered, the
-**Doorbell** chimes once per press.
+**Doorbell** chimes once per press, and the **Parrot in a Box** plays any sound you choose while
+it is powered.
 
 ## Getting them
 
@@ -9,10 +10,11 @@ Blocks that make sound on a redstone signal. The **Alarm** sounds while it is po
 | --- | --- | --- |
 | Alarm | redstone lamp | ![Alarm recipe](images/recipes/ra_audio/alarm.png){ width="220" } |
 | Doorbell | polished blackstone button | ![Doorbell recipe](images/recipes/ra_audio/doorbell.png){ width="220" } |
+| Parrot in a Box | waxed copper bulb | ![Parrot in a Box recipe](images/recipes/ra_audio/parrot_box.png){ width="220" } |
 
 Operators: `/function ra_audio:items/give_all` (one of each).
 
-The sounds come from a fixed list in the pack: a block stores which sound it plays as a number,
+The Alarm's and the Doorbell's sounds come from a fixed list in the pack: a block stores which sound it plays as a number,
 never a sound id, so nothing typed in chat ever reaches a sound command.
 
 **Who hears it.** Every player within the block's `range`, whatever their *Machine sounds*
@@ -80,6 +82,26 @@ and drops as a Doorbell.
 
 ---
 
+## Parrot in a Box
+
+A waxed copper bulb that, **while powered**, plays its `sound` every `interval` ticks: any sound
+of the game (or of a resource pack), by its id, such as `minecraft:entity.parrot.ambient` (the
+default), `minecraft:block.bell.use` or `minecraft:entity.villager.yes`. An id the game does not
+know plays nothing. As with the Alarm, everyone within `range` hears it.
+
+It is balanced to be no louder than a vanilla sound: players can set a volume up to 100 % (a
+sound at full volume carries 16 blocks), a range up to 32 blocks and one sound a second at most.
+Admins have no limits; a volume over 100 % carries 16 blocks per 100 %, as `/playsound` does.
+
+| Tool | Does |
+| --- | --- |
+| Goggles | Sound, state (playing or silent), interval, range, volume, pitch |
+| Data Handler | `sound` (a sound id: letters, digits and `_ . + - : /`, no spaces), `interval` (20–6000 ticks; admins: from 1), `range` (1–32 blocks; admins: no limit), `volume` (10–100 %; admins: 1–10,000 %), `pitch` (50–200 %) |
+
+The bulb's light toggles on each pulse, as a copper bulb does.
+
+---
+
 ## Troubleshooting
 
 | What happens | Check |
@@ -87,6 +109,7 @@ and drops as a Doorbell.
 | The Alarm is lit but silent | Are you within its `range`? It rings once per `interval` |
 | The Alarm never stops | It sounds while powered: take the power away |
 | The Doorbell does not chime | It chimes once per press; a press while it is still down does nothing |
+| The Parrot in a Box is silent | Is the sound id right (`minecraft:` and dots, as in `/playsound`)? Are you within its `range`? |
 | "A Doorbell needs the full face of a block to sit on" | Place it against a full block, not a pane, fence, slab or torch |
 
 ---
@@ -95,8 +118,8 @@ and drops as a Doorbell.
 
 ### What runs
 
-Every tick, each Alarm and Doorbell gets one block test (broken? powered? pressed?), nothing else
-while it is idle. The Alarm reads `redstone_lamp[lit=true]`, the Doorbell
+Every tick, each Alarm, Doorbell and Parrot in a Box gets one block test (broken? powered?
+pressed?), nothing else while it is idle. The Parrot in a Box reads `waxed_copper_bulb[powered=true]`. The Alarm reads `redstone_lamp[lit=true]`, the Doorbell
 `polished_blackstone_button[powered=true]`: the vanilla block carries the answer, so no redstone
 is read.
 
@@ -111,5 +134,6 @@ is the game time of its next ring.
 | --- | --- | --- |
 | Alarm | `data.properties.sound`, `interval`, `range`, `volume` | the settings |
 | Doorbell | `data.properties.chime`, `range`, `volume` | the settings |
+| Parrot in a Box | `data.properties.sound`, `interval`, `range`, `volume`, `pitch` | the settings |
 | both | `data.data.snd` | `{range, vol, min}` of the last sound, the arguments of its notes |
 | all | `data.status.*` | what the Goggles show |

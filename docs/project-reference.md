@@ -148,7 +148,7 @@ Each module has `<Name>Module.kt` (the `GameplayModule` object: registration ord
 
 | Package | Notable files |
 | --- | --- |
-| `modules/gates` | `Clock.kt` (the reference block), `UniGate.kt`, `Delayer.kt`, `Extender.kt`, `Randomizer.kt`, `Shortener.kt`, `Counter.kt`, `EdgeDetector.kt`, `SignalCalculator.kt`, `Sequencer.kt`, `GateCommon.kt` (`timingOnBreak`, `timingTick`, `gateGoggles`, the output pulse helpers, the analog output: `analogShell`, `analogOnBreak`), `debug/` |
+| `modules/gates` | `Clock.kt` (the reference block), `UniGate.kt`, `Delayer.kt`, `Extender.kt`, `Randomizer.kt`, `Shortener.kt`, `Counter.kt`, `EdgeDetector.kt`, `SignalCalculator.kt`, `GateCommon.kt` (`timingOnBreak`, `timingTick`, `gateGoggles`, the output pulse helpers, the analog output: `analogShell`, `analogOnBreak`), `debug/` |
 | `modules/wires` | `WiresBlocks.kt` (every item, recipe, bundle, wrench rows, read-only), `blocks/Placement.kt` + `PlacementSpecs.kt` (one shared handler), `blocks/<block>/`, `electric/`, `fluid/`, `liquid/`, `bridge/`, `media/`, `common/` (`Line.kt`, `ConduitModel.kt`), `Lifecycle.kt` |
 | `modules/multiblock` | `blocks/Bases.kt` + `BaseTier.kt`, `blastforge/`, `drills/RockMetallicDrill.kt`, `goggles/ShowIoLabel.kt` |
 | `modules/jetpacks` | `Jp.kt` (identifiers), `Kits.kt`, `kit/` (`FitModifiers.kt` generates `fit_<tier>_<n>`), `flight/`, `mode/` |
@@ -165,7 +165,7 @@ Each module has `<Name>Module.kt` (the `GameplayModule` object: registration ord
 | `modules/railworks` | `RailworksModule.kt`, `RouteRail.kt` (placement, properties, wrench, goggles) + `RouteRailScan.kt` (finding carts near a junction, the route match, setting the rail) |
 | `modules/security` | `SecurityModule.kt`, `keypad/Keypad.kt` (placement, owner, wrench, goggles) + `KeypadUse.kt` (watching the crafter grid, setting and entering the code, the lockout, the pulse, the clock) |
 | `modules/farming` | `FarmingModule.kt`, `Sprinkler.kt` (the watering and the growth, on `ra_wires:machine/run`), `Breeder.kt` + `BreederBreeds.kt` (moved from `modules/interactive`, still `Ns.INTERACTIVE` so its ids stay), `net/` (Capture Nets: `CaptureNet.kt`, `CaptureNetUse.kt`, `CaptureNetMobs.kt`) |
-| `modules/audio` | `AudioModule.kt`, `AudioSounds.kt` (the fixed sound lists), `AudioPlayer.kt` (playing a pattern at a block), `Alarm.kt`, `Doorbell.kt`, `jukebox/JukeboxController.kt` (placement, the pulse, goggles) + `JukeboxOps.kt` (moving discs, the playlist, the once-a-second check) |
+| `modules/audio` | `AudioModule.kt`, `AudioSounds.kt` (the fixed sound lists), `AudioPlayer.kt` (playing a pattern at a block), `Alarm.kt`, `Doorbell.kt` |
 
 ## Others
 

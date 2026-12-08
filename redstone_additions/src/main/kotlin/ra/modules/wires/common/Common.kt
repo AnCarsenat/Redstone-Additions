@@ -46,6 +46,7 @@ object Common : PackPart {
 			function(RaLib.Transport.updateConnectionStatus)
 			executeRun("if entity @s[tag=ra.custom_block.liquid_pipe]", Common.updatePipeDisplays)
 			executeRun("if entity @s[tag=ra.custom_block.electric_wire]", Common.updateWireDisplays)
+			executeRun("if entity @s[tag=ra.custom_block.signal_cable]", ra.modules.wires.signal.SignalNetwork.updateDisplays)
 		}
 
 		pack.define(Common.updatePipeDisplays) {

@@ -6,6 +6,16 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### Added
 
+- **Signal networks** (#47). Three new Transport Networks blocks carry a redstone signal, 1 to 15,
+  over any distance without fading: the **Signal Cable** (copper and redstone, 8 at a time), the
+  **Signal Writer** (built round a repeater) and the **Signal Reader** (round a comparator and a
+  target). A Writer puts the redstone level reaching it on its network; every Reader on the network
+  gives that level out from the block itself, exactly, for dust or a comparator. A written signal
+  stays on the network for the Writer's *duration* after the Writer last saw it: 20 ticks by
+  default, 1 to 1200 for players (Data Handler, or Shift+right-click with the Wrench to step it),
+  no limit for admins. With several Writers the strongest live signal wins. Signal blocks never
+  join a pipe, a wire or an Item Pipe beside them. The Goggles show each block's signal and
+  network. See [Signal networks](transport-networks.md#signal-networks).
 - **Note Sequencer** (#99, Audio). A chiseled quartz block that plays a song laid out in note
   blocks on the floor in front of it, one chord per redstone pulse: each chord is a 2x2 square, so
   up to four note blocks (each with its own pitch and instrument) play at once. A square with no

@@ -15,6 +15,8 @@ data class ConduitModel(val display: String, val node: String, val block: String
 
 val PIPE = ConduitModel("ra.wires.pipe_display", "ra.wires.fluid_node", "copper_block", "0.28")
 val WIRE = ConduitModel("ra.wires.wire_display", "ra.wires.electric_node", "orange_concrete", "0.13")
+/** The Signal Cable: thinner still, in redstone, linked to every signal block beside it. */
+val SIGNAL = ConduitModel("ra.wires.signal_display", "ra.wires.signal_node", "redstone_block", "0.09")
 
 /** A neighbour direction: where it is, the way back, and which axis (0 x, 1 y, 2 z) it lies on. */
 data class Side(val offset: String, val back: String, val axis: Int, val positive: Boolean)

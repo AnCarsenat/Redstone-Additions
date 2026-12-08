@@ -267,8 +267,8 @@ shadow**: it writes the network each node will have to `ra.tr.next` and leaves
 `ra.tr.net`, the roots and the records alone, so machines keep using the old
 networks until the commit. Each tick has a budget of 2048 units
 (`Job.TICK_BUDGET`): a node tested for the edge costs 1, a node adopted or
-flooded costs 4 (`Job.FLOOD_COST`), so a tick floods at most 512 nodes
-(`Job.TICK_BUDGET_NODES`, the lag knob). Phases, in `storage ra:transport job`
+flooded costs 3 (`Job.FLOOD_COST`), so a tick floods at most 682 nodes
+(`Job.TICK_BUDGET_NODES`). `TICK_BUDGET` is the lag knob. Phases, in `storage ra:transport job`
 `phase`, chained within a tick while the budget lasts:
 
 1. `rebuild/scope` (in `run`) — decides which networks are taken apart (below).
@@ -368,8 +368,8 @@ A rebuild now works on a **scope**:
 - **No size ceiling** (since 6.0.4). A rebuild used to run whole in one tick,
   so at ~40 commands a node a network over ~1,600 nodes ran past the 65,536
   commands a tick may run, was cut, and was tried again for ever. The job above
-  floods at most 512 nodes a tick, so any network is rebuilt; a 3,000-node line
-  takes about 15 ticks. Every job starts by removing `ra.tr.scope`,
+  floods at most 682 nodes a tick, so any network is rebuilt; a 3,000-node line
+  takes about 12 ticks. Every job starts by removing `ra.tr.scope`,
   `ra.tr.claimed`, `ra.tr.fresh`, `ra.tr.frontier`, `ra.tr.wave`, `ra.tr.job`
   and `ra.tr.checked` from every marker and resetting `ra.tr.next`, since none
   of them means anything between jobs. A wave cut short by the command limit

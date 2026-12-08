@@ -6,7 +6,11 @@ and E (with A as its watchdog, `rebuild/Job.kt`) landed in v6.0.4 too. E differs
 in two places: the edge test is the job's first phase (a batch a tick) rather than part of the
 start, and the commit does not repeat it: a count of the job's markers every tick catches any
 that went out of view, for one command instead of ~8 a node. The commit also sums capacity per
-network (`rebuild/commit_net`), which is D1; only D2 remains.
+network (`rebuild/commit_net`), which is D1. D2 landed in v6.0.4 too: flood, adopt and meet find
+the six face neighbours with one selector (`distance=0.5..1.1`, every node marker is centred).
+On a 1,000-node line a rebuild takes about two thirds of the time; `Job.FLOOD_COST` went from 4
+to 3, so a tick floods 682 nodes for about the cost 512 had, and a 3,000-node line splits in 12
+ticks instead of 14.
 
 ## The problem
 

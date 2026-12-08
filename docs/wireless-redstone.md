@@ -41,9 +41,10 @@ The Analog Emitter and Analog Receiver use channels the same way, and share them
 blocks.
 
 1. Place an Analog Emitter and an Analog Receiver on the same channel.
-2. Put **target blocks** next to the Analog Receiver (anywhere in the 3×3×3 cube around it). Each
-   one gives off the channel's level, so dust beside it carries that strength and a comparator
-   behind it reads it. Iron blocks in the cube turn into redstone blocks while the level is above 0.
+2. Read the level with a **comparator** facing away from the Analog Receiver: it gives exactly the
+   channel's level. Or put **target blocks** next to the receiver (anywhere in the 3×3×3 cube
+   around it): each one gives off the channel's level, so dust beside it carries that strength.
+   Iron blocks in the cube turn into redstone blocks while the level is above 0.
 3. Power the Analog Emitter. It sends the strongest signal reaching it, from any side: dust at
    strength 9 sends 9, a repeater or comparator pointing into it sends 15.
 
@@ -54,6 +55,11 @@ blocks.
 | Nothing powered | 0 |
 
 A plain Wireless Receiver turns on while an Analog Emitter on its channel sends 1 or more.
+
+**The Analog Receiver is a locked barrel.** A comparator reads it like any container, because it
+holds the right number of marker sticks for its level. It cannot be opened, and a hopper that
+could take from it is broken off as soon as it is placed: one under it, one above it pointing
+down, or one beside it pointing in. Breaking the receiver gives back only the receiver.
 
 The level travels only when an emitter's signal changes, so a channel that stays the same costs
 nothing. Every two seconds each Analog Receiver checks its channel again, which picks up a channel
@@ -94,7 +100,8 @@ Pagers are only looked for on the tick a channel turns on.
 | Receiver never turns on | The channel names are identical, the Emitter is powered, and there are iron blocks next to the Receiver |
 | Receiver stays on | Another Emitter on the same channel is still powered |
 | Analog Receiver shows 15 | A plain Wireless Emitter on the channel is powered: it counts as 15 |
-| Analog level not on the dust | The dust must touch a **target block** next to the Analog Receiver, not the receiver itself |
+| Analog level not on the dust | Use a comparator facing away from the receiver, or dust touching a **target block** next to it |
+| My hopper broke next to the receiver | Hoppers that could take from it are not allowed; feed it nothing, it needs no items |
 | Remote does nothing | Its channel matches the Receiver's exactly |
 | Pager stays silent | Its channel matches the emitter's exactly, capitals included, and the channel was off before (another powered emitter on it means it is already on) |
 
@@ -116,7 +123,14 @@ Pagers are only looked for on the tick a channel turns on.
   the other emitters on the channel for their levels and pushes the strongest to the Analog
   Receivers on it. Channels are compared as values, never pasted into a command.
 - An Analog Receiver works its level out from scratch when placed and every 40 ticks
-  (`ra.wl.synced`), and rewrites its target blocks then.
+  (`ra.wl.synced`), and rewrites its target blocks and its barrel then.
+- The barrel holds ceil(27 (level - 1) / 14) sticks for a level (at least one, none for 0), each
+  with `max_stack_size` 1 and `custom_data {ra:{analog_receiver_fill:1b}}`, so a comparator gives
+  floor(1 + 14 n / 27) = the level. It is locked with `lock` = a barrier carrying custom data no
+  item has. Every tick, each receiver tests its six neighbours for a hopper that could reach it
+  and breaks it with `setblock … destroy` (so it drops with its contents). A hopper minecart under
+  it is not caught; the resync puts the right sticks back. On break, the sticks the barrel dropped
+  within 3 blocks are removed.
 - On the tick a channel turns on, `ra_wireless:channel/page` checks the emitter's channel with
   `ra_lib:safe/guard` (format NAME) and pastes it, quoted, into one item predicate per slot group:
   `execute as @a if items entity @s container.* *[minecraft:custom_data~{ra:{pager:1b,channel:"…"}}]`,

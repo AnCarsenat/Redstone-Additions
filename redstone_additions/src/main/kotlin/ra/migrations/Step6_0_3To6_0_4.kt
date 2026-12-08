@@ -19,6 +19,9 @@ internal val m6_0_3 = migration("6.0.3", "6.0.4") {
 	entity("note_sequencer") { removeBlock("note_sequencer", "minecraft:chiseled_quartz_block") }
 	entity("jukebox_controller") { removeJukeboxController() }
 	// The Wire's look is wider (#227): its displays are drawn again at the new size.
+	// The Analog Receiver is a locked barrel now (#229): the amethyst block becomes one, and the
+	// next resync fills it for its level.
+	entity("analog_receiver") { receiverToBarrel() }
 	entity("electric_wire") { raw("execute at @s run function ${ra.modules.wires.common.Common.updateWireDisplays.asId()}") }
 }
 
@@ -81,4 +84,14 @@ private fun Function.removeJukeboxController() {
 		raw("kill @s")
 	}
 	raw("execute at @s run function ${body.asId()}")
+}
+
+/** As an Analog Receiver marker: its amethyst block becomes the locked barrel, filled on the next resync. */
+private fun Function.receiverToBarrel() {
+	val body = fn(Ns.MIGRATIONS, "6.0.3-to-6.0.4/analog_receiver_barrel") {
+		raw("setblock ~ ~ ~ ${ra.modules.wireless.AnalogReceiver.PHYSICAL}")
+		raw("function ${ra.modules.wireless.AnalogReceiver.lock.asId()}")
+		raw("tag @s remove ra.wl.synced")
+	}
+	raw("execute at @s if block ~ ~ ~ minecraft:amethyst_block run function ${body.asId()}")
 }

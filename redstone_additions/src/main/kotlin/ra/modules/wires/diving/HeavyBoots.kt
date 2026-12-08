@@ -40,6 +40,9 @@ object HeavyBoots : PackPart {
 	/** Ticks left before the next jump on the bottom. Set by [jumped], counted down by [drain]. */
 	const val JUMP = "ra.wires.hbj"
 
+	/** Deaths, to drop the debt of a player who died drained: they respawn with a full bar. */
+	const val DEATHS = "ra.wires.hbd"
+
 	const val DRAINED = "ra.wires.hb_drained"
 	const val FED = "ra.wires.hb_fed"
 
@@ -64,12 +67,15 @@ object HeavyBoots : PackPart {
 		raw("scoreboard objectives add $DEBT dummy")
 		raw("scoreboard objectives add $LAST dummy")
 		raw("scoreboard objectives add $JUMP dummy")
+		raw("scoreboard objectives add $DEATHS deathCount")
 	}
 
 	override fun Ra.register() {
 		pack.define(drain) {
 			raw("scoreboard players add @s $JUMP 0")
 			raw("execute if score @s $JUMP matches 1.. run scoreboard players remove @s $JUMP 1")
+			// Food cannot drop in creative or spectator: no drain, no Hunger icon.
+			raw("execute unless entity @s[gamemode=!creative,gamemode=!spectator] run return 0")
 			raw("execute store result score #hb.food $T run data get entity @s foodLevel")
 			raw("execute unless entity @s[tag=$DRAINED] run scoreboard players operation @s $LAST = #hb.food $T")
 			raw("execute unless entity @s[tag=$DRAINED] run scoreboard players set @s $DEBT 0")
@@ -89,6 +95,10 @@ object HeavyBoots : PackPart {
 			// Saturation given last tick has fed once: take it off before it feeds again.
 			raw("execute as @a[tag=$FED] run effect clear @s minecraft:saturation")
 			raw("tag @a[tag=$FED] remove $FED")
+			// Died drained: the respawn bar is full, nothing to give back.
+			raw("scoreboard players set @a[tag=$DRAINED,scores={$DEATHS=1..}] $DEBT 0")
+			raw("tag @a[tag=$DRAINED,scores={$DEATHS=1..}] remove $DRAINED")
+			raw("scoreboard players reset @a[scores={$DEATHS=1..}] $DEATHS")
 			executeRun("as @a[tag=$DRAINED] unless $WORN", restore)
 			executeRun("as @a[tag=$DRAINED] unless predicate $IN_WATER", restore)
 		}

@@ -340,16 +340,23 @@ to anything beside it.
 | Block | Does |
 | --- | --- |
 | **Signal Cable** | Connects signal blocks. Holds nothing |
-| **Signal Writer** | Puts the redstone level reaching it on its network |
+| **Signal Writer** | Puts the redstone level reaching its front face on its network |
 | **Signal Reader** | Gives out its network's level as redstone, from the block itself |
 
 Signal Cables, Writers and Readers that touch form one network, like pipes or wires. A signal
 network never joins a pipe, a wire or an Item Pipe beside it.
 
+**Which way they face.** A Writer or a Reader is placed facing you, like a dispenser: the face you
+look at when you place it is its **redstone face**, marked with a red plate. Arrows on the four
+faces around it show which way the signal goes: into the block on a Writer, out of it on a
+Reader. A Writer reads redstone on its redstone face only, so power next to its other faces does
+nothing. A Reader is a target block, which powers every side in vanilla: its arrows show the face
+to wire from, but dust on any side gets the level.
+
 ### How a signal travels
 
-- A **Writer** with a redstone signal reaching it (dust, a lever, a repeater, a redstone block...)
-  writes that level on its network. It writes it again every tick the signal stays on.
+- A **Writer** with a redstone signal reaching its redstone face (dust, a lever, a repeater, a
+  redstone block...) writes that level on its network. It writes it again every tick the signal stays on.
 - A written signal stays on the network for the Writer's **duration**, counted from the last time
   it was written: 20 ticks (one second) by default. So a held lever keeps the signal on as long as
   it is held, plus the duration; a one-tick button press lasts the duration.
@@ -370,8 +377,8 @@ and 1200 ticks. A value an admin set outside that range is kept by the Wrench.
 The Goggles show:
 
 - Cable: the network's signal and number;
-- Writer: the level it is writing, the ticks left, its duration and its network;
-- Reader: its output and its network.
+- Writer: the level it is writing, the ticks left, its duration, its network and its input face;
+- Reader: its output, its network and its output face.
 
 Only loaded Writers count: a Writer in an unloaded chunk writes nothing, and its signal has
 ended by the time it loads again if its duration has passed.

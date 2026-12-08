@@ -14,8 +14,10 @@ This page mirrors key datapack milestones from the main project changelog.
   stays on the network for the Writer's *duration* after the Writer last saw it: 20 ticks by
   default, 1 to 1200 for players (Data Handler, or Shift+right-click with the Wrench to step it),
   no limit for admins. With several Writers the strongest live signal wins. Signal blocks never
-  join a pipe, a wire or an Item Pipe beside them. The Goggles show each block's signal and
-  network. See [Signal networks](transport-networks.md#signal-networks).
+  join a pipe, a wire or an Item Pipe beside them. The Writer and the Reader face you when placed,
+  like a dispenser: the Writer reads redstone on that face only, and a red plate and arrows on the
+  block show the way the signal goes (#227). The Goggles show each block's signal, network and
+  facing. See [Signal networks](transport-networks.md#signal-networks).
 - **Telling which multiblock you are building** (#78). When the Wrench cannot assemble a
   structure, it now tells you which machine of the base's tier is closest, which way it faces and
   how many of its blocks are in place (`Closest: Blast Forge, facing north, 19/26 blocks in
@@ -39,6 +41,8 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### Changed
 
+- **Wire** (#227): drawn a little thicker, so the conduit it is built on no longer shows through
+  it. Wires already placed are redrawn when the world loads.
 - **Networks of any size are rebuilt** (#42). A rebuild used to run whole in one tick, so a
   network over about 1,600 blocks ran past the game's command limit and was never rebuilt: after
   a break inside it, it stayed dead and was tried again every quarter of a second. A rebuild now

@@ -18,6 +18,8 @@ internal val m6_0_3 = migration("6.0.3", "6.0.4") {
 	entity("sequencer") { removeSequencer() }
 	entity("note_sequencer") { removeBlock("note_sequencer", "minecraft:chiseled_quartz_block") }
 	entity("jukebox_controller") { removeJukeboxController() }
+	// The Wire's look is wider (#227): its displays are drawn again at the new size.
+	entity("electric_wire") { raw("execute at @s run function ${ra.modules.wires.common.Common.updateWireDisplays.asId()}") }
 }
 
 /** The removed blocks' ids. */

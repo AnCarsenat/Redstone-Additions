@@ -72,6 +72,9 @@ one page, A to Z and by module.
 | ra_wires:spout                       | Spout                     | ![Spout recipe](images/recipes/ra_wires/spout.png){ width="220" } |
 | ra_wires:air_charger                 | Air Charger               | ![Air Charger recipe](images/recipes/ra_wires/air_charger.png){ width="220" } |
 | ra_wires:water_wheel                 | Water Wheel               | ![Water Wheel recipe](images/recipes/ra_wires/water_wheel.png){ width="220" } |
+| ra_wires:signal_cable                | Signal Cable              | ![Signal Cable recipe](images/recipes/ra_wires/signal_cable.png){ width="220" } |
+| ra_wires:signal_writer               | Signal Writer             | ![Signal Writer recipe](images/recipes/ra_wires/signal_writer.png){ width="220" } |
+| ra_wires:signal_reader               | Signal Reader             | ![Signal Reader recipe](images/recipes/ra_wires/signal_reader.png){ width="220" } |
 | ra_wires:creative_eu                 | Creative EU Source        | Creative only, no recipe — `ra_wires:items/give_creative` |
 | ra_wires:creative_fluid              | Creative Fluid Source     | Creative only, no recipe — `ra_wires:items/give_creative` |
 | ra_ender:ender_item_vault            | Ender Item Vault          | ![Ender Item Vault recipe](images/recipes/ra_ender/ender_item_vault.png){ width="220" } |

@@ -1,8 +1,9 @@
 # Audio
 
 Blocks that make sound on a redstone signal. The **Alarm** sounds while it is powered, the
-**Doorbell** chimes once per press, and the **Jukebox Controller** plays, stops and skips the
-music discs of a vanilla jukebox from redstone pulses.
+**Doorbell** chimes once per press, the **Jukebox Controller** plays, stops and skips the
+music discs of a vanilla jukebox from redstone pulses, and the **Note Sequencer** plays a song of
+note-block chords, one chord per pulse.
 
 ## Getting them
 
@@ -11,6 +12,7 @@ music discs of a vanilla jukebox from redstone pulses.
 | Alarm | redstone lamp | ![Alarm recipe](images/recipes/ra_audio/alarm.png){ width="220" } |
 | Doorbell | polished blackstone button | ![Doorbell recipe](images/recipes/ra_audio/doorbell.png){ width="220" } |
 | Jukebox Controller | waxed copper bulb | ![Jukebox Controller recipe](images/recipes/ra_audio/jukebox_controller.png){ width="220" } |
+| Note Sequencer | chiseled quartz block | ![Note Sequencer recipe](images/recipes/ra_audio/note_sequencer.png){ width="220" } |
 
 Operators: `/function ra_audio:items/give_all` (one of each).
 
@@ -126,6 +128,48 @@ top of the jukebox, as a jukebox does.
 | Goggles | State (playing, stopped, no jukebox), the disc, continuous |
 | Data Handler | `continuous` (on or off) |
 
+## Note Sequencer
+
+A chiseled quartz block that plays the note blocks laid out in front of it, one **chord** per
+redstone pulse. It works like the [Sequencer](logic-gates.md#sequencer), with a track of note
+blocks instead of iron blocks.
+
+```
+ seen from above, the Note Sequencer facing south (down the page):
+
+        [NS]          pulse 1 plays chord 1, pulse 2 chord 2, ...
+      [ 1 ][ 1 ]
+      [ 1 ][ 1 ]      each chord is a 2x2 square of the floor in front of it:
+      [ 2 ][ 2 ]      up to four note blocks played at once
+      [ 2 ][ 2 ]
+      [ 3 ][ 3 ]
+      [ 3 ][ 3 ]
+```
+
+- **Placing:** it faces you, like a dispenser, but always level: looking up or down while placing
+  it still gives the way you face. The Goggles show the facing.
+- **The track:** chord 1 is the 2x2 square right in front of it, at its height: the two blocks in
+  front of it and the two beside those on your right as you look at its front. Chord 2 is the next
+  2x2 square along, and so on, up to 15 chords (30 blocks long).
+- **Chords:** every note block in the square plays, with its own pitch (right-click it to tune it,
+  as in vanilla) and its own instrument (the block under it, as in vanilla; a mob head on top plays
+  that mob's sound). A square with no note block is a **rest**: put any other block in it (a slab,
+  a carpet) so the song does not end there. The track ends at the first square that is all air.
+- **Stepping:** each time redstone on the back, either side or the bottom turns **on**, the next
+  chord plays, then back to chord 1 after the last. A clock or a chain of repeaters plays the song
+  at a steady tempo.
+- **Reset:** redstone on the **top** goes back to the start: the next pulse plays chord 1. While the
+  top stays powered, pulses are ignored.
+- Everyone within 48 blocks hears it, like a note block (the *Machine sounds* preference does not
+  apply: it is music). Players with block particles on see the note above each block that plays.
+- The note blocks are not played by the game itself: the Note Sequencer reads them and plays the
+  same sound. A player head with a custom sound on top plays nothing.
+
+| Tool | Does |
+| --- | --- |
+| Goggles | The chord just played, the number of chords (counted when placed and on each pulse), the facing |
+| Data Handler | `step`, the chord just played (read only) |
+
 Server admins set the Alarm's interval and range and the Doorbell's range for new blocks on the
 **Audio** settings page, and can switch each block off for the world there.
 
@@ -148,7 +192,10 @@ Server admins set the Alarm's interval and range and the Doorbell's range for ne
 ### What runs
 
 Every tick, each Alarm, Doorbell and Jukebox Controller gets one block test (broken? powered?
-pressed?), nothing else while it is idle. The Alarm reads `redstone_lamp[lit=true]`, the
+pressed?), nothing else while it is idle. A Note Sequencer reads its four input sides and its top,
+as a logic gate does; only a rising edge does more: one scan of the track (at most 60 block
+tests), then, per note block of the chord, its note and instrument (at most 57 state tests) and
+one `playsound`. The Alarm reads `redstone_lamp[lit=true]`, the
 Doorbell `polished_blackstone_button[powered=true]`, the controller
 `waxed_copper_bulb[powered=true]`: the vanilla block carries the answer, so no redstone is read
 until the controller reads the signal strength once on a rising edge.
@@ -173,6 +220,7 @@ playing, nothing is scheduled.
 | Jukebox Controller | `data.properties.continuous` | play the next disc when one ends |
 | Jukebox Controller | `data.data.slot` | the chest slot the playing disc came from (-1 none) |
 | Jukebox Controller | `data.data.held` | the disc it keeps without a chest |
+| Note Sequencer | `data.properties.step` | the chord just played (0 after a reset) |
 | all | `data.status.*` | what the Goggles show |
 
 Discs are moved with `item replace`, which sets the jukebox's item the way a hopper does and so

@@ -20,7 +20,37 @@ Operators: `/function ra_multiblock:blocks/give_all`.
 1. Place the base for the machine you want (see the table below).
 2. Build the rest of the structure around it.
 3. Right-click the base with the Wrench. If the structure is complete it assembles; if not, the
-   Wrench tells you what is missing.
+   Wrench tells you how far along you are (below).
+
+### When it does not assemble
+
+The Wrench tells you, and only you, which machine of that base's tier your blocks are closest to,
+which way it faces and how many of its blocks are in place, then how that machine is built:
+
+```
+[Wrench] Not assembled. Closest: Blast Forge, facing north, 19/26 blocks in place.
+  A 3x3x3 of nether bricks with the base in the middle of its back face: ...
+  [Show missing]
+  Or: [Show Rock Metallic Drill]
+```
+
+- **[Show missing]** marks every wrong or missing block of that machine with a small glowing ghost
+  of the block that goes there, for 30 seconds. A ghost goes away as soon as the right block is in
+  its place, and all of them go when the machine assembles or the base is broken. Ghosts glow
+  through a wrong block, so you can see which one to replace. Everyone nearby sees them.
+- **[Show <machine>]** does the same for another machine of the tier, in the direction where most
+  of it is already built, or the way you are looking if none of it is.
+- On a bare base the Wrench lists every machine the tier can build, each with its own button.
+- The buttons work from your latest Wrench message only and within 32 blocks of the base; an older
+  message says so and asks you to right-click the base again.
+
+**Choosing the machine.** Shift+right-click a base with the Wrench to cycle what it builds:
+*Any structure* (the default), or one machine of its tier. A base set to one machine checks, counts
+and shows only that one, so the Wrench never guesses. The Data Handler shows the same setting as
+`target`.
+
+**Goggles.** Wearing the [Goggles](tools.md), an unassembled base shows its name and
+`Closest: Blast Forge 19/26` (or `Target: ...` when it is set to one machine), updated as you build.
 
 Breaking any block of an assembled machine takes it apart. The structure is also re-checked
 regularly, so a machine whose blocks were changed stops by itself.
@@ -104,8 +134,10 @@ base opposite the barrel stops it.
   `storage ra:multiblock types.<id>`; the checks themselves are predicates,
   `ra_lib_multiblock:structure/<id>/<facing>`.
 - Bricks are the block tag `#ra_multiblock:blast_forge_bricks`.
-- If a machine will not assemble: check there is exactly one base in the middle, the structure
-  matches block for block, and nothing else is assembled at the same spot. To see which block is
-  wrong, run `/tag @s add ra.debug`, then
+- Ghost blocks are `block_display` entities tagged `ra` and `ra.mb_ghost`, with their expiry game
+  time in `ra.mb_timer`. The uninstall and the full purge remove them with everything else.
+- If a machine will not assemble: use the Wrench's **[Show missing]** first. Check there is
+  exactly one base in the middle, the structure matches block for block, and nothing else is
+  assembled at the same spot. Operators can also get a text report of the wrong blocks: run `/tag @s add ra.debug`, then
   `/execute positioned <base x y z> run function ra_lib_multiblock:spec/<id>/debug/<facing>`
   (`<id>` is `blast_forge` or `rock_metallic_drill`). While you have the `ra.debug` tag, a machine that falls apart reports the same way.

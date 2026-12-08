@@ -1,6 +1,6 @@
 # Recipe Atlas
 
-Every recipe in the pack, in one place: 116 of them.
+Every recipe in the pack, in one place: 117 of them.
 
 !!! tip "Finding one"
     Use the search box with the item's name — every recipe below is indexed by
@@ -101,6 +101,7 @@ what the pack actually contains rather than what someone remembered to add.
 | [Nether Generator](#infinite-generators) | [Infinite Generators](infinite-generators.md) | Crafting table, shapeless |
 | [Netherite Multiblock Base](#multiblocks) | [Multiblocks](multiblocks.md) | Crafting table |
 | [Network Gauge](#transport-networks) | [Transport Networks](transport-networks.md) | Crafting table |
+| [Note Sequencer](#audio) | [Audio](audio.md) | Crafting table |
 | [Overstar](#not-crafted-won-on-an-enchanting-table) | [Ender Links](ender-links.md) | Enchanting table |
 | [Pager](#wireless-redstone) | [Wireless Redstone](wireless-redstone.md) | Crafting table |
 | [Pattern](#automation) | [Automation](automation.md) | Crafting table |
@@ -147,6 +148,7 @@ Module page: [Audio](audio.md) — give everything: `/function ra_audio:items/gi
 | **Alarm** | ![Alarm recipe](images/recipes/ra_audio/alarm.png){ width="220" } | Crafting table | `ra_audio:alarm` |
 | **Doorbell** | ![Doorbell recipe](images/recipes/ra_audio/doorbell.png){ width="220" } | Crafting table | `ra_audio:doorbell` |
 | **Jukebox Controller** | ![Jukebox Controller recipe](images/recipes/ra_audio/jukebox_controller.png){ width="220" } | Crafting table | `ra_audio:jukebox_controller` |
+| **Note Sequencer** | ![Note Sequencer recipe](images/recipes/ra_audio/note_sequencer.png){ width="220" } | Crafting table | `ra_audio:note_sequencer` |
 
 ## Automation
 

@@ -6,6 +6,26 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### Added
 
+- **Note Sequencer** (#99, Audio). A chiseled quartz block that plays a song laid out in note
+  blocks on the floor in front of it, one chord per redstone pulse: each chord is a 2x2 square, so
+  up to four note blocks (each with its own pitch and instrument) play at once. A square with no
+  note block is a rest; the song ends at the first empty square, up to 15 chords. It steps like the
+  Sequencer: back, sides or bottom play the next chord, the top goes back to the start. Crafted
+  from 3 note blocks, 2 repeaters, a comparator and 3 quartz blocks.
+- **Telling which multiblock you are building** (#78). When the Wrench cannot assemble a
+  structure, it now tells you which machine of the base's tier is closest, which way it faces and
+  how many of its blocks are in place (`Closest: Blast Forge, facing north, 19/26 blocks in
+  place.`), followed by that machine's own building hint. On a bare base it lists every machine the
+  tier can build. The message goes to you alone, whatever your chat notice setting.
+- **Ghost blocks** (#78). The Wrench's **[Show missing]** button, and one **[Show <machine>]**
+  button per other machine of the tier, mark every wrong or missing block with a small glowing
+  ghost of the block that goes there, for 30 seconds. A ghost disappears once its block is right;
+  all of them go when the machine assembles or the base is broken.
+- **Choosing what a base builds** (#78). Shift+right-click a Multiblock Base with the Wrench to
+  cycle its target: any structure (the default) or one machine of its tier. A base set to one
+  machine checks, counts and shows only that one.
+- **Goggles on an unassembled base** (#78) show `Closest: <machine> n/total`, or the target's
+  progress, updated as you build.
 - **Maximum network size** (#42). A server setting, *Max network size* on the new **Networks**
   page under Power & Fluids (`/function ra_settings:admin/networks/max_network_size_blocks/...`),
   caps how many blocks one pipe, wire or Item Pipe network may have: 10000 by default, 16 to
@@ -15,6 +35,19 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### Changed
 
+- **Sequencer: a chaser with a track** (#128). It now has a facing, set when placed like a
+  dispenser, and lights a line of iron blocks in front of it: each pulse turns the next iron block
+  into a redstone block and the one before back to iron. The number of iron blocks in the line
+  (up to 15) is the number of steps. The back, the sides and the bottom step it (only the sides
+  when it faces down or up); the top still resets it (the bottom, for one facing up). The target blocks around it still carry the step as
+  an analog level. The iron blocks around it no longer light on the last step: the last block of
+  the line is the carry. With no line in front, it counts its `steps` setting (Wrench) as before.
+  **Sequencers placed in 6.0.3** get a facing when the world loads: down, or, if the block below
+  is an iron or redstone block, the first of north, south, west, east that is not. That side
+  stops being an input; the others, the top reset, the step count and the analog level work as
+  before. One lit on its last step has the redstone blocks around it turned back to iron, as its next
+  step would have done. Turn one around by breaking and placing
+  it again.
 - **Networks of any size are rebuilt** (#42). A rebuild used to run whole in one tick, so a
   network over about 1,600 blocks ran past the game's command limit and was never rebuilt: after
   a break inside it, it stayed dead and was tried again every quarter of a second. A rebuild now
@@ -88,6 +121,11 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### For contributors
 
+- Multiblock specs: `preview(tag, block)` names the block a ghost draws for a block tag match
+  (required for every tag a spec uses); names and hints may not contain quotes; `any` is reserved.
+  The library generates `spec/<id>/count/<facing>`, `spec/closest/<tier>`, `spec/closest_info` and
+  the ghost functions (`MultiblockLib.Closest`, `MultiblockLib.Ghost`). The wrench's hard-coded
+  hint lists are gone; it uses each spec's `hint`. New objective `ra.wr.mb`.
 - **`choice(name, options, default)`** (#210): a property that is one of a fixed list of strings,
   edited with one button per option (`PropType.CHOICE`, code 10, schema keys `ch`, `chn`, `chb`;
   at most 12 options). **`item(name, tags = true)`** marks an item property whose block takes a

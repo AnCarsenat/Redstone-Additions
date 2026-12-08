@@ -129,6 +129,9 @@ internal object Assembly {
 			run { function(setupMarker) }
 		}
 
+		// Ghost blocks drawn for this base (the wrench's [Show missing]) have done their job.
+		function(MultiblockLib.Ghost.clearHere)
+
 		// Assembly effects.
 		raw("playsound minecraft:block.respawn_anchor.set_spawn block @a[distance=..16,scores={${Obj.USER_SOUND}=1..}] ~ ~ ~ 1 0.8")
 		raw("playsound minecraft:block.beacon.activate block @a[distance=..16,scores={${Obj.USER_SOUND}=1..}] ~ ~ ~ 0.8 1.5")

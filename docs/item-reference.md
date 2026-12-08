@@ -105,6 +105,7 @@ one page, A to Z and by module.
 | ra_audio:alarm                       | Alarm                     | ![Alarm recipe](images/recipes/ra_audio/alarm.png){ width="220" } |
 | ra_audio:doorbell                    | Doorbell                  | ![Doorbell recipe](images/recipes/ra_audio/doorbell.png){ width="220" } |
 | ra_audio:jukebox_controller          | Jukebox Controller        | ![Jukebox Controller recipe](images/recipes/ra_audio/jukebox_controller.png){ width="220" } |
+| ra_audio:note_sequencer              | Note Sequencer            | ![Note Sequencer recipe](images/recipes/ra_audio/note_sequencer.png){ width="220" } |
 
 ## Crafting Items
 

@@ -18,6 +18,7 @@ import ra.modules.multiblock.blastforge.BlastForge.registerBlastForge
 import ra.modules.multiblock.blocks.BaseTier
 import ra.modules.multiblock.blocks.Bases
 import ra.modules.multiblock.blocks.Bases.registerBases
+import ra.modules.multiblock.blocks.Bases.registerBaseStructures
 import ra.modules.multiblock.drills.RockMetallicDrill.registerRockMetallicDrill
 import ra.modules.multiblock.goggles.ShowIoLabel
 
@@ -38,6 +39,8 @@ object MultiblockModule : GameplayModule {
 		// The Upgrade Platform was removed in 6.0.3; ra_migrations takes old ones apart.
 		registerBlastForge()
 		registerRockMetallicDrill()
+		// After every structure of this module: the bases' targets and readouts list them.
+		registerBaseStructures()
 
 		pack.define(load) {
 			raw("""tellraw @a[tag=ra.debug] [{text:"[RA] ",color:"gold"},{text:"Multiblock module loaded",color:"gray"}]""")

@@ -8,4 +8,5 @@ internal val audioTree = listOf(
 	egg("ra_audio", "alarm", "Alarm", Items.REDSTONE_LAMP, Flag.TRUE),
 	egg("ra_audio", "doorbell", "Doorbell", Items.POLISHED_BLACKSTONE_BUTTON, Flag.TRUE),
 	egg("ra_audio", "jukebox_controller", "Jukebox Controller", Items.JUKEBOX, Flag.TRUE),
+	egg("ra_audio", "note_sequencer", "Note Sequencer", Items.NOTE_BLOCK, Flag.TRUE),
 )

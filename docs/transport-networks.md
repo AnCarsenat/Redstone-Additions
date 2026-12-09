@@ -39,9 +39,6 @@ and a tesla coil.
 | Air Charger | ![Air Charger recipe](images/recipes/ra_wires/air_charger.png){ width="220" } |
 | Air Tank (chestplate) | ![Air Tank recipe](images/recipes/ra_wires/air_tank.png){ width="220" } |
 | Heavy Boots | ![Heavy Boots recipe](images/recipes/ra_wires/heavy_boots.png){ width="220" } |
-| Signal Cable | ![Signal Cable recipe](images/recipes/ra_wires/signal_cable.png){ width="220" } |
-| Signal Writer | ![Signal Writer recipe](images/recipes/ra_wires/signal_writer.png){ width="220" } |
-| Signal Reader | ![Signal Reader recipe](images/recipes/ra_wires/signal_reader.png){ width="220" } |
 
 Operators: the **Wires Bundle** (`/function ra:items/bundles/give_wires_bundle`) has everything;
 `/function ra_wires:items/give_creative` gives the two creative sources.
@@ -335,58 +332,6 @@ within its *radius* once a second, with an electric arc and a crackle.
   cost per mob and the grid's EU.
 - The arcs and the sound follow each player's particle and sound settings.
 
-## Signal networks
-
-A **signal network** carries a redstone signal, 1 to 15, over any distance without losing
-strength. Unlike dust it never fades, runs up and down as easily as along, and does not connect
-to anything beside it.
-
-| Block | Does |
-| --- | --- |
-| **Signal Cable** | Connects signal blocks. Holds nothing |
-| **Signal Writer** | Puts the redstone level reaching its front face on its network |
-| **Signal Reader** | Gives out its network's level as redstone, from the block itself |
-
-Signal Cables, Writers and Readers that touch form one network, like pipes or wires. A signal
-network never joins a pipe, a wire or an Item Pipe beside it.
-
-**Which way they face.** A Writer or a Reader is placed facing you, like a dispenser: the face you
-look at when you place it is its **redstone face**, marked with a red plate. Arrows on the four
-faces around it show which way the signal goes: into the block on a Writer, out of it on a
-Reader. A Writer reads redstone on its redstone face only, so power next to its other faces does
-nothing. A Reader is a target block, which powers every side in vanilla: its arrows show the face
-to wire from, but dust on any side gets the level.
-
-### How a signal travels
-
-- A **Writer** with a redstone signal reaching its redstone face (dust, a lever, a repeater, a
-  redstone block...) writes that level on its network. It writes it again every tick the signal stays on.
-- A written signal stays on the network for the Writer's **duration**, counted from the last time
-  it was written: 20 ticks (one second) by default. So a held lever keeps the signal on as long as
-  it is held, plus the duration; a one-tick button press lasts the duration.
-- With several Writers on one network, the **strongest** live signal wins. When it ends, the next
-  strongest one still live takes over.
-- Every **Reader** on the network gives out that level, 0 to 15, in the same tick: dust next to it
-  carries exactly that level, a comparator behind it reads it. With no live signal it
-  gives 0.
-
-The duration is set with the [Data Handler](tools.md) (1 to 1200 ticks; admins have no limit), or
-stepped with **Shift+right-click with the [Wrench](tools.md)**: 2, 5, 10, 20, 40, 100, 200, 600
-and 1200 ticks. A value an admin set outside that range is kept by the Wrench.
-
-!!! tip "A latch"
-    Dust run from a Reader back into a Writer on the same network keeps the signal on for ever,
-    as a vanilla loop would. A Reader placed right next to a Writer does not.
-
-The Goggles show:
-
-- Cable: the network's signal and number;
-- Writer: the level it is writing, the ticks left, its duration, its network and its input face;
-- Reader: its output, its network and its output face.
-
-Only loaded Writers count: a Writer in an unloaded chunk writes nothing, and its signal has
-ended by the time it loads again if its duration has passed.
-
 ## Reading a network with redstone
 
 ### Network Gauge
@@ -476,10 +421,6 @@ you extend it.
   working exactly as it was. Blocks placed or broken meanwhile are taken into the next rebuild.
   A rebuild that stops making progress for 10 seconds is stopped and tried again later, and
   admins are told once.
-- **Signal networks** are the `signal` class: a Writer's level and expiry live on its own block,
-  not on the network, so a split or a merge carries nothing over; Readers work out their level
-  from the live Writers on their network each tick a signal is live. With no live signal, signal
-  networks cost nothing per tick beyond one input test per Writer.
 - **Maximum network size.** A server setting (Power & Fluids › Networks, 10000 blocks by default,
   16 to 10000) caps how many blocks one network may have. A pipe, wire or Item Pipe that would take
   a network past it, or that would join two networks whose total is past it, stays unconnected:

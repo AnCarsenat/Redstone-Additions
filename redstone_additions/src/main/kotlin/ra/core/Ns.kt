@@ -34,7 +34,8 @@ enum class Ns(val id: String) {
 	SECURITY("ra_security"),
 	FARMING("ra_farming"),
 	RAILWORKS("ra_railworks"),
-	AUDIO("ra_audio");
+	AUDIO("ra_audio"),
+	SIGNAL("ra_signal");
 
 	override fun toString() = id
 }

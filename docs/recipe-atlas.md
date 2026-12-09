@@ -114,10 +114,7 @@ what the pack actually contains rather than what someone remembered to add.
 | [Route Rail](#railworks) | [Railworks](railworks.md) | Crafting table |
 | [Scorch Kit](#jetpacks) | [Jetpacks](jetpacks.md) | Crafting table |
 | [Shortener](#logic-gates) | [Logic Gates](logic-gates.md) | Crafting table |
-| [Signal Cable](#transport-networks) | [Transport Networks](transport-networks.md) | Crafting table |
 | [Signal Calculator](#logic-gates) | [Logic Gates](logic-gates.md) | Crafting table |
-| [Signal Reader](#transport-networks) | [Transport Networks](transport-networks.md) | Crafting table |
-| [Signal Writer](#transport-networks) | [Transport Networks](transport-networks.md) | Crafting table |
 | [Solar Panel](#transport-networks) | [Transport Networks](transport-networks.md) | Crafting table |
 | [Spitter](#interactive-machines) | [Interactive Machines](interactive-machines.md) | Crafting table |
 | [Spout](#transport-networks) | [Transport Networks](transport-networks.md) | Crafting table |
@@ -368,9 +365,6 @@ Module page: [Transport Networks](transport-networks.md) — give everything: `/
 | **Liquid Tank** | ![Liquid Tank recipe](images/recipes/ra_wires/liquid_tank.png){ width="220" } | Crafting table | `ra_wires:liquid_tank` |
 | **Liquid Valve** | ![Liquid Valve recipe](images/recipes/ra_wires/liquid_valve.png){ width="220" } | Crafting table | `ra_wires:liquid_valve` |
 | **Network Gauge** | ![Network Gauge recipe](images/recipes/ra_wires/network_gauge.png){ width="220" } | Crafting table | `ra_wires:network_gauge` |
-| **Signal Cable** | ![Signal Cable recipe](images/recipes/ra_wires/signal_cable.png){ width="220" } | Crafting table | `ra_wires:signal_cable` |
-| **Signal Reader** | ![Signal Reader recipe](images/recipes/ra_wires/signal_reader.png){ width="220" } | Crafting table | `ra_wires:signal_reader` |
-| **Signal Writer** | ![Signal Writer recipe](images/recipes/ra_wires/signal_writer.png){ width="220" } | Crafting table | `ra_wires:signal_writer` |
 | **Solar Panel** | ![Solar Panel recipe](images/recipes/ra_wires/solar_panel.png){ width="220" } | Crafting table | `ra_wires:solar_panel` |
 | **Spout** | ![Spout recipe](images/recipes/ra_wires/spout.png){ width="220" } | Crafting table | `ra_wires:spout` |
 | **Tesla Coil** | ![Tesla Coil recipe](images/recipes/ra_wires/tesla_coil.png){ width="220" } | Crafting table | `ra_wires:tesla_coil` |

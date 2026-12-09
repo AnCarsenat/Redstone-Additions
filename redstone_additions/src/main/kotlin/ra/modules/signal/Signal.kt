@@ -1,4 +1,4 @@
-package ra.modules.wires.signal
+package ra.modules.signal
 
 import io.github.ayfri.kore.arguments.types.literals.self
 import io.github.ayfri.kore.commands.function
@@ -25,7 +25,6 @@ import ra.core.define
 import ra.core.executeRun
 import ra.core.raw
 import ra.core.ref
-import ra.modules.wires.WiresBlocks
 import ra.modules.wires.WiresBlocks.stackNbt
 import ra.modules.wires.common.Common
 import ra.modules.wires.common.SIGNAL
@@ -106,22 +105,22 @@ object SignalNetwork : PackPart {
 
 	private const val T = "ra.wires.tmp"
 
-	val tick = ref(Ns.WIRES, "signal/tick")
-	private val write = ref(Ns.WIRES, "signal/write")
-	private val writeOn = ref(Ns.WIRES, "signal/write_on")
-	private val update = ref(Ns.WIRES, "signal/update")
-	private val read = ref(Ns.WIRES, "signal/read")
-	private val output = ref(Ns.WIRES, "signal/output")
-	private val netLevel = ref(Ns.WIRES, "signal/net_level")
-	private val cycleDuration = ref(Ns.WIRES, "blocks/$WRITER/cycle_duration")
-	val updateDisplays = ref(Ns.WIRES, "common/update_signal_displays")
+	val tick = ref(Ns.SIGNAL, "signal/tick")
+	private val write = ref(Ns.SIGNAL, "signal/write")
+	private val writeOn = ref(Ns.SIGNAL, "signal/write_on")
+	private val update = ref(Ns.SIGNAL, "signal/update")
+	private val read = ref(Ns.SIGNAL, "signal/read")
+	private val output = ref(Ns.SIGNAL, "signal/output")
+	private val netLevel = ref(Ns.SIGNAL, "signal/net_level")
+	private val cycleDuration = ref(Ns.SIGNAL, "blocks/$WRITER/cycle_duration")
+	val updateDisplays = ref(Ns.SIGNAL, "common/update_signal_displays")
 
-	val cableGoggles = ref(Ns.WIRES, "blocks/$CABLE/goggles")
-	val writerGoggles = ref(Ns.WIRES, "blocks/$WRITER/goggles")
-	val readerGoggles = ref(Ns.WIRES, "blocks/$READER/goggles")
-	private val cableBreak = ref(Ns.WIRES, "blocks/$CABLE/on_break")
-	private val writerBreak = ref(Ns.WIRES, "blocks/$WRITER/on_break")
-	private val readerBreak = ref(Ns.WIRES, "blocks/$READER/on_break")
+	val cableGoggles = ref(Ns.SIGNAL, "blocks/$CABLE/goggles")
+	val writerGoggles = ref(Ns.SIGNAL, "blocks/$WRITER/goggles")
+	val readerGoggles = ref(Ns.SIGNAL, "blocks/$READER/goggles")
+	private val cableBreak = ref(Ns.SIGNAL, "blocks/$CABLE/on_break")
+	private val writerBreak = ref(Ns.SIGNAL, "blocks/$WRITER/on_break")
+	private val readerBreak = ref(Ns.SIGNAL, "blocks/$READER/on_break")
 
 	/** Tag on the Writer's and Reader's direction displays. */
 	const val DIR_DISPLAY = "ra.wires.signal_dir"
@@ -133,9 +132,9 @@ object SignalNetwork : PackPart {
 		"west" to intArrayOf(-1, 0, 0), "east" to intArrayOf(1, 0, 0),
 	)
 
-	private val writerInput = ref(Ns.WIRES, "blocks/$WRITER/input")
-	private fun drawFn(id: String, facing: String) = ref(Ns.WIRES, "blocks/$id/draw_$facing")
-	private fun drawAny(id: String) = ref(Ns.WIRES, "blocks/$id/draw")
+	private val writerInput = ref(Ns.SIGNAL, "blocks/$WRITER/input")
+	private fun drawFn(id: String, facing: String) = ref(Ns.SIGNAL, "blocks/$id/draw_$facing")
+	private fun drawAny(id: String) = ref(Ns.SIGNAL, "blocks/$id/draw")
 
 	private fun sel(id: String, extra: String = "") = "@e[type=marker,tag=ra.custom_block.$id$extra]"
 	private val liveWriter = sel(WRITER, ",scores={$LVL=1..},limit=1")
@@ -376,7 +375,7 @@ object SignalNetwork : PackPart {
 
 	/** The block's egg where it stood, then the marker goes. */
 	private fun Function.dropItem(id: String) {
-		raw("summon item ~ ~ ~ {Item:${WiresBlocks.items.first { it.block.id == id }.stackNbt().toSnbt()}}")
+		raw("summon item ~ ~ ~ {Item:${SignalModule.items.first { it.block.id == id }.stackNbt().toSnbt()}}")
 		kill(self())
 	}
 }

@@ -122,6 +122,8 @@ skipped with a warning, not a failure. See Kore's
 3. `/reload` in game and test.
 4. The build fails on any problem Kore's validation or `PackValidator` finds (see [Getting Started](getting-started.md));
    read the list it prints. `-Pra.strict=false` turns undefined references into warnings for half-written work.
+5. `-Pra.unreleased` also builds the modules kept out of releases (today the Signal Networks module,
+   `ra.modules.signal`; see `planning/design/signal-networks.md`). Releases never pass it.
 
 Read [Architecture](architecture.md) for the model (parts, the `Ra` registry, load and tick
 order) and [Conventions](conventions.md) before writing Kotlin. [Kore Gotchas](gotchas.md) lists

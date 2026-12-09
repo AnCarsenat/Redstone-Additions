@@ -9,18 +9,6 @@
   For players it is no louder than a vanilla sound: volume up to 100 %, range up to 32 blocks, one
   sound a second at most, pitch 50 to 200 %. Admins have no limits. Crafted from 6 copper ingots,
   a feather, a note block and redstone.
-- **Signal networks** (#47). Three new Transport Networks blocks carry a redstone signal, 1 to 15,
-  over any distance without fading: the **Signal Cable** (copper and redstone, 8 at a time), the
-  **Signal Writer** (built round a repeater) and the **Signal Reader** (round a comparator and a
-  target). A Writer puts the redstone level reaching it on its network; every Reader on the network
-  gives that level out from the block itself, exactly, for dust or a comparator. A written signal
-  stays on the network for the Writer's *duration* after the Writer last saw it: 20 ticks by
-  default, 1 to 1200 for players (Data Handler, or Shift+right-click with the Wrench to step it),
-  no limit for admins. With several Writers the strongest live signal wins. Signal blocks never
-  join a pipe, a wire or an Item Pipe beside them. The Writer and the Reader face you when placed,
-  like a dispenser: the Writer reads redstone on that face only, and a red plate and arrows on the
-  block show the way the signal goes (#227). The Goggles show each block's signal, network and
-  facing. See [Signal networks](transport-networks.md#signal-networks).
 - **Telling which multiblock you are building** (#78). When the Wrench cannot assemble a
   structure, it now tells you which machine of the base's tier is closest, which way it faces and
   how many of its blocks are in place (`Closest: Blast Forge, facing north, 19/26 blocks in

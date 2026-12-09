@@ -28,7 +28,6 @@ import ra.modules.wires.media.Media
 import ra.modules.wires.machine.MachineClock
 import ra.modules.wires.readout.Readout
 import ra.modules.wires.readout.Readout.resetFlag
-import ra.modules.wires.signal.SignalNetwork
 
 object WiresLifecycle : PackPart {
 	val giveCreative = ref(Ns.WIRES, "items/give_creative")
@@ -52,7 +51,6 @@ object WiresLifecycle : PackPart {
 
 			scoreboard.objectives.add("ra.wires.tmp")
 			scoreboard.objectives.add("ra.wires.tmp2")
-			with(SignalNetwork) { objectives() }
 			with(HeavyBoots) { objectives() }
 
 			function(Media.init)
@@ -89,7 +87,6 @@ object WiresLifecycle : PackPart {
 			function(Electric.tick)
 			function(Readout.tick)
 			function(MachineClock.tick)
-			function(SignalNetwork.tick)
 			function(HeavyBoots.tick)
 		}
 	}

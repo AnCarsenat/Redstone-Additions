@@ -13,6 +13,12 @@ import ra.core.raw
 import ra.core.ref
 
 object Common : PackPart {
+	/**
+	 * Marker tag -> display update, for conduits another module places through the Wires placement
+	 * (the Signal Cable). Filled before Wires registers: see RedstoneAdditions.UNRELEASED.
+	 */
+	val extraDisplayUpdates = mutableListOf<Pair<String, io.github.ayfri.kore.arguments.types.resources.FunctionArgument>>()
+
 	val tickCleanup = ref(Ns.WIRES, "common/tick_cleanup")
 	val updateModelLocalAndNeighbors = ref(Ns.WIRES, "common/update_model_local_and_neighbors")
 	val updateModelSingle = ref(Ns.WIRES, "common/update_model_single")
@@ -46,7 +52,8 @@ object Common : PackPart {
 			function(RaLib.Transport.updateConnectionStatus)
 			executeRun("if entity @s[tag=ra.custom_block.liquid_pipe]", Common.updatePipeDisplays)
 			executeRun("if entity @s[tag=ra.custom_block.electric_wire]", Common.updateWireDisplays)
-			executeRun("if entity @s[tag=ra.custom_block.signal_cable]", ra.modules.wires.signal.SignalNetwork.updateDisplays)
+			// Other modules' conduits on the same placement (the unreleased Signal Cable).
+			for ((tag, fn) in extraDisplayUpdates) executeRun("if entity @s[tag=$tag]", fn)
 		}
 
 		pack.define(Common.updatePipeDisplays) {

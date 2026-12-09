@@ -226,8 +226,8 @@ whole step gives none. Only oxygen fills a tank. The Goggles show `charging`, `f
 (nobody on it wearing a tank), `no_oxygen` or `no_network`.
 
 **Heavy Boots** (iron boots' armour) make you sink in water, about 4 blocks a second, and walk
-on the bottom at your usual pace. A jump on the bottom clears a full block whichever way you look,
-and goes higher while you hold jump. You cannot swim with them: in water they bring your hunger bar
+on the bottom at your usual pace. Holding jump on the bottom lifts you about 1.3 blocks whichever way
+you look, like a jump on land (a tap goes about half as high). You cannot swim with them: in water they bring your hunger bar
 down to 3, too low to sprint, and give the food back 2 seconds after you leave the water (at once
 if you take them off), so bobbing at the surface does not start the drain over. Until the bar is down
 (about 6 seconds from full) a swimmer is pushed down instead. To get out, walk into a ledge or use
@@ -564,8 +564,8 @@ you extend it.
   without the boots; the Hunger itself stops on leaving. A jump on the bottom is an
   `apply_impulse` up when the player is in water, on the ground and holding jump, with a 5-tick
   cooldown in `ra.wires.hbj`. The game turns an impulse's direction with the look, so there is one
-  impulse per 10 degrees of pitch (`ra.wires.hbp`, stored by the drain), each sized so the push
-  up is at least 0.45 blocks a tick.
+  impulse per 5 degrees of pitch (`ra.wires.hbp`, stored by the drain), each sized so the push
+  up is 0.34 to 0.37 blocks a tick.
 - **Water Wheel** (`ra_wires:blocks/water_wheel/*`): property `eu_per_block` (1–1000, admin
   only); status `data.status.wheel`, `water`, `output` (EU/t), `accepted`. The marker's facing
   (placed with dir 3) is the axle: north or south turns the wheel in the X-Y plane, anything else

@@ -1,5 +1,7 @@
 package ra
 
+import ra.modules.signal.SignalModule
+
 import io.github.ayfri.kore.DataPack
 import io.github.ayfri.kore.arguments.chatcomponents.textComponent
 import io.github.ayfri.kore.arguments.colors.Color
@@ -62,6 +64,13 @@ object RedstoneAdditions {
 	const val PACK_NAME = "redstone_additions"
 
 	/**
+	 * Modules kept in the source but left out of the pack unless the build is run with
+	 * `-Pra.unreleased` ([SignalModule]). The default build, DevWorld deploys included, and the
+	 * Modrinth release leave them out.
+	 */
+	val UNRELEASED: Boolean get() = System.getProperty("ra.unreleased", "false").toBoolean()
+
+	/**
 	 * Gameplay modules. `ra:load` and `ra:tick` call them in this order, which is the order the
 	 * beet version hard-coded in `ra:load` / `ra:tick`.
 	 */
@@ -84,7 +93,7 @@ object RedstoneAdditions {
 		FarmingModule,
 		RailworksModule,
 		AudioModule,
-	)
+	) + listOfNotNull(SignalModule.takeIf { UNRELEASED })
 
 	/**
 	 * Every part, in registration order. Parts that build shared dispatch functions from the
@@ -136,6 +145,7 @@ object RedstoneAdditions {
 				textComponent("Ancar", Color.AQUA) { underlined = true }
 		}
 
+		if (UNRELEASED) SignalModule.hookIntoWires()
 		val ra = Ra(this)
 		for (part in parts) with(part) { ra.register() }
 		ra.runDeferred()

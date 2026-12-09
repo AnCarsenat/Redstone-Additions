@@ -59,7 +59,6 @@ import ra.modules.wires.liquid.LiquidBreak
 import ra.modules.wires.media.Media
 import ra.modules.wires.machine.MachineClock
 import ra.modules.wires.readout.Readout
-import ra.modules.wires.signal.SignalNetwork
 
 /**
  * Transport Networks (`ra_wires`): fluid pipes and tanks, electric wires and machines, and the
@@ -89,7 +88,6 @@ object WiresModule : GameplayModule {
 		Readout, NetworkGauge, UsageMeter,
 		MachineClock, TeslaCoil, Spout, WaterWheel, AirCharger,
 		DivingItems, AirTank, HeavyBoots,
-		SignalNetwork,
 	)
 
 	override fun Ra.register() {

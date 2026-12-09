@@ -115,12 +115,14 @@ internal val wiresTree = listOf(
 	egg("ra_wires", "liquid_tank", "Liquid Tank", Items.WAXED_COPPER_BLOCK, TRUE),
 	egg("ra_wires", "liquid_valve", "Liquid Valve", Items.WAXED_CUT_COPPER, TRUE),
 	egg("ra_wires", "network_gauge", "Network Gauge", Items.COMPARATOR, TRUE),
-	egg("ra_wires", "signal_cable", "Signal Cable", Items.RED_CANDLE, TRUE),
-	egg("ra_wires", "signal_reader", "Signal Reader", Items.TARGET, TRUE),
-	egg("ra_wires", "signal_writer", "Signal Writer", Items.REPEATER, TRUE),
 	egg("ra_wires", "solar_panel", "Solar Panel", Items.DAYLIGHT_DETECTOR, TRUE),
 	egg("ra_wires", "spout", "Spout", Items.WAXED_EXPOSED_COPPER_GRATE, ONE),
 	egg("ra_wires", "tesla_coil", "Tesla Coil", Items.LIGHTNING_ROD, ONE),
 	egg("ra_wires", "usage_meter", "Usage Meter", Items.CLOCK, TRUE),
 	egg("ra_wires", "water_wheel", "Water Wheel", Items.STRIPPED_SPRUCE_LOG, TRUE),
+) + if (!ra.RedstoneAdditions.UNRELEASED) emptyList() else listOf(
+	// The unreleased signal module (ra.modules.signal); its items keep their ra_wires ids.
+	egg("ra_wires", "signal_cable", "Signal Cable", Items.RED_CANDLE, TRUE),
+	egg("ra_wires", "signal_reader", "Signal Reader", Items.TARGET, TRUE),
+	egg("ra_wires", "signal_writer", "Signal Writer", Items.REPEATER, TRUE),
 )

@@ -65,7 +65,7 @@ object Placement : PackPart {
 
 			data(Storage.WIRES) { remove("spec") }
 
-			for ((placeId, spec) in SPECS) raw("execute if entity @s[tag=ra.place.$placeId] run data modify storage ra:wires spec set value $spec")
+			for ((placeId, spec) in SPECS + extraSpecs) raw("execute if entity @s[tag=ra.place.$placeId] run data modify storage ra:wires spec set value $spec")
 
 			raw("execute unless data storage ra:wires spec run return 0")
 

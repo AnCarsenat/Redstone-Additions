@@ -226,9 +226,10 @@ whole step gives none. Only oxygen fills a tank. The Goggles show `charging`, `f
 (nobody on it wearing a tank), `no_oxygen` or `no_network`.
 
 **Heavy Boots** (iron boots' armour) make you sink in water, about 4 blocks a second, and walk
-on the bottom at your usual pace. Jumping on the bottom works like a jump on land (about 1.25
-blocks). You cannot swim with them: in water they bring your hunger bar down to 3, too low to
-sprint, and give the food back when you leave the water or take them off. Until the bar is down
+on the bottom at your usual pace. A jump on the bottom clears a full block whichever way you look,
+and goes higher while you hold jump. You cannot swim with them: in water they bring your hunger bar
+down to 3, too low to sprint, and give the food back 2 seconds after you leave the water (at once
+if you take them off), so bobbing at the surface does not start the drain over. Until the bar is down
 (about 6 seconds from full) a swimmer is pushed down instead. To get out, walk into a ledge or use
 a ladder. On land they are
 ordinary boots. Their weight is the boots' own enchantment, **Heavy**, so it goes where the
@@ -559,9 +560,12 @@ you extend it.
   second) an `apply_impulse` down of at least 0.1 blocks a tick. Another `tick` effect runs
   `ra_wires:diving/heavy_drain` in water: Hunger 255 (hidden particles) until `foodLevel` is 3,
   counting the points taken in `ra.wires.hb`; `ra_wires:diving/heavy_tick` gives them back
-  (one tick of Saturation) once the player is out of water or without the boots. A jump on the
-  bottom is an `apply_impulse` of 0.3 up when the player is in water, on the ground and holding
-  jump, with a 5-tick cooldown in `ra.wires.hbj`.
+  (one tick of Saturation) 40 ticks after the player leaves the water (`ra.wires.hbo`), or at once
+  without the boots; the Hunger itself stops on leaving. A jump on the bottom is an
+  `apply_impulse` up when the player is in water, on the ground and holding jump, with a 5-tick
+  cooldown in `ra.wires.hbj`. The game turns an impulse's direction with the look, so there is one
+  impulse per 10 degrees of pitch (`ra.wires.hbp`, stored by the drain), each sized so the push
+  up is at least 0.45 blocks a tick.
 - **Water Wheel** (`ra_wires:blocks/water_wheel/*`): property `eu_per_block` (1–1000, admin
   only); status `data.status.wheel`, `water`, `output` (EU/t), `accepted`. The marker's facing
   (placed with dir 3) is the axle: north or south turns the wheel in the X-Y plane, anything else

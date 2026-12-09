@@ -1,6 +1,6 @@
 # Changelog
 
-## [v6.0.4] - Unreleased
+## [v6.0.4] - 2026-12-09 - Parrot in a Box, multiblock hints and bigger networks
 
 ### Added
 
@@ -100,10 +100,9 @@
 
 ### Removed
 
-- **Sequencer, Note Sequencer and Jukebox Controller** (#226). The three blocks are gone, with
-  their recipes and advancements. Any placed in a world are removed when it loads, with no item
-  back; a lit Sequencer's iron blocks are put back to iron first, and a disc held by a Jukebox
-  Controller drops.
+- **Sequencer and Jukebox Controller** (#226). Both blocks are gone, with their recipes and
+  advancements. Any placed in a world are removed when it loads, with no item back; a disc held by
+  a Jukebox Controller drops.
 
 ### Fixed
 
@@ -128,6 +127,16 @@
   The library generates `spec/<id>/count/<facing>`, `spec/closest/<tier>`, `spec/closest_info` and
   the ghost functions (`MultiblockLib.Closest`, `MultiblockLib.Ghost`). The wrench's hard-coded
   hint lists are gone; it uses each spec's `hint`. New objective `ra.wr.mb`.
+- **Unreleased modules** (#242). `-Pra.unreleased` adds modules kept in the source but out of
+  releases (`RedstoneAdditions.UNRELEASED`). The first is Signal Networks (#47): the Signal Cable,
+  Writer and Reader, now `ra.modules.signal` with functions in `ra_signal`, placed through the
+  Wires placement via `extraSpecs` and `Common.extraDisplayUpdates`. Their docs are in
+  `planning/design/signal-networks.md`.
+- **Heavy Boots** (#234, #238, #240): the enchantment's `tick` effects run
+  `ra_wires:diving/heavy_drain` (Hunger 255 to food 3, the points taken in `ra.wires.hb`) and give
+  the jump: one `apply_impulse` per 5 degrees of pitch (`ra.wires.hbp`), since the game turns an
+  impulse's direction with the look. Enchantment changes need the world reopened; `/reload` does
+  not reload them.
 - **`choice(name, options, default)`** (#210): a property that is one of a fixed list of strings,
   edited with one button per option (`PropType.CHOICE`, code 10, schema keys `ch`, `chn`, `chb`;
   at most 12 options). **`item(name, tags = true)`** marks an item property whose block takes a

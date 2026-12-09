@@ -2,7 +2,7 @@
 
 <img src="images/icon.png" alt="Redstone Additions" width="128">
 
-**Version:** v6.0.3  
+**Version:** v6.0.4  
 **Minecraft:** 26.3  
 **Author:** [AnCarsenat](https://github.com/AnCarsenat)
 
@@ -37,7 +37,7 @@ described in [Contributing Guidelines](contributing-guidelines.md#installing-int
 
 ## Modules
 
-**Looking for a recipe? [The Recipe Atlas](recipe-atlas.md) has all 116 of them on one
+**Looking for a recipe? [The Recipe Atlas](recipe-atlas.md) has all 115 of them on one
 page**, listed A to Z and grouped by module — plus the five items that have no recipe
 and are instead gambled for on an [enchanting table](enchant-crafting.md). This table
 is the shortcut: one sample per module, and where to read about it.
@@ -65,8 +65,8 @@ is the shortcut: one sample per module, and where to read about it.
 
 Current pack totals:
 
-- 97 placeable custom blocks
-- 116 recipes, all of them in the [Recipe Atlas](recipe-atlas.md)
+- 96 placeable custom blocks
+- 115 recipes, all of them in the [Recipe Atlas](recipe-atlas.md)
 - 9 tools (Wrench, Goggles, Data Handler, Creative Data Handler, Clipboard,
   Multimeter, Redstone Remote, Pager, Anchor Tablet)
 

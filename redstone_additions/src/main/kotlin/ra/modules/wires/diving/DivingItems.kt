@@ -111,30 +111,34 @@ object DivingItems : PackPart {
 
 	/**
 	 * Upward speed of a jump on the bottom. In water the wearer keeps 0.8 of it each tick and loses
-	 * 0.05 to the weight, while holding jump gives 0.04 back: 0.45 rises 1.1 blocks on a tap and up to
-	 * about 1.9 with jump held, so a full block is always in reach.
+	 * 0.05 to the weight, while holding jump gives 0.04 back: 0.34 rises about 1.3 blocks with jump
+	 * held (a land jump is 1.25), enough to step onto a block, and 0.75 on a tap.
 	 */
-	private const val JUMP_PUSH = 0.45
+	private const val JUMP_PUSH = 0.34
 
 	private class JumpBand(val minPitch: Int, val maxPitch: Int, val forward: Float, val magnitude: Float)
 
 	/**
-	 * One impulse per 10 degrees of pitch. Direction (0, 1, f) turned by a look of pitch p has a world
+	 * One impulse per [BAND] degrees of pitch. Direction (0, 1, f) turned by a look of pitch p has a world
 	 * Y of cos p - f sin p: f = 1 looking up (p < 0), -1 looking down, so cos |p| + sin |p|. The
-	 * magnitude is [JUMP_PUSH] over that band's smallest value: at least the full push, at most 16 %
+	 * magnitude is [JUMP_PUSH] over that band's smallest value: at least the full push, at most 8 %
 	 * more. Pitch is whole degrees from HeavyBoots.PITCH, stored by the drain earlier this tick.
 	 */
-	private fun jumpBands(): List<JumpBand> = (0 until 9).flatMap { k ->
-		val a = Math.toRadians(10.0 * k)
-		val b = Math.toRadians(10.0 * k + 10)
+	private fun jumpBands(): List<JumpBand> = (0 until 90 / BAND).flatMap { k ->
+		val lo = BAND * k
+		val a = Math.toRadians(lo.toDouble())
+		val b = Math.toRadians((lo + BAND).toDouble())
 		val least = minOf(cos(a) + sin(a), cos(b) + sin(b))
 		val magnitude = (JUMP_PUSH / least).toFloat()
-		val hi = if (k == 8) 90 else 10 * k + 9
+		val hi = if (lo + BAND == 90) 90 else lo + BAND - 1
 		listOf(
-			JumpBand(10 * k, hi, -1f, magnitude),
-			JumpBand(-hi, if (k == 0) -1 else -10 * k, 1f, magnitude),
+			JumpBand(lo, hi, -1f, magnitude),
+			JumpBand(-hi, if (k == 0) -1 else -lo, 1f, magnitude),
 		)
 	}
+
+	/** Degrees of pitch per jump band. */
+	private const val BAND = 5
 
 	private fun scoreRange(min: Int, max: Int) =
 		ContextIntProviderRange(ContextIntProviderBounds(min = ConstantContextIntProvider(min), max = ConstantContextIntProvider(max)))
@@ -206,7 +210,7 @@ object DivingItems : PackPart {
 					// A jump on the bottom: in deep water the game only swims up 0.04 a tick, which the
 					// weight cancels. The game turns an impulse's direction with the look, so a push
 					// along local up shrinks to nothing looking down. Up plus forward (looking up) or
-					// back (looking down) gives cos + sin of the pitch, 1 to 1.41: one band per 10
+					// back (looking down) gives cos + sin of the pitch, 1 to 1.41: one band per BAND
 					// degrees divides that out (see jumpBands).
 					for (band in jumpBands()) {
 						applyImpulse(coordinateScale = Vec3f(0f, 1f, 0f), direction = Vec3f(0f, 1f, band.forward), magnitude = constantLevelBased(band.magnitude)) {

@@ -30,6 +30,9 @@ object InputDataHandler {
 	val poll = tool("input_data_handler/poll")
 	val consume = tool("input_data_handler/consume")
 
+	/** The menu's trigger. Created at load, enabled for a player when the menu is shown. */
+	const val ACTION = "ra.input_handler.action"
+
 	private const val PREFIX = """{text:"[RA Input] ",color:"gold"}"""
 
 	fun Ra.registerInputDataHandler() {
@@ -49,24 +52,23 @@ object InputDataHandler {
 			function(showMenu)
 		}
 
-		// Non-OP trigger actions from the menu.
+		// Menu clicks, from ra:tick. The trigger is enabled only for players shown the menu.
 		pack.define(tick) {
-			// Every player may use the menu's trigger buttons.
-			raw("scoreboard players enable @a ra.input_handler.action")
-			executeRun("as @a[scores={ra.input_handler.action=1..}]", runAction)
+			executeRun("as @a[scores={$ACTION=1..}]", runAction)
 		}
 
 		// Run the selected menu action and re-enable the trigger.
 		pack.define(runAction) {
 			val actions = listOf(testNumber, testText, poll, consume, RaLib.Input.cancel, showMenu)
 			actions.forEachIndexed { i, fn -> executeRun("if score @s ra.input_handler.action matches ${i + 1}", fn) }
-			scoreboard.players.set(self(), "ra.input_handler.action", 0)
-			raw("scoreboard players enable @s ra.input_handler.action")
+			scoreboard.players.set(self(), ACTION, 0)
+			raw("scoreboard players enable @s $ACTION")
 		}
 
 		pack.define(showMenu) {
+			raw("scoreboard players enable @s $ACTION")
 			fun button(label: String, color: String, action: Int, hover: String) =
-				"""{text:"$label",color:"$color",click_event:{action:"run_command",command:"/trigger ra.input_handler.action set $action"},hover_event:{action:"show_text",value:"$hover"}}"""
+				"""{text:"$label",color:"$color",click_event:{action:"run_command",command:"/trigger $ACTION set $action"},hover_event:{action:"show_text",value:"$hover"}}"""
 			raw("tellraw @s \"\"")
 			raw("""tellraw @s [{text:"══════ ",color:"dark_gray"},{text:"Input Data Handler",color:"aqua",bold:true},{text:" ══════",color:"dark_gray"}]""")
 			raw("""tellraw @s [{text:"Shift+RMB with this tool to reopen this menu.",color:"gray"}]""")

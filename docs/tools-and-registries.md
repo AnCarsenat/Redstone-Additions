@@ -121,10 +121,11 @@ declares for you). `ra/core/Properties.kt` holds the builder.
 | Declaration | Type | Editor in the Data Handler |
 | --- | --- | --- |
 | `number(name, min = 0, max = 9999)` | int | number prompt, bounded |
-| `number(name, min = 1, max = 100, adminMax = 256)` | int, a range or radius | number prompt, bounded by `max` for players and by `adminMax` for admins (see [Admin limits](#admin-limits)) |
+| `number(name, min = 1, max = 100, adminMax = Admin.WORLD)` | int | number prompt, bounded by `min`..`max` for players and only by the technical `adminMin`..`adminMax` for admins (see [Admin limits](#admin-limits)) |
 | `bool(name)` | byte `0b`/`1b` | **[Toggle]** |
 | `text(name)` | string | the book; stored as typed, never parsed |
-| `item(name)` | string (item id) | the book, or **[Set from hand]** |
+| `item(name)` | string (item id) | the book, **[Hand]** or **[Clear]**; a known item shows on hover. `item(name, tags = true)` also takes a tag (`#minecraft:logs`), for a block whose command is `if items` or `if block`; without it a tag is refused |
+| `choice(name, listOf("water" to "Water", ...), default)` | string, one of the values | one button per option on the row, the current one in gold; at most 12 options. Writes a constant from the schema: nothing typed (schema keys `ch`, `chn`, `chb`) |
 | `text(name, TextFormat.SELECTOR)` | string in a [format](#text-formats) | the book, checked against the format |
 | `list(name, of = PropType.TEXT, max = 15, pad = true)` | list | a header with **[Add]** (until `max` entries), **[Edit all]** and **[List]**, which shows one row per entry ([Edit], [Remove]/[Clear]) |
 | `textList(name, max, pad, format, entryLabel = "Strength ")` | list of text | the same, each entry checked against the format, entries labelled *Strength 1…* |
@@ -352,7 +353,7 @@ Anything else is refused with a red message and the block is left unchanged.
 ### Menu buttons
 
 A row's button runs `/trigger ra.dh.action set <stamp × 10000 + code>`: code `100 + i` edits row
-`i` of `order."<type>"`, `400 + i` is that row's **[Set from hand]**, `550 + i` its **[Clear]**
+`i` of `order."<type>"`, `400 + i` is that row's **[Hand]**, `550 + i` its **[Clear]**
 (item rows), `700 + i` edits the
 undeclared property `known[i]`. A declared list's entries (rows 0–29, entries 0–98) use
 `1000 + 300 i + j` (**[Edit]** entry `j`), `+ 99` (**[Add]**), `+ 100 + j` (**[Remove]** /
@@ -379,39 +380,44 @@ menu instead, so schemas can be reordered freely.
 ### Admin limits
 
 `ra/core/Admin.kt` is the one place admins are defined (`Admin.TAG`, the `ra.admin` tag) and
-the one place their limits are. A range or radius declares two ceilings:
+the one place their bounds are. **Admins have no players' limits**: `min`, `max`, a list's `max`
+and a vec3's range are the players'. An admin meets only the declaration's technical bounds:
 
 ```kotlin
-number("radius", min = 1, max = BigTorch.MAX_RADIUS, adminMax = BigTorch.ADMIN_MAX_RADIUS)
+number("radius", min = 1, max = BigTorch.MAX_RADIUS, adminMax = Admin.WORLD)
+number("interval", min = 10, max = 1200, adminMin = 1)          // admins: 1 .. Admin.NUMBER_CAP
+textList("favourites", max = 8, adminMax = 8)                   // the menu has 8 slots
 ```
 
-`max` is what a player may set; `adminMax` (generated as `admin_max`) is what an admin may set.
-`adminMax` is a technical cap, not a balance one: past it the block would cost the server too much.
+| Declaration | Admin bound when not given | Generated as |
+| --- | --- | --- |
+| number `adminMin` | `min`, the smallest value the block can work with | `admin_min` |
+| number `adminMax` | `Admin.NUMBER_CAP` (1,000,000,000: a time added to the game time stays in 32 bits) | `admin_max` |
+| list `adminMax` | `max` for a padded list (its shape), else `Admin.LIST_CAP` (256: each entry is a recursion step) | `admin_max_length` |
+| vec3 `adminMin` / `adminMax` | `Vec3Spec.HARD_BLOCKS` (100,000) blocks each way, in the unit | `v3.amin` / `v3.amax` |
+
+Name a technical bound only where the block's commands need it, with the reason in a comment:
+`Admin.WORLD` (30,000,000) for a distance, a fill or command-chain limit, a 32-bit product. A
+bound equal to `max` (an index into a list of sounds, a redstone level) is allowed. The player
+docs list every bound ([Tools: Admins](tools.md#admins)).
 
 | Where | Helper | What it does |
 | --- | --- | --- |
-| Edit time (Data Handler, Clipboard) | `raiseMaxForAdmin(spec, maxScore, obj, adminCond)` | the bound becomes `admin_max` for an admin |
-| Display (Data Handler) | `overPlayerMax(spec, value, into, obj)` | 1 when the value is above `max`, so the row is marked *(admin)* |
-| Use time (the block) | `readCappedProperty(name, default, min, adminMax, writeBack)` | reads the property clamped to `min..adminMax` only |
+| Edit time (Data Handler, Clipboard) | `adminBounds(spec, minScore, maxScore, obj, adminCond)` | the bounds become `admin_min` / `admin_max` for an admin |
+| Display, and the players' guard | `outsidePlayerRange(spec, value, into, obj)` | 1 when the value is outside `min..max`, so the row is marked *(admin)* |
+| Use time (the block) | `readCappedProperty(name, default, min, adminMax, writeBack)` | reads the property clamped to the technical bounds only |
 
-The player maximum is checked **when the value is written**, never when the block uses it. A block
-an admin set to a large range keeps it, whoever powers or stands near it later, and there is no
-"set by an admin" state on the block: a value above `max` can only have been written by an admin
-(or the Creative Data Handler), which is also how the menus know to mark it.
+The players' range is checked **when the value is written**, never when the block uses it. A
+block an admin set keeps the value, whoever powers or stands near it later, and there is no "set
+by an admin" state on the block: a value outside `min..max` can only have been written by an
+admin (or the Creative Data Handler), which is how the menus mark it and how it is protected. A
+player's Data Handler edit of such a value is refused (`admin_set_number`, the vec3 editor's
+`admin_set`), a player's Clipboard paste leaves it on the target, and a Wrench cycle leaves it
+(`Set by an admin; change it with the Data Handler.`). Use-time clamps in block code go to the
+technical bound, never to `max`.
 
-| Block | Player max | Admin max | Why the admin cap |
-| --- | --- | --- | --- |
-| Big Torch `radius` | 100 | 256 | a sphere selector every 10 ticks per torch |
-| Magic Crate `radius` | 20 | 64 | an item selector every pull |
-| Message Block `range` | 128 | 1024 | a sane ceiling (one player selector per pulse) |
-| Elevator `range` | 64 | 384 | a world's height (one box selector per ride) |
-| Fan `range` | 16 | 64 | two box selectors of that length every other tick while powered |
-| Fan `strength` | 5 | 10 | a sane ceiling (10 blocks a second) |
-| Held Item Detector `radius` | 16 | 64 | an item test on every player in range, once a second |
-| Player Detector `radius` | 16 | 64 | one player selector per listed name, once a second |
-
-The server settings' placement defaults for these (`PropRow`) step up to the admin cap, since
-only admins reach those pages.
+The server settings' placement defaults for these (`PropRow`) step up to the technical bound,
+since only admins reach those pages.
 
 `channel`, `anchor_id`, `tag` and `entity_selector` are declared `text` on purpose: they are
 identifiers blocks compare as text, and turning a channel into a number is the 5.1.6 bug that
@@ -421,7 +427,7 @@ stopped a vault matching its partner.
 
 Each tool item is one `ToolItem` (`tools/ToolItems.kt`): its id and an `ItemSpec.fromSnbt` with the
 base item and an ordered list of components as SNBT. From that one value come the `give` argument, the recipe result
-(`CustomComponent`s, see [Kore Gotchas](gotchas.md#item-components-in-json)) and the bundle
+(the SNBT parsed into Kore `CustomComponent`s, raw NBT) and the bundle
 entry. Most tools are a food with an endless `consumable`: `using_item` is the only advancement
 trigger that fires reliably on right-click whatever the player looks at, and only for an item
 the player can start using.
@@ -436,7 +442,7 @@ the shared `executeRun` / `executeReturnRun` / `callWith` of `ra.core` (`core/Ex
 
 The chain stays vanilla text because the typed `execute { }` builder writes these
 `anchored eyes positioned ^ ^ ^2 unless data storage …` chains three times longer; the called
-function is still a `FunctionArgument`, so `PackValidator` sees it.
+function is still written as `function <id>`, so Kore's validation checks it.
 
 ## Give bundles
 

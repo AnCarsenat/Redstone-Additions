@@ -1,7 +1,5 @@
 package ra.lib.transport.rebuild
 
-import io.github.ayfri.kore.commands.function
-import io.github.ayfri.kore.commands.scoreboard.scoreboard
 import ra.core.Obj
 import ra.core.Ra
 import ra.core.define
@@ -11,18 +9,24 @@ import ra.lib.transport.TrTag
 import ra.lib.transport.rebuild.Absorb.registerAbsorb
 import ra.lib.transport.rebuild.Clamp.registerClamp
 import ra.lib.transport.rebuild.Flood.registerFlood
+import ra.lib.transport.rebuild.Job.registerJob
+import ra.lib.transport.rebuild.NetCap.registerNetCap
 import ra.lib.transport.rebuild.Scope.registerScope
 import ra.lib.transport.rebuild.Snapshot.registerSnapshot
-import ra.lib.transport.tr
 
 /**
- * `ra_lib:transport/rebuild/run`: bring the networks up to date with the nodes that joined or left.
+ * `ra_lib:transport/rebuild/run`: start bringing the networks up to date with the nodes that
+ * joined or left. Called by transport/tick when the topology changed and no rebuild job is running.
  *
- * Only reached when the topology actually changed, and only the networks that change touched are
- * recounted (rebuild/scope says which). Those are taken apart and put back together: each keeps
- * one node tagged ra.tr.root, the network's contents are parked on that node for the duration of
- * the rebuild, then summed back into whichever network the node lands in. Every other network is
- * left exactly as it is, and can only GROW in a rebuild, by adopting new nodes that touch it.
+ * Only the networks the change touched are recounted (rebuild/scope says which). Those are taken
+ * apart and put back together: each keeps one node tagged ra.tr.root, the network's contents are
+ * parked on that node at the commit, then summed back into whichever network the node lands in.
+ * Every other network is left exactly as it is, and can only GROW in a rebuild, by adopting new
+ * nodes that touch it.
+ *
+ * A REBUILD IS A JOB OVER SEVERAL TICKS (#42, option E). This function only chooses the scope and
+ * marks the nodes taking part; rebuild/job_tick does the work, a budget of nodes per tick, in the
+ * shadow (`ra.tr.next`), and commits it in one tick. See [Job].
  *
  * WHY NOT EVERYTHING, EVERY TIME
  * That is what this used to do, and `@e` only sees loaded entities: a network whose root was in an
@@ -32,96 +36,58 @@ import ra.lib.transport.tr
  * its id and record are untouched otherwise.
  *
  * THE INVARIANT: a network's `amount` is exactly the sum of its `amounts`. A rebuild carries the
- * per-medium breakdown and nothing else, and accumulate sums the total back from what was carried
- * -- see snapshot_read. The order of the passes below is load-bearing; each comment says why.
+ * per-medium breakdown and nothing else, and the commit sums the total back from what was carried
+ * -- see snapshot_read. The order of the commit's passes is load-bearing; each comment says why.
  */
 object Rebuild {
 	val run = lib("transport/rebuild/run")
-	val again = lib("transport/rebuild/again")
 
-	private fun sel(tag: String, extra: String = "") = "@e[type=marker,tag=$tag$extra]"
+	private const val T = Obj.TR_TMP
 
 	fun Ra.registerRebuild() {
 		pack.define(run) {
-			val scope = sel(TrTag.SCOPE)
-			val claimed = sel(TrTag.CLAIMED)
-
 			raw("data remove storage ra:transport rb")
 
-			// A rebuild cut short by the command limit leaves its tags behind, and every one of them
-			// would be read as this rebuild's: a stale claimed node is counted into its network
-			// twice, a stale fresh root clamps a kept network, a stale frontier stops assign_next
-			// seeding. None of them means anything between rebuilds, so they all go first. The
-			// nodes it left on network 0 need nothing: every rebuild takes in unassigned nodes, and
-			// transport/tick asks for one when `running` shows the last was cut.
-			for (tag in listOf(TrTag.SCOPE, TrTag.CLAIMED, TrTag.FRESH, TrTag.FRONTIER, TrTag.WAVE)) raw("tag ${sel(tag)} remove $tag")
-			raw("data modify storage ra:transport running set value 1b")
+			// Tags and `ra.tr.next` left on a marker by a job that was stopped, or by one that was
+			// running when the world was saved, would be read as this job's: a stale claimed node
+			// counted twice, a stale fresh root clamping a kept network. None of them means anything
+			// between jobs, so they all go first. (A marker out of view keeps them; one that loads
+			// while a job runs is caught by job_tick's count.)
+			for (tag in Job.JOB_TAGS) raw("tag @e[type=marker,tag=$tag] remove $tag")
+			raw("scoreboard players reset @e[type=marker] ${Obj.TR_NEXT}")
 
-			scoreboard.players.set(tr("#meet"), Obj.TR_TMP, 0)
-			scoreboard.players.set(tr("#conflict"), Obj.TR_TMP, 0)
-			scoreboard.players.set(tr("#next_net"), Obj.TR_TMP, 0)
+			raw("execute store result score #now $T run time query gametime")
+			raw("data modify storage ra:transport job set value {phase:\"edge\",named:[],full:[]}")
+			raw("execute store result storage ra:transport job.started int 1 run scoreboard players get #now $T")
+			raw("execute if score #rb_again $T matches 1 run data modify storage ra:transport job.again set value 1b")
+			for (name in listOf("#meet", "#conflict", "#next_net", "#cap_m", "#job_done", "#job_mark")) raw("scoreboard players set $name $T 0")
+			raw("scoreboard players operation #job_last $T = #now $T")
+
+			// The server's maximum network size, for rebuild/net_cap. Once per job.
+			raw("function ${NetCap.read.asId()}")
 
 			// --- Which networks may be taken apart ---
-			function(Scope.scope)
+			raw("function ${Scope.scope.asId()}")
 
-			// --- Park their contents and their number on each one's root ---
-			raw("scoreboard players set $scope ${Obj.TR_CARRY} 0")
-			raw("scoreboard players set $scope ${Obj.TR_OLD} 0")
-			raw("execute as ${sel(TrTag.SCOPE, ",tag=${TrTag.ROOT}")} run function ${Snapshot.snapshot.asId()}")
+			// A fresh number must never be one about to be inherited (rebuild/seed). nextId already
+			// skips every id that has a record; this covers a network in scope whose record is gone.
+			raw("scoreboard players operation #net_seq $T > @e[type=marker,tag=${TrTag.SCOPE},tag=${TrTag.ROOT}] ${Obj.TR_NET}")
 
-			// --- Forget their assignment ---
-			// Their records went with the snapshot. No other record is touched: a network out of
-			// view keeps its record, and its nodes find it again when they load.
-			raw("scoreboard players set $scope ${Obj.TR_NET} 0")
-			raw("tag $scope remove ${TrTag.ROOT}")
+			// --- The nodes taking part: the networks in scope, and every node with no network ---
+			// A node placed from now on is not one of them: it stays on network 0 until the next job.
+			raw("tag @e[type=marker,tag=${TrTag.NODE},scores={${Obj.TR_NET}=0}] add ${TrTag.JOB}")
+			raw("tag @e[type=marker,tag=${TrTag.SCOPE}] add ${TrTag.JOB}")
+			raw("scoreboard players set @e[type=marker,tag=${TrTag.JOB}] ${Obj.TR_NEXT} 0")
+			raw("execute store result score #job_n $T if entity @e[type=marker,tag=${TrTag.JOB}]")
 
-			// --- Kept networks take in the unassigned nodes that touch them ---
-			// Before any fresh network is seeded, so nothing touching a kept network is left out of
-			// it. #meet makes this one flood report two kept networks meeting (rebuild/meet).
-			raw("execute as ${sel(TrTag.NODE, ",scores={${Obj.TR_NET}=0}")} at @s run function ${Flood.adopt.asId()}")
-			scoreboard.players.set(tr("#meet"), Obj.TR_TMP, 1)
-			function(Flood.expand)
-			scoreboard.players.set(tr("#meet"), Obj.TR_TMP, 0)
-
-			// --- One fresh network per remaining connected component ---
-			function(Flood.assignNext)
-
-			// --- Capacity and carried contents of every node placed in this rebuild ---
-			raw("execute as $claimed run function ${Absorb.accumulateNode.asId()}")
-
-			// --- Fold the carried per-medium breakdown back in ---
-			// After the totals, because a network has to exist before anything can be added to it,
-			// and before the clamp, because the clamp trims the breakdown as well as the total and
-			// there is nothing to trim until this has run.
-			raw("execute as ${sel(TrTag.CLAIMED, ",scores={${Obj.TR_CARRY}=1..}")} run function ${Absorb.absorb.asId()}")
-
-			// A network can inherit more than its new capacity holds if a tank was removed. Only a
-			// network built in this rebuild is clamped: it was wholly in view, so its capacity is
-			// the whole truth. A kept network may be partly out of view, and cutting it to the part
-			// that is loaded is exactly the bug this design exists to prevent.
-			raw("execute as ${sel(TrTag.FRESH)} run function ${Clamp.clamp.asId()}")
-
-			// Carried values are consumed; clear them so a later rebuild cannot double-count.
-			raw("scoreboard players set $claimed ${Obj.TR_CARRY} 0")
-			raw("scoreboard players set $claimed ${Obj.TR_OLD} 0")
-			for (tag in listOf(TrTag.SCOPE, TrTag.CLAIMED, TrTag.FRESH)) raw("tag ${sel(tag)} remove $tag")
-			for (scratch in listOf("arg", "snapq", "snapi", "absq", "rb")) raw("data remove storage ra:transport $scratch")
-			raw("data remove storage ra:transport running")
-
-			// Two kept networks met (rebuild/meet): go round once more, with both of them in scope
-			// from `pending`. Once only -- the second pass has no unassigned nodes left, so it cannot
-			// find a meeting of its own, and the guard keeps it that way regardless.
-			raw("execute if score #conflict ${Obj.TR_TMP} matches 1 unless score #rb_again ${Obj.TR_TMP} matches 1 run function ${again.asId()}")
+			// A small job is done in this same tick, as a rebuild always was.
+			raw("function ${Job.tick.asId()}")
 		}
 
-		pack.define(again) {
-			scoreboard.players.set(tr("#rb_again"), Obj.TR_TMP, 1)
-			function(run)
-			scoreboard.players.set(tr("#rb_again"), Obj.TR_TMP, 0)
-		}
-
+		registerJob()
 		registerScope()
 		registerFlood()
+		registerNetCap()
 		registerSnapshot()
 		registerAbsorb()
 		registerClamp()

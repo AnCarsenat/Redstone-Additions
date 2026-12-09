@@ -21,6 +21,7 @@ import ra.lib.dummyObjectives
 import ra.lib.fake
 import ra.lib.lib
 import ra.lib.transport.net.Net.registerNet
+import ra.lib.transport.rebuild.Job
 import ra.lib.transport.rebuild.Rebuild
 import ra.lib.transport.rebuild.Rebuild.registerRebuild
 
@@ -62,11 +63,10 @@ object Transport {
 			// Slow on purpose: until then nothing is lost, its parts just share one pool.
 			raw("execute if data storage ra:transport pending[0] run function ${pendingTick.asId()}")
 
-			// `running` outlives a rebuild only when the command limit cut it short. Go again: the
-			// next rebuild clears the leftover tags and takes in the nodes left on network 0. The
-			// cut may also have stopped inside rebuild/again, past the line that lowers its guard.
-			raw("execute if data storage ra:transport {running:1b} run scoreboard players set #rb_again ${Obj.TR_TMP} 0")
-			raw("execute if data storage ra:transport {running:1b} run data modify storage ra:transport dirty set value 1b")
+			// A rebuild is a job over several ticks (rebuild/Job.kt). While one runs, it is moved on
+			// and nothing new is started: a node placed or broken meanwhile only queues (`dirty`,
+			// `dirtyq`) for the next job.
+			raw("execute if data storage ra:transport job run return run function ${Job.tick.asId()}")
 
 			execute {
 				unlessCondition { data(TR, "{dirty:1b}") }
@@ -124,10 +124,13 @@ object Transport {
 		// Per node.
 		dummyObjectives(Obj.TR_NET, Obj.TR_CAP, Obj.TR_CARRY, Obj.TR_CLASS)
 
-		// The id of the network a node was the ROOT of, set only for the duration of a rebuild. It
-		// is what lets a component that still contains an old root be given that network's number
-		// back instead of a freshly minted one.
+		// The id of the network a node was the ROOT of, set only during a rebuild's commit
+		// (rebuild/snapshot).
 		dummyObjectives(Obj.TR_OLD)
+
+		// The network a node will have once the running rebuild job commits (rebuild/Job.kt): the
+		// job floods in this score and leaves ra.tr.net alone until then.
+		dummyObjectives(Obj.TR_NEXT)
 
 		// Per network totals live in storage under nets.n<id>, not on a fake player. A scoreboard
 		// gives one number per network; a compound gives a place to put the per-medium map that
@@ -140,6 +143,19 @@ object Transport {
 
 		scoreboard.players.set(fake("#next_net"), Obj.TR_TMP, 0)
 		scoreboard.players.set(fake("#rebuild_cd"), Obj.TR_TMP, 0)
+		scoreboard.players.set(fake("#rb_again"), Obj.TR_TMP, 0)
+
+		// A rebuild job saved with the world is dropped: it had changed nothing for good (it floods
+		// in ra.tr.next and commits in one tick), the `full` pass below rebuilds those networks
+		// anyway, and the next job clears the tags it left on the markers (rebuild/run). The
+		// one-tick rebuild's `running` flag (before 6.0.4) goes too. The stalled-job warning may be
+		// given again once per load.
+		//
+		// What it was asked for goes back on `pending` first. The `full` pass alone would not do:
+		// a network a break split has had the node taken off its record already, so its loaded
+		// nodes match the record and rebuild/full_same would leave the split unapplied.
+		raw("data modify storage ra:transport pending append from storage ra:transport job.named[]")
+		for (key in listOf("job", "rb", "running", "stall_told")) raw("data remove storage ra:transport $key")
 
 		// The id allocator, and the one number here that must NOT be reset on load: it is what
 		// stops a retired network id from being handed to a different network later. `add 0`
@@ -153,6 +169,8 @@ object Transport {
 					this["fluid"] = 1
 					this["item"] = 2
 					this["electric"] = 3
+					// Signal Cables, Writers and Readers (ra.modules.signal, unreleased): no contents, capacity 0.
+					this["signal"] = 4
 				})
 			}
 		}
@@ -182,7 +200,9 @@ object Transport {
 		// scope for that one rebuild instead of only the ones named in `dirtyq`; a network reaching
 		// out of the loaded area is still held back (rebuild/scope), and one wholly out of it is
 		// not seen at all, so its record survives the load untouched. The loaded networks are taken
-		// a batch at a time (rebuild/full_batch), so a big world does not run into the command limit.
+		// a batch at a time (rebuild/full_batch), so a big world does not run into the command limit,
+		// and a network whose loaded nodes still match its record is not rebuilt at all
+		// (rebuild/full_same).
 		data(TR) { modify("dirty") { set(NbtByte(1)) } }
 		data(TR) { modify("full") { set(NbtByte(1)) } }
 	}

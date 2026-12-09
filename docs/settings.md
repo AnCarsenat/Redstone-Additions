@@ -50,7 +50,7 @@ fitted" or "Pattern recorded.", and the wrench readouts of players within 10 blo
 Needs permission level 2 (operator). The first page is a row of buttons, one per module; each
 opens a page with buttons beside every value: step it up or down, or **edit** to type an exact
 number. Some pages have **subcategories**, listed at the bottom of the page (General has
-**Goggles**); a subcategory's **[Back]** returns to its page.
+**Goggles**, Power & Fluids has **Networks**); a subcategory's **[Back]** returns to its page.
 
 Every setting is also a command, so you can tab-complete your way through them:
 
@@ -78,16 +78,17 @@ Every setting is also a command, so you can tab-complete your way through them:
 | --- | --- |
 | General | *Show the load message* (on): every line the pack prints in chat on load or `/reload` — the version, each module's "loaded!" line and the settings links. Warnings (some block types are disabled) are shown either way; chat prefix (`RA`); subcategory **Goggles** |
 | General › Goggles | Goggles range (16 blocks); Goggles redraw (20 ticks); *Filter previews* (on): draw the item an Item Pipe filters for above its readout. Off here means off for everyone; on lets each player choose with *Show filter previews* |
-| Logic Gates | default Clock interval (20), Delayer delay (20), Extender duration (20), Shortener pulse (2), Randomizer chance (50%), Counter target (10), Edge Detector pulse (2), Sequencer steps (4) |
+| Logic Gates | default Clock interval (20), Delayer delay (20), Extender duration (20), Shortener pulse (2), Randomizer chance (50%), Counter target (10), Edge Detector pulse (2) |
 | Interactive | default Magic Crate radius (8) and interval (20), Message Block range (16), Elevator range (16), Fan range (8) and strength (2) |
-| Power & Fluids | default Generator EU/tick (60), Consumer EU draw (40), Industrial Light EU use (10), Fluid Drain rate (5000 mL per second), Usage Meter units per pulse (1000), Tesla Coil damage per zap (6) and EU per mob zapped (200), Water Wheel EU per tick per flowing block (5) |
+| Power & Fluids | default Generator EU/tick (60), Consumer EU draw (40), Industrial Light EU use (10), Fluid Drain rate (5000 mL per second), Usage Meter units per pulse (1000), Tesla Coil damage per zap (6) and EU per mob zapped (200), Water Wheel EU per tick per flowing block (5); subcategory **Networks** |
+| Power & Fluids › Networks | *Max network size* (10000 blocks, 16 to 10000): the most blocks one pipe, wire or Item Pipe network may have. A block that would take a network past it, or join two networks whose total would pass it, stays unconnected and the players within 16 blocks are told. Networks already bigger (after lowering it) keep working and are never split up; they just cannot grow. `/function ra_settings:admin/networks/max_network_size_blocks/edit` |
 | Ender Links | default Power Vault EU/tick (80), Fluid Vault transfer (200); Anchor Tablet ender pearls per trip (1, 0 to 16) and recharge (10 seconds, 0 to 600) |
 | Infinite Generators | default interval of each generator (100) |
 | Displays | default scale of a Gauge Bar, Item Hologram and Text Screen (100%, 25 to 1600) |
 | Jetpacks | Thruster Kit thrust (80%), speed cap (350), dead zone (25) |
 | Enchant Crafting | enchant crafting on/off; Disenchanter experience per enchantment moved (3000 mL, 0 to 100000); Book Upgrader base price (1000 mL, 1 to 1000, doubled per level) and highest level (10, 1 to 20); Book Printer chance of a Schematic (2%, 0 to 100) and experience per level printed (2500 mL, 0 to 100000) |
 | Sensors | *Players may edit entity selectors and tags* (off): when on, players without server-settings access may change the selectors and tags of the Entity Detector, Tag Adder, Tag Remover and Message Block |
-| Audio | default Alarm interval (20 ticks, 10 to 1200) and range (32), Doorbell range (24) |
+| Audio | default Alarm interval (20 ticks, 10 to 1200) and range (32), Doorbell range (24), Parrot in a Box range (16) |
 | every module | which of its blocks may be placed |
 
 A few block settings are kept for players with server-settings access, whatever the pages say:

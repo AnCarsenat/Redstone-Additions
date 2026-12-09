@@ -27,11 +27,11 @@ grep -rn '"wrench/init_registry"\|"tools/wrench/init_registry"' src/main/kotlin
 | `core/Ids.kt` | `Obj` (objectives), `Tag` (entity tags), `Storage` (`storage ra:*`) shared by more than one part |
 | `core/Fn.kt` | `ref`, `define`, `fn`, `raw`, `hook` |
 | `core/Ra.kt` | `PackPart`, `GameplayModule`, `TagRoute`, `WrenchCycle`, `GiveBundle`, the `Ra` registry, `afterAllParts` |
-| `core/PackValidator.kt` | Generation-time checks: calls to undefined functions, macro lines without a variable, empty item summons, load-time chat lines that ignore the load-message setting |
+| `core/PackValidator.kt` | Generation-time checks Kore's validation lacks: old `function:`/`condition:` keys and `block_state:{Name:}` in SNBT, empty item summons, load-time chat lines that ignore the load-message setting, named providers without a file |
 | `core/Exec.kt` | `executeRun`, `executeReturnRun`, `executeStoreRun`, `callWith`, `returnRun`, `macroCall`: calls behind a vanilla-text chain, the function still a value |
 | `core/Messages.kt` | `RA_CHAT_PREFIX`, `raMessage`, `LoadMessages`, `loadMessage` (a load-time line gated on "Show the load message"), `loadNotice` (a load-time warning shown regardless), `moduleLoaded`, `registeredLine`, `blockRegisterMessage` |
 | `core/Scores.kt` | `ensureScore` (start a score only when it has none) |
-| `core/Compute.kt` | 26.3 `/compute`: `provider`, `floatProvider`, `scoreOf`, `thisScoreOf`, `storageOf`, `snbt`, `computeScore`, `computeInto`, `computeStorage`, `computeScoreScaled`, `storeScore`, `storeInt`, `storeDouble`, `COMPUTE_DEFAULT` / `COMPUTE_SELF` ([Developer Guide](developer-guide.md#arithmetic-with-compute)) |
+| `core/Compute.kt` | 26.3 `/compute`: `scoreOf`, `thisScoreOf`, `storageOf`, `snbt`, `computeScore`, `computeInto`, `computeStorage`, `computeScoreScaled`, `storeScore`, `storeInt`, `storeDouble`, `COMPUTE_DEFAULT` / `COMPUTE_SELF` ([Developer Guide](developer-guide.md#arithmetic-with-compute)) |
 | `core/item/` | `ItemSpec` (+ `fromSnbt`), `itemSpec { }`, the `Snbt` value classes (`SStr`, `SBool`, `SByte`, `SRaw`...), `loreLine`, `raData`, `flag`, `parseSnbt`; `CustomBlock.loreItem`, `entityDataSnbt` |
 | `core/block/CustomBlock.kt` | `CustomBlock`: one placeable block described once |
 | `core/block/BlockFunctions.kt` | `blockGive` |
@@ -148,7 +148,7 @@ Each module has `<Name>Module.kt` (the `GameplayModule` object: registration ord
 
 | Package | Notable files |
 | --- | --- |
-| `modules/gates` | `Clock.kt` (the reference block), `UniGate.kt`, `Delayer.kt`, `Extender.kt`, `Randomizer.kt`, `Shortener.kt`, `Counter.kt`, `EdgeDetector.kt`, `SignalCalculator.kt`, `Sequencer.kt`, `GateCommon.kt` (`timingOnBreak`, `timingTick`, `gateGoggles`, the output pulse helpers, the analog output: `analogShell`, `analogOnBreak`), `debug/` |
+| `modules/gates` | `Clock.kt` (the reference block), `UniGate.kt`, `Delayer.kt`, `Extender.kt`, `Randomizer.kt`, `Shortener.kt`, `Counter.kt`, `EdgeDetector.kt`, `SignalCalculator.kt`, `GateCommon.kt` (`timingOnBreak`, `timingTick`, `gateGoggles`, the output pulse helpers, the analog output: `analogShell`, `analogOnBreak`), `debug/` |
 | `modules/wires` | `WiresBlocks.kt` (every item, recipe, bundle, wrench rows, read-only), `blocks/Placement.kt` + `PlacementSpecs.kt` (one shared handler), `blocks/<block>/`, `electric/`, `fluid/`, `liquid/`, `bridge/`, `media/`, `common/` (`Line.kt`, `ConduitModel.kt`), `Lifecycle.kt` |
 | `modules/multiblock` | `blocks/Bases.kt` + `BaseTier.kt`, `blastforge/`, `drills/RockMetallicDrill.kt`, `goggles/ShowIoLabel.kt` |
 | `modules/jetpacks` | `Jp.kt` (identifiers), `Kits.kt`, `kit/` (`FitModifiers.kt` generates `fit_<tier>_<n>`), `flight/`, `mode/` |
@@ -165,7 +165,7 @@ Each module has `<Name>Module.kt` (the `GameplayModule` object: registration ord
 | `modules/railworks` | `RailworksModule.kt`, `RouteRail.kt` (placement, properties, wrench, goggles) + `RouteRailScan.kt` (finding carts near a junction, the route match, setting the rail) |
 | `modules/security` | `SecurityModule.kt`, `keypad/Keypad.kt` (placement, owner, wrench, goggles) + `KeypadUse.kt` (watching the crafter grid, setting and entering the code, the lockout, the pulse, the clock) |
 | `modules/farming` | `FarmingModule.kt`, `Sprinkler.kt` (the watering and the growth, on `ra_wires:machine/run`), `Breeder.kt` + `BreederBreeds.kt` (moved from `modules/interactive`, still `Ns.INTERACTIVE` so its ids stay), `net/` (Capture Nets: `CaptureNet.kt`, `CaptureNetUse.kt`, `CaptureNetMobs.kt`) |
-| `modules/audio` | `AudioModule.kt`, `AudioSounds.kt` (the fixed sound lists), `AudioPlayer.kt` (playing a pattern at a block), `Alarm.kt`, `Doorbell.kt`, `jukebox/JukeboxController.kt` (placement, the pulse, goggles) + `JukeboxOps.kt` (moving discs, the playlist, the once-a-second check) |
+| `modules/audio` | `AudioModule.kt`, `AudioSounds.kt` (the fixed sound lists), `AudioPlayer.kt` (playing a pattern at a block), `Alarm.kt`, `Doorbell.kt` |
 
 ## Others
 

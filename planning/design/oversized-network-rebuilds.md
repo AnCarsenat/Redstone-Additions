@@ -1,6 +1,16 @@
 # Design note: oversized network rebuilds (#42)
 
-Status: proposal for v6.0.3. No code has changed yet.
+Status: decided (B, G, F, E, D). B landed in v6.0.4: the rebuild is its own `#minecraft:tick`
+entry, so the "where the time goes" section below describes the code before that change. G, F
+and E (with A as its watchdog, `rebuild/Job.kt`) landed in v6.0.4 too. E differs from the sketch
+in two places: the edge test is the job's first phase (a batch a tick) rather than part of the
+start, and the commit does not repeat it: a count of the job's markers every tick catches any
+that went out of view, for one command instead of ~8 a node. The commit also sums capacity per
+network (`rebuild/commit_net`), which is D1. D2 landed in v6.0.4 too: flood, adopt and meet find
+the six face neighbours with one selector (`distance=0.5..1.1`, every node marker is centred).
+On a 1,000-node line a rebuild takes about two thirds of the time; `Job.FLOOD_COST` went from 4
+to 3, so a tick floods 682 nodes for about the cost 512 had, and a 3,000-node line splits in 12
+ticks instead of 14.
 
 ## The problem
 

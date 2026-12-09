@@ -33,7 +33,11 @@ import io.github.ayfri.kore.arguments.numbers.ticks
 /** `ra:load`, run by `#minecraft:load`. Initializes scoreboards, libraries and every module. */
 internal val load = ref(Ns.RA, "load")
 
-/** `ra:tick`. Not in `#minecraft:tick`: it reschedules itself, see [registerTick]. */
+/**
+ * `ra:tick`. Not in `#minecraft:tick`: it reschedules itself, see [registerTick]. The purge
+ * clean-up, the migration pass and the transport rebuild are in `#minecraft:tick`, each with its
+ * own command budget, and run before it.
+ */
 internal val tick = ref(Ns.RA, "tick")
 
 // Tool menu objectives. Shared with ra:tools, which reads and resets them.
@@ -82,6 +86,8 @@ internal fun Ra.registerLoad() {
 		scoreboard.objectives.add(WR_X)
 		scoreboard.objectives.add(WR_Y)
 		scoreboard.objectives.add(WR_Z)
+		// Which multiblock report a [Show missing] button belongs to (ra.tools.wrench.WrenchMultiblock).
+		scoreboard.objectives.add(Tools.Wrench.MB_STAMP)
 
 		// Settings. After the modules have loaded, because each module registers its own page
 		// through #ra_settings:register and cannot do that before it exists.
@@ -92,7 +98,7 @@ internal fun Ra.registerLoad() {
 		function(Tools.DataHandler.initRegistry)
 
 		// Bring a world saved by an older version up to date: the world steps it has not had yet.
-		// Its blocks are brought up to date one by one from ra:tick. See ra.migrations.MigrationsPart.
+		// Its blocks are brought up to date one by one from #minecraft:tick (ra_migrations:entities). See ra.migrations.MigrationsPart.
 		function(ModulesApi.Migrations.run)
 
 		// Next tick rather than now, to avoid a load-time command burst. `replace` is what a bare
@@ -125,7 +131,8 @@ private fun Function.scoreboards() {
 	scoreboard.objectives.add(ra.tools.goggles.lens.GogglesLens.TRIGGER, ScoreboardCriteria.TRIGGER)
 	// Clipboard slot number, assigned on first use. See ra:tools/clipboard/ensure_id.
 	scoreboard.objectives.add(CLIP_ID)
-	// The debug-only input handler objective (ra.input_handler.action) stays disabled, as in beet.
+	// The Input Data Handler menu. Enabled for a player when the menu is shown to them.
+	scoreboard.objectives.add(ra.tools.inputdatahandler.InputDataHandler.ACTION, ScoreboardCriteria.TRIGGER)
 }
 
 /**

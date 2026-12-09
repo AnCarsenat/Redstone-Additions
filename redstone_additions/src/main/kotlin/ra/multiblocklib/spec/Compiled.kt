@@ -77,6 +77,7 @@ object Compiled {
 			val specs = multiblockSpecs.toList()
 
 			for (spec in specs) compile(spec)
+			with(Closest) { registerClosest(specs) }
 
 			// Called from init, before #ra_lib_multiblock:load: the storage view of every compiled
 			// type. `registry` lists every type (compatibility); `registry_runtime`, which the

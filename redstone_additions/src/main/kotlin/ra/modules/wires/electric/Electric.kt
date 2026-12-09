@@ -1,8 +1,8 @@
 package ra.modules.wires.electric
 
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.predicates.providers.sub
 import ra.core.computeScore
-import ra.core.provider
 import ra.core.scoreOf
 import io.github.ayfri.kore.arguments.types.literals.literal
 import io.github.ayfri.kore.arguments.types.literals.self
@@ -157,7 +157,7 @@ object Electric : PackPart {
 
 			// Enrols anything placed before electric moved onto the network engine, and costs
 			// one tag test per node on every tick after that.
-			executeRun("as @e[type=marker,tag=ra.wires.electric_node,tag=!ra.tr.node,tag=!ra.custom_block.electric_switch] at @s", Electric.adopt)
+			executeRun("as @e[type=marker,tag=ra.wires.electric_node,tag=!ra.tr.node,tag=!ra.tr.refused,tag=!ra.custom_block.electric_switch] at @s", Electric.adopt)
 
 			// A switch is the exception: its enabled state decides whether it conducts, so it
 			// joins and leaves as that changes, however it was changed — wrench, Data
@@ -174,7 +174,10 @@ object Electric : PackPart {
 			// to work a switch was to open a menu -- in a redstone pack. Powered conducts,
 			// unpowered cuts, the same convention the EU Breaker and the valves already use,
 			// so a lever wired to it does what a lever obviously should.
-			line("execute as @e[type=marker,tag=ra.custom_block.electric_switch,tag=!ra.tr.node] at @s if function", RaLib.Redstone.any, "run function", Electric.adopt)
+			// A switch refused for the maximum network size (ra.tr.refused) waits for its power to
+			// go off; turned on again, it asks once more.
+			line("execute as @e[type=marker,tag=ra.custom_block.electric_switch,tag=!ra.tr.node,tag=!ra.tr.refused] at @s if function", RaLib.Redstone.any, "run function", Electric.adopt)
+			line("execute as @e[type=marker,tag=ra.custom_block.electric_switch,tag=ra.tr.refused] at @s unless function", RaLib.Redstone.any, "run tag @s remove ra.tr.refused")
 			line("execute as @e[type=marker,tag=ra.custom_block.electric_switch,tag=ra.tr.node] at @s unless function", RaLib.Redstone.any, "run function", RaLib.Transport.Net.leave)
 
 			// Production, then draw. Order matters only in that a generator's output is
@@ -224,7 +227,7 @@ object Electric : PackPart {
 			raw("execute store result score #eu.prev ra.wires.tmp run data get entity @s data.data.last_eu 1")
 			computeScore(
 				"#eu.delta", "ra.wires.tmp",
-				provider { sub(scoreOf("#net_amount", "ra.tr.tmp"), scoreOf("#eu.prev", "ra.wires.tmp")) },
+				numberProvider { sub(scoreOf("#net_amount", "ra.tr.tmp"), scoreOf("#eu.prev", "ra.wires.tmp")) },
 				chain = "store result entity @s data.status.trend int 1",
 			)
 			raw("execute store result entity @s data.data.last_eu int 1 run scoreboard players get #net_amount ra.tr.tmp")

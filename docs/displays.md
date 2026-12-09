@@ -24,8 +24,8 @@ Handler change within a second.
 | `facing` | `down`, `up`, `north`, `south`, `west`, `east`: the face the display is drawn on (or, for the Item Hologram, floats out of). A barrel's lid turns with it, contents kept. In the Data Handler, one button per face | the face looking at you when placed (Item Hologram: `up`) |
 | `direction` | how the display is turned on that face; see each block below | |
 | `color` | see each block below; anything else draws the default | |
-| `offset` | a position (x, y, z), each -16 to 16 in sixteenths of a block: right, up, and out of the face, as you look at it. In the Data Handler, **[Edit]** nudges it by 1/16, 1/4 or a whole block, or types an axis | 0, 0, 0 |
-| `scale` | 25 to 400 (percent), about the middle of the face; admins up to 1600 | 100 |
+| `offset` | a position (x, y, z), each -32 to 32 in sixteenths of a block (two blocks): right, up, and out of the face, as you look at it. In the Data Handler, **[Edit]** nudges it by 1/16, 1/4 or a whole block, or types an axis | 0, 0, 0 |
+| `scale` | 10 to 800 (percent), about the middle of the face; admins: 1 to 4000 (the technical bound) | 100 |
 | `rotation` | a tilt, yaw -180 to 180 and pitch -90 to 90 degrees, from straight out of the face: yaw turns it clockwise seen from its top, a positive pitch tips its front down. The text (the Text Screen's screen stays flat on the block) or the hologram's item turns about its own middle; the hologram's name stays upright above it. In the Data Handler, **[Edit]** nudges it by 1, 15 or 45 degrees, or types an angle | 0, 0 |
 | `background` | the colour behind the text (Text Screen, Gauge Bar, the hologram's name): *none*, one of the sixteen chat colours with an opacity, or typed as `#AARRGGBB`. None shows only the block's face behind the text. Only `#00000000` is none: a colour typed with opacity 00, such as `#00FF0000`, is kept as typed (and draws nothing) | none |
 
@@ -97,7 +97,7 @@ The redstone level feeding it picks what it shows:
 2. Put items in its first fifteen slots, one per name to show: a renamed item shows its anvil
    name, any other its usual name, in your language. Long names wrap onto a second line.
 3. Feed it redstone from any side. The strongest level wins; a repeater or comparator pointing
-   into it reads as 15. A dust line from a Sequencer, a Signal Calculator or a comparator turns
+   into it reads as 15. A dust line from a Signal Calculator or a comparator turns
    it into a small message board.
 
 The screen changes as soon as the level does; a change to the barrel's contents shows within a

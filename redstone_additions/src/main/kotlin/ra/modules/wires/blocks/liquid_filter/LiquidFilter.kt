@@ -48,6 +48,7 @@ object LiquidFilter : PackPart {
 			// Context: as the filter marker.
 
 			executeReturnRun("unless data entity @s data.properties.filter_medium", Goggles.Billboard.textLine, """{label:"Passing: ",value:"Anything",color:"gray",suffix:"",y:0.8}""")
+			executeReturnRun("if data entity @s data.properties{filter_medium:\"\"}", Goggles.Billboard.textLine, """{label:"Passing: ",value:"Anything",color:"gray",suffix:"",y:0.8}""")
 
 			raw("data modify storage ra:wires lq set value {}")
 			data(Storage.WIRES) { modify("lq.medium", self(), "data.properties.filter_medium") }

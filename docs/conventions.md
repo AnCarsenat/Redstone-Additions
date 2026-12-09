@@ -49,7 +49,7 @@ identifier spelled two ways, or one rule applied in nine places but forgotten in
 
   In a macro line, build the path from the reference: `"\$function ${ref.asId()} …"`.
 - The owner of a reference defines it at **exactly** that path. Another part may keep a private
-  `ref` to the same path; `PackValidator` fails the build if the owner never
+  `ref` to the same path; Kore's validation fails the build if the owner never
   defines it.
 
 ## Commands: typed first
@@ -76,7 +76,7 @@ can convert chains to typed builders file by file, with `compare_reference.py` p
 conversion changes nothing.
 
 **Arithmetic** of more than one step — a sum, a clamp, a storage read-modify-write — is one
-26.3 `/compute` built with `ra/core/Compute.kt` (`provider { }`, `scoreOf`, `storageOf`,
+26.3 `/compute` built with `ra/core/Compute.kt` (Kore's `numberProvider { }`, `scoreOf`, `storageOf`,
 `computeScore`, `computeInto`, `computeStorage`), not a chain of `scoreboard players operation`
 lines. Write constants as literals in the provider rather than as fake players set at load.
 Don't hand-write provider SNBT in `raw`, and don't use Kore's `compute { }` for it

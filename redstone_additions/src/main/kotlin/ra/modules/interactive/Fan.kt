@@ -53,15 +53,19 @@ object Fan {
 	private val powerOn = block.fn("power_on")
 
 	/** A player's longest reach. */
-	const val MAX_RANGE = 16
+	const val MAX_RANGE = 24
 
-	/** An admin's (ra.core.Admin): two box selectors of this length every tick per powered Fan. */
-	const val ADMIN_MAX_RANGE = 64
+	/**
+	 * An admin's longest reach. Not a balance limit: a powered Fan runs two box selectors every
+	 * tick over its whole range, so past this a single Fan lags the server (maintainer, 2026-12-06).
+	 */
+	const val ADMIN_MAX_RANGE = 256
 	const val DEFAULT_RANGE = 8
 
 	/** Strength n pushes at 0.05 × n blocks per tick (1 block a second per step). */
 	const val MAX_STRENGTH = 5
-	const val ADMIN_MAX_STRENGTH = 10
+	/** Technical only: the game drops an entity Motion above 10 blocks a tick, 0.05 x 200. */
+	const val ADMIN_MAX_STRENGTH = 200
 	const val DEFAULT_STRENGTH = 2
 
 	/** Entities a Fan leaves where they are: pack and map-maker scaffolding, and what hangs on a wall. */

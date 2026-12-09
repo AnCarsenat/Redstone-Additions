@@ -1,5 +1,185 @@
 # Changelog
 
+## [v6.0.4] - 2026-12-09 - Parrot in a Box, multiblock hints and bigger networks
+
+### Added
+
+- **Parrot in a Box** (#228, Audio). A waxed copper bulb that, while powered, plays any sound
+  by its id (set in the Data Handler) every `interval` ticks, heard by everyone within `range`.
+  For players it is no louder than a vanilla sound: volume up to 100 %, range up to 32 blocks, one
+  sound a second at most, pitch 50 to 200 %. Admins have no limits. Crafted from 6 copper ingots,
+  a feather, a note block and redstone.
+- **Telling which multiblock you are building** (#78). When the Wrench cannot assemble a
+  structure, it now tells you which machine of the base's tier is closest, which way it faces and
+  how many of its blocks are in place (`Closest: Blast Forge, facing north, 19/26 blocks in
+  place.`), followed by that machine's own building hint. On a bare base it lists every machine the
+  tier can build. The message goes to you alone, whatever your chat notice setting.
+- **Ghost blocks** (#78). The Wrench's **[Show missing]** button, and one **[Show <machine>]**
+  button per other machine of the tier, mark every wrong or missing block with a small glowing
+  ghost of the block that goes there, for 30 seconds. A ghost disappears once its block is right;
+  all of them go when the machine assembles or the base is broken.
+- **Choosing what a base builds** (#78). Shift+right-click a Multiblock Base with the Wrench to
+  cycle its target: any structure (the default) or one machine of its tier. A base set to one
+  machine checks, counts and shows only that one.
+- **Goggles on an unassembled base** (#78) show `Closest: <machine> n/total`, or the target's
+  progress, updated as you build.
+- **Maximum network size** (#42). A server setting, *Max network size* on the new **Networks**
+  page under Power & Fluids (`/function ra_settings:admin/networks/max_network_size_blocks/...`),
+  caps how many blocks one pipe, wire or Item Pipe network may have: 10000 by default, 16 to
+  10000. A block that would take a network past it, or join two networks whose total would pass
+  it, stays unconnected, and the players near it are told why. Networks already bigger keep
+  working and are never split up; they just cannot grow.
+
+### Changed
+
+- **Analog Receiver** (#229): it is now a locked barrel, so a **comparator** reads the channel's
+  level from it directly (target blocks and iron blocks around it still work). It cannot be
+  opened, and a hopper placed where it could take from it breaks off. Receivers already placed
+  become barrels when the world loads.
+- **Wire** (#227): drawn a little thicker, so the conduit it is built on no longer shows through
+  it. Wires already placed are redrawn when the world loads.
+- **Networks of any size are rebuilt** (#42). A rebuild used to run whole in one tick, so a
+  network over about 1,600 blocks ran past the game's command limit and was never rebuilt: after
+  a break inside it, it stayed dead and was tried again every quarter of a second. A rebuild now
+  works through at most 512 blocks a tick and switches over in one go when it is done. Until
+  then the network keeps working exactly as it was: machines on it see no gap. A 3,000-block line
+  shows a split after about 12 ticks. Blocks placed or broken while a rebuild runs are taken into
+  the next one. A rebuild that makes no progress for 10 seconds is stopped and tried again later,
+  and admins are told once.
+- **Cheaper network rebuilds** (#42). A rebuild finds a block's six neighbours with one search
+  instead of six. A 1,000-block line rebuilds in about two thirds of the time it took, and a
+  rebuild now works through 682 blocks a tick instead of 512 for the same cost per tick.
+- **Fan**: an admin can set its range up to 256 blocks (it was unlimited); a longer Fan lagged the
+  server, since it scans its whole range every tick.
+- **Unchanged networks are no longer rebuilt after a load** (#42). A network whose loaded blocks
+  match its record (same block count, same total capacity, its root loaded) is left as it is;
+  only the others are rebuilt. A world settles faster after a load, and a network too big to
+  rebuild in one tick keeps working after a `/reload` or a restart.
+- **Admins have no limits in the Data Handler and the Clipboard** (#208). Players with
+  server-settings access (`ra.admin`) are no longer held to a block's minimum, maximum, list length
+  or position range, only to technical bounds that keep the game working (a 30,000,000-block
+  distance, the Sprinkler's 51-block `fill`, 10 blocks a tick of Motion for the Fan and the
+  Conveyor, 32-bit scores; the full list is in [Tools: Admins](tools.md#admins)). The rates players
+  only see (valves, the Liquid Filter, the Electric Breaker, the ender vaults, the Electric
+  Generator, the Industrial Light) are now admin-only settings instead of read-only, so admins can
+  change them. Before, an admin went past a few ranges only, up to a ceiling as low as 10.
+- **An admin's value stays** (#208). A value outside the players' range (marked **(admin)**) can
+  only be changed by an admin: another player's Data Handler edit is refused with the reason, a
+  player's Clipboard paste leaves it on the target, and the Wrench's cycle (Tesla Coil, Experience
+  Absorber, Conveyor, Item Pipe Splitter) leaves it too. A list an admin made longer than players
+  may is kept the same way. The Alarm's interval, the Magic Crate's
+  radius, the Tesla Coil's damage and a display's offset are no longer clamped back to the players'
+  range when the block runs.
+- **The Clipboard checks list lengths** (#208): a list longer than its holder may make it is left
+  out of a paste, as a number out of range already was.
+- **Fairer player limits** (#209). Ranges that held players back for no cost to the server are
+  wider: timers up to an hour (Clock, Delayer, Extender: 72,000 ticks), pulses up to a minute
+  (Shortener, Edge Detector, Keypad: 1,200), the Counter up to 100,000, the Alarm interval up to
+  6,000 ticks, the Alarm, Doorbell and Elevator ranges up to 128 blocks, the Held Item and Player
+  Detectors up to 32 blocks (and 32 names), the Experience Absorber up to 16, the Fan up to 24,
+  the Tesla Coil up to 24, the Sprinkler up to 12, the Magic Crate up to 24, the Conveyor speed up
+  to 8, the Item Pipe Splitter's shares up to 64, the Block Detector's target 32 blocks each way,
+  a display's scale 10 to 800 % and its offset 2 blocks each way, and tag lists up to 32. The
+  Block Breaker's, Block Placer's and Magic Crate's `cooldown` is no longer admin-only: players set
+  10 to 1,200 ticks, faster stays an admin's. The Wrench cycles follow the new ranges (Tesla Coil
+  4 to 24, Experience Absorber 2 to 16, Conveyor 1 to 8), and so do the server settings' defaults.
+  Every limit is in one table, [Tools: Limits](tools.md#limits).
+- **Better Data Handler editors** (#210).
+  - A medium is picked with buttons, one per medium, the current one in gold: the Creative Fluid
+    Source's `medium` and the Liquid Filter's `filter_medium`, which also has **[Any]** (every
+    medium passes). Nothing to type.
+  - An item setting's buttons are **[Modify]**, **[Hand]** and **[Clear]**; hovering over a known
+    item shows it, with its name, and a tag is shown as an *item tag*. The Block Detector and the
+    Held Item Detector take tags (`#minecraft:logs`); the Item Pipe's filter refuses one, since it
+    matches one item only.
+  - A position (a Block Detector's `target`) shows the world block it points at and has
+    **[Reset]** on its row; each axis says which way + goes (east, up, south; or right, up, out
+    for a display's offset).
+  - The Clipboard copies and pastes a medium choice, and drops a value that is not one of its
+    options, or a tag where the block takes none.
+
+### Removed
+
+- **Sequencer and Jukebox Controller** (#226). Both blocks are gone, with their recipes and
+  advancements. Any placed in a world are removed when it loads, with no item back; a disc held by
+  a Jukebox Controller drops.
+
+### Fixed
+
+- **Heavy Boots** (#224, #234): the wearer now stays on the bottom. You sink faster than before,
+  about 4 blocks a second, and cannot swim: in water the boots bring your hunger bar down to 3
+  (too low to sprint), and give the food back 2 seconds after you leave the water (at once if you
+  take them off). Holding jump on the bottom lifts you about 1.3 blocks whichever way you look,
+  like a jump on land. Climb out at a ledge by walking into it.
+- **Input Data Handler**: its menu buttons did nothing (their trigger was never created, as in the
+  beet version), and after the first use the tool stopped responding. Both work now.
+- **A transport rebuild too big for one tick no longer stops the rest of the pack** (#42). The
+  rebuild (`ra_lib:transport/tick`) now runs as its own `#minecraft:tick` entry, with its own
+  budget of `max_command_sequence_length` commands, instead of inside `ra:tick`. Before, a rebuild
+  cut by the limit also skipped every machine, the Goggles and the menus for that tick, one tick in
+  five until the rebuild succeeded. The purge clean-up and the migration pass moved with it, in the
+  same order, so they still run before the rebuild; all three still run before the module ticks.
+
+### For contributors
+
+- Multiblock specs: `preview(tag, block)` names the block a ghost draws for a block tag match
+  (required for every tag a spec uses); names and hints may not contain quotes; `any` is reserved.
+  The library generates `spec/<id>/count/<facing>`, `spec/closest/<tier>`, `spec/closest_info` and
+  the ghost functions (`MultiblockLib.Closest`, `MultiblockLib.Ghost`). The wrench's hard-coded
+  hint lists are gone; it uses each spec's `hint`. New objective `ra.wr.mb`.
+- **Unreleased modules** (#242). `-Pra.unreleased` adds modules kept in the source but out of
+  releases (`RedstoneAdditions.UNRELEASED`). The first is Signal Networks (#47): the Signal Cable,
+  Writer and Reader, now `ra.modules.signal` with functions in `ra_signal`, placed through the
+  Wires placement via `extraSpecs` and `Common.extraDisplayUpdates`. Their docs are in
+  `planning/design/signal-networks.md`.
+- **Heavy Boots** (#234, #238, #240): the enchantment's `tick` effects run
+  `ra_wires:diving/heavy_drain` (Hunger 255 to food 3, the points taken in `ra.wires.hb`) and give
+  the jump: one `apply_impulse` per 5 degrees of pitch (`ra.wires.hbp`), since the game turns an
+  impulse's direction with the look. Enchantment changes need the world reopened; `/reload` does
+  not reload them.
+- **`choice(name, options, default)`** (#210): a property that is one of a fixed list of strings,
+  edited with one button per option (`PropType.CHOICE`, code 10, schema keys `ch`, `chn`, `chb`;
+  at most 12 options). **`item(name, tags = true)`** marks an item property whose block takes a
+  tag. See the developer docs' property table.
+- **Kore SNAPSHOT** (#199). The Kore library is now `2.28.0-26.3-SNAPSHOT` (Kore master, from
+  the Sonatype snapshot repository); the Gradle plugin stays on `2.28.0-26.3`, which has no
+  snapshot (`kore` and `kore-plugin` in `gradle/libs.versions.toml`). The workarounds for the
+  Kore bugs it fixes are gone, and the generated pack is the same as before:
+  - the Heavy Boots enchantment (`ra_wires:heavy`) is built with Kore's `enchantment { }` and
+    `locationChanged { attribute(...) }` instead of hand-written JSON; `ra/core/RawJson.kt`, and
+    its cast into `DataPack.generators`, are removed;
+  - recipe results and item predicates use the typed `itemName`, `customData`, `entityData`,
+    `itemModel` and `enchantmentGlintOverride` components instead of `CustomComponent` raw NBT
+    (`CustomBlock.blockItemComponents`, the Wires and multiblock base recipes, the jetpack fit
+    modifiers, the Capture Net and unlock advancements). Lore built as NBT and `ItemSpec`'s SNBT
+    components stay `CustomComponent`s;
+  - `/compute` providers are built with Kore's public `numberProvider { }`; our `provider { }`
+    and `floatProvider { }` (and the private scope object behind them) are removed;
+  - `ra_lib:safe/number` builds its storage provider with `numberProvider { intStorage(...) }`
+    instead of SNBT text.
+- `docs/gotchas.md`: "Item components in JSON" is removed (fixed in Kore); the `execute { run { } }`
+  entry says where Kore now puts the generated function (the caller's namespace), and the `fill`
+  row mentions `FillOption.REPLACE`.
+- **Kore's validation** (#200), every rule an error: command syntax against the 26.3 command
+  tree, `$` lines without a variable, references the pack never defines, objectives used but
+  never created, unknown command words and unknown `minecraft:` ids (`configuration {
+  validation { } }` in `ra/RedstoneAdditions.kt`). It found one thing: the Input Data Handler's
+  menu uses the objective `ra.input_handler.action`, which the pack never creates (deliberately
+  off since beet, see `ra.hub.Load`); its three functions are left out of that one rule with a
+  comment. `PackValidator` drops the checks Kore now makes (undefined function calls, function
+  tag entries and advancement rewards; macro lines without a variable; an `if/unless function`
+  ending a command; a `playsound` pitch above 2.0) and keeps the rest: old `function:` /
+  `condition:` keys and `block_state:{Name:}` in SNBT, item summons without an `Item`, ungated
+  load messages, named providers without a file. `-Pra.strict=false` now turns Kore's
+  `undefined-reference` into warnings.
+- **Admin bounds** (#208). `number(adminMin = , adminMax = )` and `list(adminMax = )` /
+  `textList(adminMax = )` declare the technical bounds, the only ones an admin meets; every
+  declared number gets `admin_min` / `admin_max` in the schema (default `min` and
+  `Admin.NUMBER_CAP`), every list `admin_max_length` (default `Admin.LIST_CAP`, or `max` when
+  padded), every vec3 `amin` / `amax` (default `Vec3Spec.HARD_BLOCKS` blocks). `Admin.adminBounds`
+  and `Admin.outsidePlayerRange` replace `raiseMaxForAdmin` and `overPlayerMax`. See
+  [Admin limits](tools-and-registries.md#admin-limits).
+
 ## [v6.0.3] - 2026-11-11 - Automation, farms, rails and sound
 
 Six new modules (Automation, Security, Railworks, Audio, Farming, Displays),

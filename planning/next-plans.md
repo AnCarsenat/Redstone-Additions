@@ -28,6 +28,59 @@ master; a release is due soon. Do these first:
 4. **Ideas back to Kore:** long `execute` chains still go through `raw(...)`. Think about
    extension functions on our side first; send Kore an issue if a general API comes out of it.
 
+## 0b. #42 network rebuilds: plan of action
+
+Decided order: B, G, F, E, D (maintainer, 2026-12-05). A worker is on B, G and F.
+
+| Step | What | Why | Risk | State |
+| --- | --- | --- | --- | --- |
+| B | The rebuild gets its own tick entry | A cut rebuild can never again stop machines, Goggles and menus | Very low | in progress |
+| G | Unchanged networks are not rebuilt after a load | Most load-time rebuilds disappear | Low (must still notice a pipe swapped while the pack was off) | in progress |
+| F | Admin "max network size", default 10000, lowerable | Servers can bound network size | Low | in progress |
+| E | One rebuild split across ticks, flooded in the shadow, committed in one tick; A as its watchdog | Removes the size ceiling | High: a state machine in the engine's most delicate code | next |
+| D | Cheaper flood and absorb | Faster rebuilds | Medium | landed in 6.0.4 (D1 in E, D2 one selector) |
+
+### E, in practice
+
+1. Prototype in the emulator first: a 3,000-node pipe line, break it in the middle, check both
+   halves, contents and a break in another network during the job (tests in the design note).
+2. Budget per tick as a setting-free constant (512 nodes, about 20,000 commands). The budget is
+   the lag knob: lower it if a rebuild tick is felt in game.
+3. Watchdog (option A): a job with no progress for 200 ticks is aborted, its networks go back to
+   pending, admins are told once.
+4. Land it alone in its own PR, with the in-game test list from the note.
+
+### Is D worth it?
+
+After E, D no longer decides **whether** a network rebuilds, only **how long** it takes and how
+much CPU it costs while it runs.
+
+- Duration: a 10,000-node network rebuilds in about 20 ticks (1 s) at 512 nodes a tick. D would
+  make that about 7 ticks. A split or merge showing 0.7 s sooner is not something players notice.
+- Lag: E already bounds the per-tick cost by its budget. If a rebuild tick lags, lowering the
+  budget fixes it without touching the flood. So D is not needed for lag either.
+- Total CPU: D roughly halves to thirds the work of each rebuild. That only matters on servers that
+  break nodes in huge networks constantly.
+- Risk: D rewrites the flood (one selector for the six neighbours; it assumes every node marker is
+  at its block's centre) and the absorb (capacity summed per network), the code every network
+  depends on. A mistake loses fluid or EU or merges networks wrongly.
+
+D splits into two independent parts with very different value:
+
+- **D1, absorb per network** (one `scoreboard ... += @e[...]` per network instead of a macro call
+  and two `/compute` per node). Macro calls are among the most expensive commands in real time,
+  so this is likely most of D's real gain, and it touches only `Absorb.kt`. Medium-low risk.
+- **D2, one selector for the six neighbours.** Fewer commands, but the selector still scans the
+  same entities, so the real-time gain is smaller than the command count suggests. Needs the
+  marker-centre check on every node type. Medium risk, small gain.
+
+**Plan:** do not build D now. After E lands, measure one rebuild of a 10,000-node network
+(`/tick query` or a Spark profile in game; the emulator's profile for a first look) and see where
+the time goes.
+- If absorb's macro calls are a large share: build D1 alone.
+- Build D2 only if a server reports rebuild lag that lowering E's budget cannot fix.
+- Otherwise close D as not needed and keep it in the design note.
+
 ## 1. Start v6.0.4
 
 - Cut `release/6.0.4` off `main` and bump `version` in `redstone_additions/gradle.properties`.
@@ -51,7 +104,7 @@ picks or changes it, then the issue becomes a build task.
 | #128 | Sequencer redesign | Option 5: a facing Sequencer lighting a track of iron blocks |
 | #99 | Note Sequencer | Waits on #128 (its design follows from option 5) |
 
-Also undecided, no issue yet: should the Water Wheel stop when its network is full?
+Decided 2026-12-06: the Water Wheel does not stop when its network is full (kept as it is).
 
 ## 3. Suggested order once decided
 

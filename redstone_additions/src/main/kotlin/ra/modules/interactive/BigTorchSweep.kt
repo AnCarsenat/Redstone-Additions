@@ -1,7 +1,7 @@
 package ra.modules.interactive
 
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import ra.core.computeInto
-import ra.core.provider
 import ra.core.scoreOf
 import ra.core.storeInt
 import io.github.ayfri.kore.arguments.types.resources.FunctionArgument
@@ -69,7 +69,7 @@ object BigTorchSweep {
 		// The radius, and the remembering band 16 blocks past it.
 		val radius = scoreOf("#prop", Obj.TEMP)
 		raw("execute store result storage ra:temp big_torch.radius int 1 run scoreboard players get #prop ${Obj.TEMP}")
-		computeInto(storeInt(Storage.TEMP, "big_torch.outer"), provider { radius + 16 })
+		computeInto(storeInt(Storage.TEMP, "big_torch.outer"), numberProvider { radius + 16 })
 
 		callWith(sweepAt, "storage ra:temp big_torch")
 	}

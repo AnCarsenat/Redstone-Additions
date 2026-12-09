@@ -4,11 +4,11 @@ import io.github.ayfri.kore.features.predicates.providers.constant
 import io.github.ayfri.kore.features.predicates.providers.floorDiv
 import io.github.ayfri.kore.features.predicates.providers.min
 import io.github.ayfri.kore.features.predicates.providers.mul
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import ra.core.computeInto
 import ra.core.computeScore
 import ra.core.defineProvider
 import ra.core.namedProvider
-import ra.core.provider
 import ra.core.scoreOf
 import ra.core.storeInt
 import io.github.ayfri.kore.commands.data
@@ -52,7 +52,7 @@ object DrainExperience : PackPart {
 	private val POINTS_ML = namedProvider(Ns.WIRES, "fluid/experience_ml")
 
 	override fun Ra.register() {
-		pack.defineProvider(POINTS_ML, provider { mul(scoreOf("#dr.pts", "ra.wires.tmp"), constant(ML_PER_POINT)) })
+		pack.defineProvider(POINTS_ML, numberProvider { mul(scoreOf("#dr.pts", "ra.wires.tmp"), constant(ML_PER_POINT)) })
 
 		pack.define(DrainExperience.drainExp) {
 			// Draw a sneaking player's experience into the network.
@@ -85,7 +85,7 @@ object DrainExperience : PackPart {
 			// at 100 mL a point. The same figure as pouring out, so `rate` means one thing.
 			computeScore(
 				"#dr.pts", "ra.wires.tmp",
-				provider {
+				numberProvider {
 					min(
 						scoreOf("#dr.pts", "ra.wires.tmp"),
 						constant(POINTS_PER_ACTION),
@@ -154,7 +154,7 @@ object DrainExperience : PackPart {
 			// figure on a mixed run -- 300 mL of experience beside 5000 mL of water would have
 			// minted ten points' worth of orbs while the take below removed only three.
 			raw("execute store result score #dx.have ra.wires.tmp run data get storage ra:transport cur.amounts.experience")
-			computeScore("#dr.pts", "ra.wires.tmp", provider { min(constant(POINTS_PER_ACTION), floorDiv(scoreOf("#dx.have", "ra.wires.tmp"), constant(ML_PER_POINT))) })
+			computeScore("#dr.pts", "ra.wires.tmp", numberProvider { min(constant(POINTS_PER_ACTION), floorDiv(scoreOf("#dx.have", "ra.wires.tmp"), constant(ML_PER_POINT))) })
 			raw("execute if score #dr.pts ra.wires.tmp matches ..0 run return run data modify entity @s data.status.drain_state set value \"network_empty\"")
 
 			computeInto(storeInt(Storage.WIRES, "xp.amount"), POINTS_ML)

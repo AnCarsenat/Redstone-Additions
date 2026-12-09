@@ -173,7 +173,7 @@ per tick. They work whichever way round you place them.
 | Block | Connects | Moves |
 | --- | --- | --- |
 | Liquid Valve, Gas Valve | two fluid networks | the primary fluid |
-| Liquid Filter | two fluid networks | only its `filter_medium` (default `water`) — set it with the [Data Handler](tools.md) to `lava`, `steam`, `potion`… |
+| Liquid Filter | two fluid networks | only its `filter_medium` (default `water`) — pick it with the [Data Handler](tools.md): one button per medium, or **[Any]** |
 | EU Breaker | two electric grids | EU — lets two bases with their own batteries share power |
 
 To cut a pipe completely, remove a pipe block. To cut a wire, use an **EU Switch**: without a redstone
@@ -222,8 +222,13 @@ full in 15 seconds and takes 9000 mL. A step is all or nothing: a network holdin
 whole step gives none. Only oxygen fills a tank. The Goggles show `charging`, `full`, `idle`
 (nobody on it wearing a tank), `no_oxygen` or `no_network`.
 
-**Heavy Boots** (iron boots' armour) make you sink in water, about four times faster than
-without, and walk on the bottom at your usual pace; jumping still swims you up. On land they are
+**Heavy Boots** (iron boots' armour) make you sink in water, about 4 blocks a second, and walk
+on the bottom at your usual pace. Holding jump on the bottom lifts you about 1.3 blocks whichever way
+you look, like a jump on land (a tap goes about half as high). You cannot swim with them: in water they bring your hunger bar
+down to 3, too low to sprint, and give the food back 2 seconds after you leave the water (at once
+if you take them off), so bobbing at the surface does not start the drain over. Until the bar is down
+(about 6 seconds from full) a swimmer is pushed down instead. To get out, walk into a ledge or use
+a ladder. On land they are
 ordinary boots. Their weight is the boots' own enchantment, **Heavy**, so it goes where the
 enchantment goes (an anvil or the Disenchanter can move it to other iron boots).
 
@@ -319,9 +324,9 @@ within its *radius* once a second, with an electric arc and a crackle.
 - At most 16 mobs a zap.
 - Only hostile mobs are hit (the entity tag `#ra_wires:tesla_targets`): never players, pets,
   villagers, golems, animals or armour stands. Bosses are not on the list.
-- *radius* is 1 to 16 blocks (default 8): Shift+right-click with the [Wrench](tools.md) steps it
-  through 4, 8, 12 and 16, and the [Data Handler](tools.md) sets any value; server admins can go
-  up to 32. *damage* and *eu_per_zap* are for admins only; the defaults for new coils are in
+- *radius* is 1 to 24 blocks (default 8): Shift+right-click with the [Wrench](tools.md) steps it
+  through 4, 8, 12, 16, 20 and 24, and the [Data Handler](tools.md) sets any value; server admins have no
+  limit. *damage* and *eu_per_zap* are for admins only; the defaults for new coils are in
   the [Server Settings](settings.md).
 - The Goggles show `Zapping`, `No targets`, `No EU`, `No redstone` or `No grid`, the radius, the
   cost per mob and the grid's EU.
@@ -410,14 +415,32 @@ you extend it.
   by flood fill when a node is placed or broken (debounced to one rebuild every 5 ticks). Pipes,
   tanks, valves and wires do no work per tick; only blocks that move something between the world
   and a network are ticked.
+- **Large networks.** A rebuild works through at most 682 blocks a tick and switches the networks
+  over in one go when it is done, so a network of any size is rebuilt without a lag spike. A
+  3,000-block line takes about 12 ticks (0.6 seconds) to show a split; until then it keeps
+  working exactly as it was. Blocks placed or broken meanwhile are taken into the next rebuild.
+  A rebuild that stops making progress for 10 seconds is stopped and tried again later, and
+  admins are told once.
+- **Maximum network size.** A server setting (Power & Fluids › Networks, 10000 blocks by default,
+  16 to 10000) caps how many blocks one network may have. A pipe, wire or Item Pipe that would take
+  a network past it, or that would join two networks whose total is past it, stays unconnected:
+  it carries nothing, machines on it see no network, and the players within 16 blocks get a red
+  message saying so. Break it and place it again once the network is smaller or the limit higher
+  (an Electric Switch: turn it off and on again). A line of new blocks laid within a quarter of a
+  second that touches no network is built as one new network, and is not cut down to the limit.
+  A network already over the limit (because it was lowered) keeps working and is never split up;
+  it just cannot grow.
 - **Out of view.** A rebuild only touches the networks a change concerns; every other network,
   loaded or not, keeps its contents and its number. A network that reaches into unloaded chunks
   is never recounted or trimmed: a new pipe simply joins it, and a break that splits it takes
   effect once the whole network is loaded again (until then both halves share one pool).
   See [Scoped rebuilds](developer-guide.md#scoped-rebuilds).
-- **After a load.** Every loaded network is rebuilt once, a few hundred blocks at a time every
-  5 ticks, so a large world settles over a second or two instead of overrunning the command
-  limit in one tick. Networks keep working with their contents while they wait their turn.
+- **After a load.** Every loaded network is checked once. One whose loaded blocks match its
+  record (same block count, same total capacity, root loaded) has not changed and is left as it
+  is. The others are rebuilt a few hundred blocks at a time, so a large world settles over a
+  second or two instead of overrunning the command limit in one tick. Networks keep working with
+  their contents while they wait their turn and while they are rebuilt. A rebuild under way when
+  the world was saved starts again after the load; nothing it had done was final.
 - **Storage.** Each network is `storage ra:transport nets.n<id>`: `amount` (total), `capacity`,
   `nodes` (block count), `amounts` (per fluid), `media` (fluids in arrival order), `medium` (the
   primary), and `potion`.
@@ -458,7 +481,7 @@ you extend it.
   Properties: `mode` (`consumed` / `produced`), `every` (1–100000000), `total` (read only).
 - **Machine clock** (`ra_wires:machine/*`): the Tesla Coil, the Spout, the Water Wheel and the Air Charger act once a second, on a
   clock scheduled every 20 ticks only while a marker tagged `ra.wires.clocked` is loaded; their only
-  per-tick work is the break check. Tesla Coil properties: `radius` (1–16, admin 32), `damage`
+  per-tick work is the break check. Tesla Coil properties: `radius` (1–24, admins any), `damage`
   (1–40) and `eu_per_zap` (1–100000), both admin only. Status `data.status.coil`, `last_hits`.
   Targets are the entity type tag `#ra_wires:tesla_targets`; another pack adds a mob to it to make
   it a target. Spout status `data.status.spout_state`; Air Charger status
@@ -472,9 +495,18 @@ you extend it.
   `ra_wires:diving/write` rewrites the tank (custom data, lore, and the modifiers, without the
   breath once it reaches 0). The Air Charger serves the nearest player standing on it, one per
   second. The Heavy Boots carry `water_movement_efficiency` +1 and the enchantment
-  `ra_wires:heavy`, whose `location_changed` effect adds `gravity` x4
+  `ra_wires:heavy`, whose `location_changed` effect adds `gravity` x10
   (`ra_wires:heavy_boots_gravity`) while the wearer is in water; the game removes it when they
-  leave. Neither item runs a function.
+  leave. Its `tick` effect gives a swimmer who is rising (vertical speed above 0.5 blocks a
+  second) an `apply_impulse` down of at least 0.1 blocks a tick. Another `tick` effect runs
+  `ra_wires:diving/heavy_drain` in water: Hunger 255 (hidden particles) until `foodLevel` is 3,
+  counting the points taken in `ra.wires.hb`; `ra_wires:diving/heavy_tick` gives them back
+  (one tick of Saturation) 40 ticks after the player leaves the water (`ra.wires.hbo`), or at once
+  without the boots; the Hunger itself stops on leaving. A jump on the bottom is an
+  `apply_impulse` up when the player is in water, on the ground and holding jump, with a 5-tick
+  cooldown in `ra.wires.hbj`. The game turns an impulse's direction with the look, so there is one
+  impulse per 5 degrees of pitch (`ra.wires.hbp`, stored by the drain), each sized so the push
+  up is 0.34 to 0.37 blocks a tick.
 - **Water Wheel** (`ra_wires:blocks/water_wheel/*`): property `eu_per_block` (1–1000, admin
   only); status `data.status.wheel`, `water`, `output` (EU/t), `accepted`. The marker's facing
   (placed with dir 3) is the axle: north or south turns the wheel in the X-Y plane, anything else

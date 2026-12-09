@@ -7,8 +7,8 @@ import io.github.ayfri.kore.commands.function
 import io.github.ayfri.kore.commands.scoreboard.scoreboard
 import io.github.ayfri.kore.commands.tag
 import ra.core.Admin
-import ra.core.Admin.overPlayerMax
-import ra.core.Admin.raiseMaxForAdmin
+import ra.core.Admin.adminBounds
+import ra.core.Admin.outsidePlayerRange
 import ra.core.Obj
 import ra.core.Ra
 import ra.core.Storage
@@ -58,7 +58,7 @@ object DataHandlerProps {
 	/** {name}: write the shown default into the block when it does not carry the property yet. */
 	val materialize = tool("data_handler/props/materialize")
 
-	/** Row index offsets of the item row's two extra buttons: [Set from hand] and [Clear]. */
+	/** Row index offsets of the item row's two extra buttons: [Hand] and [Clear]. */
 	const val HAND_BASE = 400
 	const val CLEAR_BASE = 550
 	val toggle = tool("data_handler/props/toggle")
@@ -67,6 +67,18 @@ object DataHandlerProps {
 	val askTypedNumber = tool("data_handler/props/ask_typed_number")
 	val writeNumber = tool("data_handler/props/write_number")
 	val writeText = tool("data_handler/props/write_text")
+	val checkTag = tool("data_handler/props/check_tag")
+	private val itemRow = tool("data_handler/props/item_row")
+	private val itemProbe = tool("data_handler/props/item_probe")
+
+	/**
+	 * {name}, after probe: 1, with the reason, when this player is not an admin and the declared
+	 * number's value is outside the players' range, or the declared list is longer than the
+	 * players' max_length. Only an admin could have set it, and a player's edit would undo it
+	 * (ra.core.Admin, "Admin values survive"). The vec3 editor has its own.
+	 */
+	val adminSetNumber = tool("data_handler/props/admin_set_number")
+	private val adminRangeNumber = tool("data_handler/props/admin_range_number")
 
 	/** #dh.type -> the word a guessed row and the debug line use. */
 	private val GUESS = listOf(0 to "text", 1 to "number", 2 to "bool", 3 to "list", 5 to "compound")
@@ -148,8 +160,8 @@ object DataHandlerProps {
 		//   #dh.lock  0 editable  1 read-only  2 admin only, and this player is not an admin
 		//             3 hidden from this player
 		//   #dh.hid   1 when declared invisible (an admin still sees it, marked)
-		//   #dh.min / #dh.max  a declared number's bounds (the max is admin_max for an admin, when
-		//             declared); the whole int range otherwise
+		//   #dh.min / #dh.max  a declared number's bounds for this player (an admin's are the
+		//             technical admin_min / admin_max); the whole int range otherwise
 		//   #dh.ao    1 when only an admin may change it (adminOnly, not waived by its setting)
 		// and storage ra:dh spec, the declaration itself (absent when guessed).
 		//
@@ -170,8 +182,8 @@ object DataHandlerProps {
 			raw("execute if data storage ra:dh spec.code store result score #dh.type $T run data get storage ra:dh spec.code")
 			raw("execute if data storage ra:dh spec.min store result score #dh.min $T run data get storage ra:dh spec.min")
 			raw("execute if data storage ra:dh spec.max store result score #dh.max $T run data get storage ra:dh spec.max")
-			// Admins bypass a range's player maximum, up to its admin_max (ra.core.Admin).
-			raiseMaxForAdmin("storage ra:dh spec", "#dh.max", T, "if score #dh.adm $T matches 1")
+			// Admins have no players' limits: only the technical bounds admin_min / admin_max (ra.core.Admin).
+			adminBounds("storage ra:dh spec", "#dh.min", "#dh.max", T, "if score #dh.adm $T matches 1")
 			raw("scoreboard players set #dh.vis $T 1")
 			raw("execute if data storage ra:dh spec.visible store result score #dh.vis $T run data get storage ra:dh spec.visible")
 			raw("execute if score #dh.vis $T matches 0 run scoreboard players set #dh.hid $T 1")
@@ -212,7 +224,7 @@ object DataHandlerProps {
 			raw("playsound minecraft:block.note_block.bass block @s[scores={${Obj.USER_SOUND}=1..}] ~ ~ ~ 0.7 0.7")
 		}
 
-		// A [Set from hand] button: as the player, with #dh.code at 400 + index.
+		// A [Hand] button: as the player, with #dh.code at 400 + index.
 		//
 		// The mirror of generic_action for the second action space. Same index lookup, same
 		// refusal, and then a straight write rather than an input form -- the answer is in the
@@ -233,9 +245,9 @@ object DataHandlerProps {
 		}
 
 		// An item row's [Clear], with #dh.code at 550 + index: the same lookup and refusal as
-		// [Set from hand], then the item property is written back to "" -- the "no item" value
+		// [Hand], then the item property is written back to "" -- the "no item" value
 		// (an Item Pipe with an empty filter_item filters nothing). Before this there was no way
-		// back: [Set from hand] needs something in the hand, and the typed form refuses "".
+		// back: [Hand] needs something in the hand, and the typed form refuses "".
 		pack.define(clearAction) {
 			raw("data modify storage ra:dh q set value {list:\"block_order\"}")
 			scoreboard.players.remove(literal("#dh.code"), T, CLEAR_BASE)
@@ -318,7 +330,28 @@ object DataHandlerProps {
 		// Text is copied, never parsed, so a number typed for a text property stays text. A list
 		// goes through DataHandlerList, a number or flag typed in the book through DataHandlerTypes;
 		// both check the value first.
+		pack.define(adminSetNumber) {
+			raw("execute if score #dh.adm $T matches 1 run return 0")
+			raw("execute unless score #dh.decl $T matches 1 run return 0")
+			raw("scoreboard players set #dh.aov $T 0")
+			raw("data remove storage ra:dh cur_v")
+			raw("\$data modify storage ra:dh cur_v set from storage ra:dh properties.\$(name)")
+			raw("execute if score #dh.type $T matches 1 run function ${adminRangeNumber.asId()}")
+			raw("execute if score #dh.type $T matches 3 if data storage ra:dh spec.max_length store result score #adm.v $T run data get storage ra:dh cur_v")
+			raw("execute if score #dh.type $T matches 3 if data storage ra:dh spec.max_length store result score #adm.hi $T run data get storage ra:dh spec.max_length")
+			raw("execute if score #dh.type $T matches 3 if data storage ra:dh spec.max_length if score #adm.v $T > #adm.hi $T run scoreboard players set #dh.aov $T 1")
+			raw("data remove storage ra:dh cur_v")
+			raw("execute if score #dh.aov $T matches 0 run return 0")
+			raw("""${'$'}tellraw @s [$PREFIX,{text:"$(name)",color:"yellow"},{text:" was set by an admin, outside your range; only an admin can change it.",color:"red"}]""")
+			raw("playsound minecraft:block.note_block.bass block @s[scores={${Obj.USER_SOUND}=1..}] ~ ~ ~ 0.7 0.7")
+			raw("return 1")
+		}
+
+		pack.define(adminRangeNumber) { outsidePlayerRange("storage ra:dh spec", "storage ra:dh cur_v", "#dh.aov", T) }
+
 		pack.define(writeNumber) {
+			raw("execute store result score #dh.aset $T run function ${adminSetNumber.asId()} with storage ra:dh q")
+			raw("execute if score #dh.aset $T matches 1 run return 0")
 			raw("execute store result score #dh.v $T run data get storage ra:input consume.number")
 			raw("""execute unless score #dh.v $T >= #dh.min $T run return run function ${DataHandlerTypes.outOfRange.asId()}""")
 			raw("""execute unless score #dh.v $T <= #dh.max $T run return run function ${DataHandlerTypes.outOfRange.asId()}""")
@@ -342,6 +375,50 @@ object DataHandlerProps {
 		with(DataHandlerDirection) { registerDataHandlerDirection() }
 		with(DataHandlerFacing) { registerDataHandlerFacing() }
 		with(DataHandlerColor) { registerDataHandlerColor() }
+		with(DataHandlerChoice) { registerDataHandlerChoice() }
+
+		// {name, ...}: an item row. A tag (#...) says so; an id the game knows gets the item on
+		// hover. The value is pasted into the probe and the row only after ra_lib:safe/check (format
+		// ID: one bare word), and into the row only once the probe found it a real item.
+		pack.define(itemRow) {
+			raw("data remove storage ra:safe s")
+			raw("\$data modify storage ra:safe s set from storage ra:dh properties.\$(name)")
+			raw("execute unless data storage ra:safe s run return run function ${PropRows.rowItem.asId()} with storage ra:dh q")
+			raw("execute if data storage ra:safe {s:\"\"} run return run function ${PropRows.rowItem.asId()} with storage ra:dh q")
+			raw("data modify storage ra:safe f set value ${ra.core.TextFormat.ID.code}")
+			raw("execute store result score #dh.iok $T run function ${ra.api.RaLib.Safe.check.asId()}")
+			raw("execute if score #dh.iok $T matches 0 run return run function ${PropRows.rowItem.asId()} with storage ra:dh q")
+			raw("data remove storage ra:dh c1")
+			raw("data modify storage ra:dh c1 set string storage ra:safe s 0 1")
+			raw("execute store success score #dh.itag $T if data storage ra:dh {c1:\"#\"}")
+			raw("data remove storage ra:dh c1")
+			raw("execute if score #dh.itag $T matches 1 run return run function ${PropRows.rowItemTag.asId()} with storage ra:dh q")
+			raw("data modify storage ra:dh q.iv set from storage ra:safe s")
+			// An unknown id fails the probe's macro line: the score stays 0.
+			raw("scoreboard players set #dh.iok $T 0")
+			raw("execute store result score #dh.iok $T run function ${itemProbe.asId()} with storage ra:dh q")
+			raw("execute if score #dh.iok $T matches 1 run return run function ${PropRows.rowItemNamed.asId()} with storage ra:dh q")
+			raw("function ${PropRows.rowItem.asId()} with storage ra:dh q")
+		}
+		// {iv}: 1 when the game knows the item (a block that is no item, like water, is not one).
+		pack.define(itemProbe) {
+			raw("\$execute if items entity @s weapon.mainhand \$(iv)")
+			raw("return 1")
+		}
+
+		// After probe, storage ra:dh q.text the answer: 0, with the reason, when it is a tag
+		// (`#...`) for an item property whose block does not take one (PropSpec.tags); 1 otherwise.
+		pack.define(checkTag) {
+			raw("execute unless score #dh.type $T matches 4 run return 1")
+			raw("execute if data storage ra:dh spec{tags:1b} run return 1")
+			raw("data remove storage ra:dh c1")
+			raw("data modify storage ra:dh c1 set string storage ra:dh q.text 0 1")
+			raw("execute unless data storage ra:dh {c1:\"#\"} run return run data remove storage ra:dh c1")
+			raw("data remove storage ra:dh c1")
+			raw("""tellraw @s [$PREFIX,{nbt:"q.name",storage:"ra:dh",color:"yellow"},{text:" takes one item id, not a tag (#...). Nothing was changed.",color:"red"}]""")
+			function(refusedSound)
+			raw("return 0")
+		}
 	}
 
 	/** On a player: server-settings access. */
@@ -365,7 +442,7 @@ object DataHandlerProps {
 		raw("execute if score #dh.ao $T matches 1 run data modify storage ra:dh q.admin_why set value \"${LOCK_REASON.getValue(2)}\"")
 		raw("data remove storage ra:dh cur")
 		raw("\$data modify storage ra:dh cur set from storage ra:dh properties.\$(name)")
-		overPlayerMax("storage ra:dh spec", "storage ra:dh cur", "#dh.aov", T)
+		outsidePlayerRange("storage ra:dh spec", "storage ra:dh cur", "#dh.aov", T)
 		raw("data remove storage ra:dh cur")
 		raw("execute if score #dh.aov $T matches 1 run data modify storage ra:dh q.admin set value \"${Admin.MARK}\"")
 		raw("execute if score #dh.aov $T matches 1 run data modify storage ra:dh q.admin_why set value \"${Admin.OVER_REASON}\"")
@@ -414,8 +491,11 @@ object DataHandlerProps {
 		executeReturnRun("if score #dh.type $T matches 7 if score #dh.decl $T matches 1", DataHandlerDirection.render, "with storage ra:dh q")
 		executeReturnRun("if score #dh.type $T matches 8 if score #dh.decl $T matches 1", DataHandlerFacing.render, "with storage ra:dh q")
 		executeReturnRun("if score #dh.type $T matches 9 if score #dh.decl $T matches 1", DataHandlerColor.render, "with storage ra:dh q")
+		executeReturnRun("if score #dh.type $T matches 10 if score #dh.decl $T matches 1", DataHandlerChoice.render, "with storage ra:dh q")
 		// A declared list gets the per-entry editor (DataHandlerEntries); a guessed one the whole-list row.
 		executeReturnRun("if score #dh.type $T matches 3 if score #dh.decl $T matches 1", DataHandlerEntries.render, "with storage ra:dh q")
+		// An item: its own look (itemRow).
+		executeReturnRun("if score #dh.type $T matches 4", itemRow, "with storage ra:dh q")
 		val rows = listOf(1 to PropRows.rowNumber, 2 to PropRows.rowBool, 3 to PropRows.rowList, 0 to PropRows.rowString, 4 to PropRows.rowItem, 5 to PropRows.rowCompound)
 		for ((type, row) in rows)
 			executeRun("if score #dh.type $T matches $type", row, "with storage ra:dh q")

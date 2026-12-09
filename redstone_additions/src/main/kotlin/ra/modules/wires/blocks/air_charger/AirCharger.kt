@@ -7,6 +7,7 @@ import io.github.ayfri.kore.commands.tag
 import io.github.ayfri.kore.features.predicates.providers.constant
 import io.github.ayfri.kore.features.predicates.providers.min
 import io.github.ayfri.kore.features.predicates.providers.mul
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.predicates.providers.sub
 import io.github.ayfri.kore.functions.Function
 import io.github.ayfri.kore.utils.toSnbt
@@ -21,7 +22,6 @@ import ra.core.block.soundListenersSel
 import ra.core.computeScore
 import ra.core.define
 import ra.core.executeRun
-import ra.core.provider
 import ra.core.raw
 import ra.core.ref
 import ra.core.scoreOf
@@ -112,8 +112,8 @@ object AirCharger : PackPart {
 		function(RaLib.Transport.Net.read)
 
 		// The step, in seconds of air and in mL of oxygen.
-		computeScore("#ac.step", T, provider { min(sub(constant(AIR_MAX), scoreOf("#at.air", T)), constant(STEP)) })
-		computeScore("#ac.need", T, provider { mul(scoreOf("#ac.step", T), constant(ML_PER_SECOND)) })
+		computeScore("#ac.step", T, numberProvider { min(sub(constant(AIR_MAX), scoreOf("#at.air", T)), constant(STEP)) })
+		computeScore("#ac.need", T, numberProvider { mul(scoreOf("#ac.step", T), constant(ML_PER_SECOND)) })
 		raw("execute store result score #ac.have $T run data get storage ra:transport cur.amounts.oxygen")
 		raw("execute if score #ac.have $T < #ac.need $T run return run data modify entity @s data.status.charger_state set value \"no_oxygen\"")
 

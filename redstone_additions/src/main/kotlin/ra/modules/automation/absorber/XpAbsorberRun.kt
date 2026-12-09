@@ -59,7 +59,6 @@ internal object XpAbsorberRun {
 
 	fun Ra.registerXpAbsorberRun() {
 		pack.define(run) {
-			raw("execute unless entity @e[type=$ORB,distance=..${XpAbsorber.ADMIN_MAX_RADIUS},limit=1] run return run ${state("no experience around")}")
 			readRadius()
 			raw("execute store result storage $S a.r int 1 run scoreboard players get #prop $T")
 			raw("function ${scan.asId()} with storage $S a")

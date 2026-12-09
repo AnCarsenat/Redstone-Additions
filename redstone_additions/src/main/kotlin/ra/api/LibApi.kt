@@ -10,7 +10,7 @@ import ra.core.ref
  * These objects are the contract between a library and its callers. The library defines each
  * function with `define(RaLib.Redstone.detect) { ... }`; callers write
  * `function(RaLib.Redstone.detect)`. Moving or renaming a function is one edit here, and
- * PackValidator fails the build if a reference has no definition.
+ * Kore's validation fails the build if a reference has no definition.
  *
  * Only cross-namespace entry points belong here. A library's private helpers stay private to its
  * package.
@@ -140,6 +140,45 @@ object MultiblockLib {
 		val isBlock = ref(Ns.LIB_MULTIBLOCK, "io/is_block")
 		/** Inserts `storage ra:multiblock io_item` into the container here (insert_or_drop); passed by id as `io/at`'s `run` argument. */
 		val insertHere = ref(Ns.LIB_MULTIBLOCK, "io/insert_here")
+	}
+
+	/**
+	 * Which compiled structure a base is closest to (ra.multiblocklib.spec.Closest). Scores on
+	 * `ra.temp`: [Closest.BEST] the best share of blocks in place, in thousandths; [Closest.CODE]
+	 * the winner as a show code (spec index * 5 + facing index + 1), -1 when nothing is built;
+	 * [Closest.OK] its blocks in place. [Closest.info] writes `storage ra:multiblock closest`
+	 * `{id,name,hint,facing,where,total}` for [Closest.CODE].
+	 */
+	object Closest {
+		const val BEST = "#mbc.best"
+		const val CODE = "#mbc.code"
+		const val OK = "#mbc.ok"
+
+		/** At a base: every compiled structure of [tier], each facing. */
+		fun tier(tier: String) = ref(Ns.LIB_MULTIBLOCK, "spec/closest/$tier")
+
+		/** At a base: one structure's facings, against the scores already there. */
+		fun spec(id: String) = ref(Ns.LIB_MULTIBLOCK, "spec/$id/closest")
+
+		val info = ref(Ns.LIB_MULTIBLOCK, "spec/closest_info")
+
+		/** Zeroes the scores, before [spec] calls that should compare only among themselves. */
+		val reset = ref(Ns.LIB_MULTIBLOCK, "spec/closest_reset")
+	}
+
+	/**
+	 * Ghost blocks: small glowing displays of the blocks a structure still needs, for 30 seconds.
+	 * [show]: at a base, with `#mbc.show ra.temp` a show code (spec index * 5 + facing index + 1,
+	 * or spec index * 5 + 5 for "its best facing, else `#mbc.look`"); returns how many it drew and
+	 * leaves [Closest.info]'s storage set. [clearHere]: at a base, removes its ghosts.
+	 */
+	object Ghost {
+		const val TAG = "ra.mb_ghost"
+		const val SHOW = "#mbc.show"
+		const val LOOK = "#mbc.look"
+		val show = ref(Ns.LIB_MULTIBLOCK, "ghost/show")
+		val clearHere = ref(Ns.LIB_MULTIBLOCK, "ghost/clear_here")
+		val tick = ref(Ns.LIB_MULTIBLOCK, "ghost/tick")
 	}
 
 	/** Function tags other modules add hooks to, as `ns:path` of `#ns:path`. */

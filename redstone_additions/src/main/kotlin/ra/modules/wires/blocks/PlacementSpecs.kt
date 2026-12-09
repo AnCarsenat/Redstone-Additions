@@ -7,6 +7,12 @@ package ra.modules.wires.blocks
  *
  * Order is the order the specs are tested in, which is the order the beet file listed them.
  */
+/**
+ * Specs of blocks another module places through this placement (the unreleased signal blocks,
+ * spec flag `signal`), added before Wires registers. See RedstoneAdditions.UNRELEASED.
+ */
+val extraSpecs = mutableListOf<Pair<String, String>>()
+
 internal val SPECS: List<Pair<String, String>> = listOf(
 	// One pipe. The four of them placed the same block with the same marker and the
 	// same capacity -- gas and liquid pipes were never different, and the tiers stopped

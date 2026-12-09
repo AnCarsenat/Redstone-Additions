@@ -9,7 +9,9 @@ import io.github.ayfri.kore.generated.arguments.types.AdvancementArgument
 import net.benwoodworth.knbt.NbtByte
 import ra.api.Goggles
 import ra.api.RaLib
-import ra.core.Admin.raiseMaxForAdmin
+import ra.core.Admin
+import ra.core.Admin.adminBounds
+import ra.core.Admin.outsidePlayerRange
 import ra.core.TextFormat
 import ra.core.Obj
 import ra.core.Ra
@@ -59,9 +61,11 @@ object Clipboard {
 	val refuse = tool("clipboard/refuse")
 	private val strip = tool("clipboard/strip")
 	private val stripNext = tool("clipboard/strip_next")
+	private val stripChoice = tool("clipboard/strip_choice")
 	private val stripOne = tool("clipboard/strip_one")
 	private val stripText = tool("clipboard/strip_text")
 	private val stripNumber = tool("clipboard/strip_number")
+	private val stripList = tool("clipboard/strip_list")
 
 	private const val HOLDER = "@a[tag=ra.clip_active,limit=1]"
 	private const val PREFIX = """{text:"[Clipboard] ",color:"gold"}"""
@@ -219,14 +223,16 @@ object Clipboard {
 			raw("scoreboard players set #clip.vis ${Obj.TEMP} 1")
 			raw("\$execute if data storage ra:dh schema.\$(name).visible store result score #clip.vis ${Obj.TEMP} run data get storage ra:dh schema.\$(name).visible")
 			raw("\$execute if score #clip.ro ${Obj.TEMP} matches 1 run return run data remove storage ra:temp clip.props.\$(name)")
-			// A number in its range, as the Data Handler would have taken it: the players' maximum,
-			// or an admin's admin_max (ra.core.Admin). An admin's 200-block torch is not copied by a
-			// player onto theirs.
+			// A number in its range, as the Data Handler would have taken it: the players' range, or
+			// for an admin only the technical bounds (ra.core.Admin). An admin's 200-block torch is
+			// not copied by a player onto theirs, nor is a player's paste allowed to undo it.
 			raw("\$execute if data storage ra:dh schema.\$(name){code:1} run function ${stripNumber.asId()} {name:\"\$(name)\"}")
+			raw("\$execute if data storage ra:dh schema.\$(name){code:3} run function ${stripList.asId()} {name:\"\$(name)\"}")
 			raw("\$execute if data storage ra:dh schema.\$(name){code:6} run function ${ClipboardVec3.strip.asId()} {name:\"\$(name)\"}")
 			raw("\$execute if data storage ra:dh schema.\$(name){code:7} run function ${ClipboardTypes.stripDirection.asId()} {name:\"\$(name)\"}")
 			raw("\$execute if data storage ra:dh schema.\$(name){code:8} run function ${ClipboardTypes.stripFacing.asId()} {name:\"\$(name)\"}")
 			raw("\$execute if data storage ra:dh schema.\$(name){code:9} run function ${ClipboardTypes.stripColor.asId()} {name:\"\$(name)\"}")
+			raw("\$execute if data storage ra:dh schema.\$(name){code:10} run function ${stripChoice.asId()} {name:\"\$(name)\"}")
 			raw("execute if score #clip.adm ${Obj.TEMP} matches 1 run return 0")
 			raw("\$execute if score #clip.ao ${Obj.TEMP} matches 1 run return run data remove storage ra:temp clip.props.\$(name)")
 			raw("\$execute if score #clip.vis ${Obj.TEMP} matches 0 run return run data remove storage ra:temp clip.props.\$(name)")
@@ -244,11 +250,29 @@ object Clipboard {
 			raw("scoreboard players set #clip.max ${Obj.TEMP} 2147483647")
 			raw("execute if data storage ra:temp clip_spec.min store result score #clip.min ${Obj.TEMP} run data get storage ra:temp clip_spec.min")
 			raw("execute if data storage ra:temp clip_spec.max store result score #clip.max ${Obj.TEMP} run data get storage ra:temp clip_spec.max")
-			raiseMaxForAdmin("storage ra:temp clip_spec", "#clip.max", Obj.TEMP, "if score #clip.adm ${Obj.TEMP} matches 1")
+			adminBounds("storage ra:temp clip_spec", "#clip.min", "#clip.max", Obj.TEMP, "if score #clip.adm ${Obj.TEMP} matches 1")
+			// A player's paste leaves a value an admin set on the target (outside the players' range) as it is.
+			raw("data remove storage ra:temp clip_cur")
+			raw("\$data modify storage ra:temp clip_cur set from entity @s data.properties.\$(name)")
+			outsidePlayerRange("storage ra:temp clip_spec", "storage ra:temp clip_cur", "#clip.aov", Obj.TEMP)
+			raw("data remove storage ra:temp clip_cur")
 			raw("data remove storage ra:temp clip_spec")
+			raw("\$execute if score #clip.adm ${Obj.TEMP} matches 0 if score #clip.aov ${Obj.TEMP} matches 1 run return run data remove storage ra:temp clip.props.\$(name)")
 			raw("\$execute store result score #clip.v ${Obj.TEMP} run data get storage ra:temp clip.props.\$(name)")
 			raw("\$execute unless score #clip.v ${Obj.TEMP} >= #clip.min ${Obj.TEMP} run data remove storage ra:temp clip.props.\$(name)")
 			raw("\$execute unless score #clip.v ${Obj.TEMP} <= #clip.max ${Obj.TEMP} run data remove storage ra:temp clip.props.\$(name)")
+		}
+		// {name}: drop clip.props.<name> when it is longer than the holder may make it: the players'
+		// max_length, or an admin's ${Admin.LEN_KEY}.
+		pack.define(stripList) {
+			raw("scoreboard players set #clip.max ${Obj.TEMP} 2147483647")
+			raw("\$execute if data storage ra:dh schema.\$(name).max_length store result score #clip.max ${Obj.TEMP} run data get storage ra:dh schema.\$(name).max_length")
+			raw("\$execute if score #clip.adm ${Obj.TEMP} matches 1 if data storage ra:dh schema.\$(name).${Admin.LEN_KEY} store result score #clip.max ${Obj.TEMP} run data get storage ra:dh schema.\$(name).${Admin.LEN_KEY}")
+			raw("\$execute store result score #clip.v ${Obj.TEMP} run data get storage ra:temp clip.props.\$(name)")
+			raw("\$execute if score #clip.v ${Obj.TEMP} > #clip.max ${Obj.TEMP} run return run data remove storage ra:temp clip.props.\$(name)")
+			// A player's paste leaves an admin's list on the target (longer than the players' max_length) as it is.
+			raw("\$execute if score #clip.adm ${Obj.TEMP} matches 0 store result score #clip.v ${Obj.TEMP} run data get entity @s data.properties.\$(name)")
+			raw("\$execute if score #clip.adm ${Obj.TEMP} matches 0 if score #clip.v ${Obj.TEMP} > #clip.max ${Obj.TEMP} run data remove storage ra:temp clip.props.\$(name)")
 		}
 		// {name}: drop clip.props.<name> unless it is a string in its schema format.
 		pack.define(stripText) {
@@ -258,7 +282,27 @@ object Clipboard {
 			raw("data modify storage ra:safe f set value ${TextFormat.ID.code}")
 			raw("\$execute if data storage ra:dh schema.\$(name).fmt run data modify storage ra:safe f set from storage ra:dh schema.\$(name).fmt")
 			raw("execute store result score #clip.fok ${Obj.TEMP} run function ${RaLib.Safe.check.asId()}")
-			raw("\$execute if score #clip.fok ${Obj.TEMP} matches 0 run data remove storage ra:temp clip.props.\$(name)")
+			raw("\$execute if score #clip.fok ${Obj.TEMP} matches 0 run return run data remove storage ra:temp clip.props.\$(name)")
+			// A tag (#...) only for an item property whose block takes one (PropSpec.tags).
+			raw("\$execute unless data storage ra:dh schema.\$(name){code:4} run return 0")
+			raw("\$execute if data storage ra:dh schema.\$(name){tags:1b} run return 0")
+			raw("data remove storage ra:temp clip_c1")
+			raw("data modify storage ra:temp clip_c1 set string storage ra:safe s 0 1")
+			raw("\$execute if data storage ra:temp {clip_c1:\"#\"} run data remove storage ra:temp clip.props.\$(name)")
+			raw("data remove storage ra:temp clip_c1")
+		}
+		// {name}: drop clip.props.<name> unless it is one of the choice's options (schema ch).
+		pack.define(stripChoice) {
+			raw("\$execute unless data storage ra:temp clip.props.\$(name) run return 0")
+			raw("scoreboard players set #clip.ok ${Obj.TEMP} 0")
+			for (k in 0 until ra.core.MAX_CHOICES) {
+				raw("data remove storage ra:temp clip_c1")
+				raw("\$data modify storage ra:temp clip_c1 set from storage ra:dh schema.\$(name).ch[$k]")
+				raw("\$execute if data storage ra:temp clip_c1 store success score #clip.d ${Obj.TEMP} run data modify storage ra:temp clip_c1 set from storage ra:temp clip.props.\$(name)")
+				raw("execute if data storage ra:temp clip_c1 if score #clip.d ${Obj.TEMP} matches 0 run scoreboard players set #clip.ok ${Obj.TEMP} 1")
+			}
+			raw("data remove storage ra:temp clip_c1")
+			raw("\$execute if score #clip.ok ${Obj.TEMP} matches 0 run data remove storage ra:temp clip.props.\$(name)")
 		}
 
 		// Say why the paste did not happen, naming both kinds.

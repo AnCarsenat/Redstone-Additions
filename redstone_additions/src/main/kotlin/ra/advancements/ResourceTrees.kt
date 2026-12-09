@@ -120,4 +120,9 @@ internal val wiresTree = listOf(
 	egg("ra_wires", "tesla_coil", "Tesla Coil", Items.LIGHTNING_ROD, ONE),
 	egg("ra_wires", "usage_meter", "Usage Meter", Items.CLOCK, TRUE),
 	egg("ra_wires", "water_wheel", "Water Wheel", Items.STRIPPED_SPRUCE_LOG, TRUE),
+) + if (!ra.RedstoneAdditions.UNRELEASED) emptyList() else listOf(
+	// The unreleased signal module (ra.modules.signal); its items keep their ra_wires ids.
+	egg("ra_wires", "signal_cable", "Signal Cable", Items.RED_CANDLE, TRUE),
+	egg("ra_wires", "signal_reader", "Signal Reader", Items.TARGET, TRUE),
+	egg("ra_wires", "signal_writer", "Signal Writer", Items.REPEATER, TRUE),
 )

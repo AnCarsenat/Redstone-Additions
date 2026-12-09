@@ -6,7 +6,7 @@
 > **Note Sequencer**: like the Sequencer, but a 2×2 matrix so it can play chords.
 > (planning/v6.0.3-ideas.md, Audio)
 
-Status: proposal. Nothing here is built yet; the rework waits for the maintainer's choice.
+Status: decided (maintainer, 2026-12-05): option 5, built for v6.0.4. Sequencers placed in 6.0.3 are migrated (ra/migrations/Step6_0_3To6_0_4.kt) rather than left on the old behaviour.
 
 ## What ships today (#55, PR #113)
 

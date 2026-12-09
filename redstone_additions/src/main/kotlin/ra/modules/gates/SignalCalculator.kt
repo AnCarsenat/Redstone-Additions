@@ -9,6 +9,7 @@ import io.github.ayfri.kore.features.predicates.providers.add
 import io.github.ayfri.kore.features.predicates.providers.constant
 import io.github.ayfri.kore.features.predicates.providers.max
 import io.github.ayfri.kore.features.predicates.providers.min
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.predicates.providers.sub
 import io.github.ayfri.kore.features.recipes.types.key
 import io.github.ayfri.kore.features.recipes.types.pattern
@@ -38,7 +39,6 @@ import ra.core.block.soundListenersSel
 import ra.core.blockRegisterMessage
 import ra.core.computeScore
 import ra.core.define
-import ra.core.provider
 import ra.core.raw
 import ra.core.scoreOf
 import ra.lib.redstone.Side
@@ -187,11 +187,11 @@ object SignalCalculator {
 		val b = scoreOf(B, T)
 
 		// add, and the fallback for a missing or unknown operation.
-		computeScore(R, T, provider { min(add(a, b), constant(15)) })
-		computeScore(R, T, provider { max(sub(a, b), constant(0)) }, chain = "if data entity @s ${op("subtract")}")
-		computeScore(R, T, provider { max(a, b) }, chain = "if data entity @s ${op("max")}")
-		computeScore(R, T, provider { min(a, b) }, chain = "if data entity @s ${op("min")}")
-		computeScore(R, T, provider { sub(constant(15), a) }, chain = "if data entity @s ${op("invert")}")
+		computeScore(R, T, numberProvider { min(add(a, b), constant(15)) })
+		computeScore(R, T, numberProvider { max(sub(a, b), constant(0)) }, chain = "if data entity @s ${op("subtract")}")
+		computeScore(R, T, numberProvider { max(a, b) }, chain = "if data entity @s ${op("max")}")
+		computeScore(R, T, numberProvider { min(a, b) }, chain = "if data entity @s ${op("min")}")
+		computeScore(R, T, numberProvider { sub(constant(15), a) }, chain = "if data entity @s ${op("invert")}")
 		for ((name, test) in listOf("greater" to ">", "equal" to "=", "less" to "<")) {
 			raw("execute if data entity @s ${op(name)} run scoreboard players set $R $T 0")
 			raw("execute if data entity @s ${op(name)} if score $A $T $test $B $T run scoreboard players set $R $T 15")

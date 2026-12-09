@@ -60,10 +60,10 @@ object Elevator {
 	private val arrive = block.fn("arrive")
 
 	/** A player's farthest Elevator. */
-	const val MAX_RANGE = 64
+	const val MAX_RANGE = 128
 
-	/** An admin's (ra.core.Admin): a whole world's height, which is what a column search can span. */
-	const val ADMIN_MAX_RANGE = 384
+	/** Technical only (ra.core.Admin): the tallest world the game allows (4064 blocks), what a column search can span. */
+	const val ADMIN_MAX_RANGE = 4064
 
 	const val DEFAULT_RANGE = 16
 

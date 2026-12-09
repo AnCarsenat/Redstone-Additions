@@ -1,7 +1,10 @@
 package ra.modules.multiblock.blocks
 
 import io.github.ayfri.kore.arguments.components.item.CustomComponent
+import io.github.ayfri.kore.arguments.components.item.customData
+import io.github.ayfri.kore.arguments.components.item.entityData
 import io.github.ayfri.kore.arguments.components.item.itemModel
+import io.github.ayfri.kore.arguments.components.item.itemName
 import io.github.ayfri.kore.arguments.maths.Axes
 import io.github.ayfri.kore.arguments.maths.vec3
 import io.github.ayfri.kore.arguments.numbers.ranges.rangeOrDoubleEnd
@@ -19,9 +22,16 @@ import io.github.ayfri.kore.features.recipes.types.pattern
 import io.github.ayfri.kore.functions.Function
 import io.github.ayfri.kore.generated.EntityTypes
 import io.github.ayfri.kore.generated.Items
-import net.benwoodworth.knbt.NbtString
 import ra.api.MultiblockLib
+import ra.api.Goggles
+import ra.api.MultiblockSpec
 import ra.api.RaLib
+import ra.core.Obj
+import ra.core.TagRoute
+import ra.core.WrenchCycle
+import ra.core.executeReturnRun
+import ra.core.block.WRENCH_READOUT
+import ra.core.block.gogglesHeader
 import ra.core.Ns
 import ra.core.Ra
 import ra.core.Storage
@@ -88,14 +98,106 @@ object Bases {
 			placementHandlers += pack.define(handlePlacement(t)) { function(baseHandlePlacement, Storage.MULTIBLOCK, t.path) }
 			recipe(t)
 		}
+	}
 
-		// The tier is what the wrench assembles against; nothing may edit it. Keyed by each tier's
-		// own type, multiblock_base.<tier>: the old `readonly("multiblock_base", ...)` named a type
-		// no base carries, so the tier was editable after all.
-		for (t in BaseTier.all) properties(t.blockTag) {
-			text("tier", readonly = true)
-			number("tier_level", min = 1, max = 5, readonly = true)
+	fun cycleTarget(t: BaseTier) = ref(Ns.MULTIBLOCK, "blocks/${t.dir}/cycle_target")
+	fun baseGoggles(t: BaseTier) = ref(Ns.MULTIBLOCK, "blocks/${t.dir}/goggles")
+	private fun gogglesTarget(t: BaseTier, spec: MultiblockSpec) = ref(Ns.MULTIBLOCK, "blocks/${t.dir}/goggles_target/${spec.id}")
+	private val gogglesProgress = ref(Ns.MULTIBLOCK, "blocks/goggles_progress")
+
+	/** At a base's centre: an assembled structure's marker is right here. */
+	private const val ASSEMBLED = "align xyz positioned ~0.5 ~ ~0.5 if entity @e[type=marker,tag=${Tag.MULTIBLOCK},distance=..0.5,limit=1]"
+
+	/**
+	 * What depends on the structures each tier can build, so it runs once they have registered:
+	 * each tier's property schema with its `target`, the Wrench cycle for it, and the Goggles
+	 * readout of an unassembled base.
+	 *
+	 * `target` (#78): `any` (or absent, as on a base placed before it existed) tries every
+	 * structure of the tier, as before; a structure's id makes the wrench try, count and show only
+	 * that one. Not written at placement: absent reads as `any`.
+	 */
+	fun Ra.registerBaseStructures() {
+		val byTier = multiblockSpecs.groupBy { it.tier }
+		val known = multiblockSpecs.map { it.id }.toSet()
+		afterAllParts {
+			val late = multiblockSpecs.filter { it.id !in known && BaseTier.all.any { t -> t.tier == it.tier } }
+			check(late.isEmpty()) { "multiblocks registered after the Multiblock module, missing from their base's target list: ${late.map { it.id }}" }
 		}
+
+		for (t in BaseTier.all) {
+			val specs = byTier[t.tier].orEmpty()
+			// The tier is what the wrench assembles against; nothing may edit it. Keyed by each
+			// tier's own type, multiblock_base.<tier>.
+			properties(t.blockTag) {
+				text("tier", readonly = true)
+				number("tier_level", min = 1, max = 5, readonly = true)
+				if (specs.isNotEmpty()) choice("target", listOf("any" to "Any") + specs.map { it.id to it.name }, default = "any")
+			}
+			goggles += TagRoute(t.markerTag, baseGoggles(t))
+			pack.define(baseGoggles(t)) { baseGoggles(t, specs) }
+			if (specs.isEmpty()) continue
+
+			wrenchCycle(t.blockTag, WrenchCycle("Target", "target", cycleTarget(t)))
+			pack.define(cycleTarget(t)) { cycleTarget(t, specs) }
+			for (spec in specs) pack.define(gogglesTarget(t, spec)) {
+				function(MultiblockLib.Closest.reset)
+				function(MultiblockLib.Closest.spec(spec.id))
+				function(MultiblockLib.Closest.info)
+				raw("execute if score ${MultiblockLib.Closest.CODE} ${Obj.TEMP} matches -1 run return run function ${Goggles.Billboard.textLine.asId()} {label:\"Target: \",value:\"${spec.name}, nothing built\",color:\"aqua\",suffix:\"\"}")
+				raw("data modify storage ra:temp gg.pl set value \"Target: \"")
+				function(gogglesProgress)
+			}
+		}
+
+		// `<label><name> <ok>/<total>`, from storage ra:multiblock closest and #mbc.ok. The numbers
+		// go in with `set string`: a text display shows only literal text, not score components.
+		pack.define(gogglesProgress) {
+			raw("""data modify storage ra:temp gg.line set value {text:"",color:"gray",extra:[{text:""},{text:"",color:"aqua"},{text:" "},{text:"",color:"yellow"},{text:"/"},{text:""}]}""")
+			raw("data modify storage ra:temp gg.line.extra[0].text set from storage ra:temp gg.pl")
+			raw("data modify storage ra:temp gg.line.extra[1].text set from storage ra:multiblock closest.name")
+			raw("execute store result storage ra:temp gg.n int 1 run scoreboard players get ${MultiblockLib.Closest.OK} ${Obj.TEMP}")
+			raw("data modify storage ra:temp gg.line.extra[3].text set string storage ra:temp gg.n")
+			raw("data modify storage ra:temp gg.line.extra[5].text set string storage ra:multiblock closest.total")
+			function(Goggles.Billboard.append)
+		}
+	}
+
+	/**
+	 * As the base marker, at it. An assembled base draws nothing: the structure's own billboard
+	 * stands there. Otherwise its name and, for a tier with structures, how far the closest one (or
+	 * the target) is built. The count runs here, once per Goggles redraw for a base in a wearer's
+	 * range: about 120 block tests for the copper tier.
+	 */
+	private fun Function.baseGoggles(t: BaseTier, specs: List<MultiblockSpec>) {
+		raw("data modify storage ra:temp block_name set value \"${t.name}\"")
+		raw("execute if data storage ra:temp name_only run return 0")
+		raw("execute $ASSEMBLED run return 0")
+		gogglesHeader(t.name)
+		if (specs.isEmpty()) return
+		for (spec in specs)
+			executeReturnRun("if data entity @s data.properties{target:\"${spec.id}\"}", gogglesTarget(t, spec))
+		function(MultiblockLib.Closest.tier(t.tier))
+		function(MultiblockLib.Closest.info)
+		raw("execute if score ${MultiblockLib.Closest.CODE} ${Obj.TEMP} matches -1 run return run function ${Goggles.Billboard.textLine.asId()} {label:\"Closest: \",value:\"nothing built yet\",color:\"gray\",suffix:\"\"}")
+		raw("data modify storage ra:temp gg.pl set value \"Closest: \"")
+		function(gogglesProgress)
+	}
+
+	/** Wrench: the next target, `any` first. As the base marker, at it. */
+	private fun Function.cycleTarget(t: BaseTier, specs: List<MultiblockSpec>) {
+		val options = listOf("any" to "Any structure") + specs.map { it.id to it.name }
+		val k = "#mb_target"
+		// Absent reads as `any`, so the first click moves on to the first structure.
+		raw("scoreboard players set $k ${Obj.TEMP} 1")
+		options.forEachIndexed { i, (id, _) ->
+			raw("execute if data entity @s data.properties{target:\"$id\"} run scoreboard players set $k ${Obj.TEMP} ${i + 1}")
+		}
+		for (i in 1..options.size)
+			raw("execute if score $k ${Obj.TEMP} matches $i run data modify entity @s data.properties.target set value \"${options[i % options.size].first}\"")
+		for ((id, label) in options)
+			raw("""execute if data entity @s data.properties{target:"$id"} run tellraw $WRENCH_READOUT [{text:"[Wrench] ",color:"gold"},{text:"${t.name} builds: ",color:"gray"},{text:"$label",color:"aqua"}]""")
+		raw("playsound minecraft:block.lever.click block ${soundListenersSel(10)} ~ ~ ~ 0.6 1.4")
 	}
 
 	/** `$(tier)` macro arguments: see [BaseTier.tierDataSnbt]. */
@@ -140,6 +242,8 @@ object Bases {
 			})
 			run { function(MultiblockLib.disassemble) }
 		}
+		// Ghost blocks the wrench drew for this base.
+		function(MultiblockLib.Ghost.clearHere)
 
 		raw("""${'$'}summon item ~ ~ ~ {Item:{id:"minecraft:bat_spawn_egg",count:1,components:{"minecraft:item_model":"$(block_model)","minecraft:item_name":"$(tier_name) Multiblock Base","minecraft:custom_data":{ra:{multiblock_base:"$(tier)"}},"minecraft:entity_data":{id:"minecraft:bat",Tags:["ra","ra.spawned","ra.place.multiblock_base","ra.place.multiblock_base.$(tier)"],${PlacementBat.FLAGS}},"minecraft:lore":[{text:"$(lore_text)",color:"gray",italic:false}]}}}""")
 
@@ -150,14 +254,13 @@ object Bases {
 	}
 
 	private fun Ra.recipe(t: BaseTier) {
-		// CustomComponent (raw NBT): Kore's typed item_name / lore / custom_data / entity_data
-		// only serialize to SNBT and throw inside a recipe's JSON.
+		// The lore is the NBT list the item stack also uses ([BaseTier.loreNbt]), hence a CustomComponent.
 		val result = RecipeResult(Items.BAT_SPAWN_EGG) {
 			itemModel(t.blockId.substringAfter(':'), "minecraft")
-			this["item_name"] = CustomComponent(NbtString(t.name))
+			itemName(t.name)
 			this["lore"] = CustomComponent(t.loreNbt())
-			this["custom_data"] = CustomComponent(t.customDataNbt())
-			this["entity_data"] = CustomComponent(t.entityDataNbt())
+			customData(t.customDataNbt())
+			entityData(t.entityDataNbt())
 		}
 		// count = null: the beet recipes left the count out.
 		pack.shapedRecipe(Ns.MULTIBLOCK, "${t.tier}_base", result, Unlock(t.unlockedBy), RecipeCategory.MISC, count = null) {

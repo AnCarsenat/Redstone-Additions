@@ -46,9 +46,10 @@ object BlockPlacer {
 
 	fun Ra.registerBlockPlacer() {
 		block(block)
-		// Ticks between two placements; an admin's setting, like the Block Breaker's.
+		// Ticks between two placements; players down to 10, admins down to 1, like the Block Breaker's.
 		properties(block) {
-			number("cooldown", min = 1, max = 1200, adminOnly = true, goggles = false, default = DEFAULT_COOLDOWN)
+			// Players down to 10 ticks (two blocks a second); faster is an admin's.
+			number("cooldown", min = 10, max = 1200, adminMin = 1, goggles = false, default = DEFAULT_COOLDOWN)
 		}
 		pack.blockRegisterMessage(block)
 		pack.specGive(block, item)

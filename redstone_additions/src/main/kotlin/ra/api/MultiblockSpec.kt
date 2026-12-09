@@ -39,6 +39,12 @@ class MultiblockSpec(
 	val rotates: Boolean,
 	/** The `data.facing` a non-rotating structure is assembled with. */
 	val symmetricFacing: String,
+	/**
+	 * The block a ghost (the wrench's [Show missing]) draws for a block tag match, keyed by the
+	 * match string: `#ra_multiblock:blast_forge_bricks` to `minecraft:nether_bricks`. Every tag a
+	 * spec uses needs one; a plain id or an id with states draws itself.
+	 */
+	val previews: Map<String, String> = emptyMap(),
 ) {
 	/** A block offset from the base. */
 	data class Pos(val x: Int, val y: Int, val z: Int) {
@@ -91,6 +97,9 @@ class MultiblockSpec(
 		require(blocks.isNotEmpty()) { "multiblock '$id' has no blocks" }
 		require(rotates || symmetricFacing in FACINGS + "none") { "multiblock '$id': bad symmetricFacing '$symmetricFacing'" }
 		for (b in blocks) require('{' !in b.match) { "multiblock '$id': NBT in match '${b.match}' is not supported by compiled specs" }
+		for (b in blocks) require(!b.match.startsWith("#") || b.match in previews) { "multiblock '$id': block tag '${b.match}' needs a preview block: preview(\"${b.match}\", \"minecraft:...\")" }
+		require(id != "any") { "multiblock id 'any' is reserved: it is a base's \"no target\" value" }
+		require(listOf(name, hint).none { '"' in it || '\\' in it }) { "multiblock '$id': no quotes or backslashes in its name or hint" }
 		for (list in listOf(inputs, outputs, controls)) {
 			val dup = list.groupBy { it.name }.filterValues { it.size > 1 }.keys
 			require(dup.isEmpty()) { "multiblock '$id': duplicate port names $dup" }
@@ -115,6 +124,13 @@ class MultiblockSpecBuilder(private val id: String, private val name: String, pr
 	private val inputs = mutableListOf<MultiblockSpec.Port>()
 	private val outputs = mutableListOf<MultiblockSpec.Port>()
 	private val controls = mutableListOf<MultiblockSpec.Port>()
+	private val previews = linkedMapOf<String, String>()
+
+	/** The block a ghost draws where [tag] (a `#ns:tag` match) is needed. */
+	fun preview(tag: String, block: String) {
+		require(tag.startsWith("#")) { "preview: '$tag' is not a block tag" }
+		previews[tag] = block
+	}
 
 	fun block(x: Int, y: Int, z: Int, match: String) {
 		blocks += MultiblockSpec.Block(MultiblockSpec.Pos(x, y, z), match)
@@ -138,7 +154,7 @@ class MultiblockSpecBuilder(private val id: String, private val name: String, pr
 	fun output(name: String, x: Int, y: Int, z: Int) { outputs += MultiblockSpec.Port(name, MultiblockSpec.Pos(x, y, z)) }
 	fun control(name: String, x: Int, y: Int, z: Int) { controls += MultiblockSpec.Port(name, MultiblockSpec.Pos(x, y, z)) }
 
-	fun build() = MultiblockSpec(id, name, tier, hint, blocks.toList(), inputs.toList(), outputs.toList(), controls.toList(), rotates, symmetricFacing)
+	fun build() = MultiblockSpec(id, name, tier, hint, blocks.toList(), inputs.toList(), outputs.toList(), controls.toList(), rotates, symmetricFacing, previews.toMap())
 }
 
 /** `multiblockSpec("rock_metallic_drill", "Rock Metallic Drill", "copper") { block(0, 0, 0, "minecraft:waxed_copper_block"); ... }` */

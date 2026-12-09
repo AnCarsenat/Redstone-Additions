@@ -1,6 +1,7 @@
 package ra.modules.enchanting
 
 import io.github.ayfri.kore.features.predicates.providers.mul
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.functions.Function
 import ra.api.Settings
 import ra.core.Obj
@@ -10,7 +11,6 @@ import ra.core.block.particleViewersSel
 import ra.core.block.soundListenersSel
 import ra.core.computeScore
 import ra.core.define
-import ra.core.provider
 import ra.core.raw
 import ra.core.scoreOf
 import ra.core.storeInt
@@ -137,7 +137,7 @@ internal object BookPrinterRun {
 		// price = cost per level x levels of the copy, all or nothing.
 		raw("function ${levels.asId()}")
 		raw("execute store result score #pr.cost $T run function ${Settings.get.asId()} {key:\"$COST_KEY\",default:$DEFAULT_COST}")
-		computeScore("#pr.price", T, provider { mul(scoreOf("#pr.cost", T), scoreOf("#pr.lv", T)) }, storeInt(Storage.ENCHANT, "pay.amount"))
+		computeScore("#pr.price", T, numberProvider { mul(scoreOf("#pr.cost", T), scoreOf("#pr.lv", T)) }, storeInt(Storage.ENCHANT, "pay.amount"))
 		raw("execute store result entity @s data.status.price int 1 run scoreboard players get #pr.price $T")
 		// A price that failed to compute reads 0: refused, never free (unless the cost is 0).
 		raw("execute if score #pr.cost $T matches 1.. if score #pr.price $T matches ..0 run data modify entity @s data.status.state set value \"price out of range\"")

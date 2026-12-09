@@ -1,6 +1,11 @@
 # Design note: item and signal networks (#47)
 
-Status: explanation, to decide whether either is in v6.0.3. No code has changed.
+Status: the signal network landed in v6.0.4 (#47), to the maintainer's spec rather than the
+sketch below: Signal Cable, Signal Writer (with a `duration` property, a written signal lasts that
+long after the Writer last saw it) and Signal Reader (exact level from a target block). Decided by
+default: the strongest live signal wins; each write refreshes only its own Writer's expiry; a
+Writer re-writes every tick its input stays on; expiry and Readers run only while a signal is
+live. The item network is not built.
 
 The brainstorm proposed two new kinds of network on the transport engine:
 

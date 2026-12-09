@@ -56,10 +56,10 @@ fun PropertiesBuilder.textList(
 	name: String, max: Int? = null, pad: Boolean = false, format: TextFormat = TextFormat.ID,
 	entryLabel: String? = null,
 	readonly: Boolean = false, adminOnly: Boolean = false, adminSetting: String? = null, visible: Boolean = true,
-	default: List<String>? = null,
+	default: List<String>? = null, adminMax: Int? = null,
 ) = put(
 	PropSpec(
-		name, PropType.LIST, of = PropType.TEXT, maxLength = max, pad = pad, readonly = readonly, adminOnly = adminOnly,
+		name, PropType.LIST, of = PropType.TEXT, maxLength = max, pad = pad, readonly = readonly, adminOnly = adminOnly, adminMax = adminMax,
 		visible = visible, format = format, adminSetting = adminSetting, entryLabel = entryLabel,
 		default = default?.joinToString(",", "[", "]", transform = ::snbtString),
 	),

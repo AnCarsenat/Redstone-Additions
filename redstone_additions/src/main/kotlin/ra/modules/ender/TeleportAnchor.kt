@@ -1,5 +1,6 @@
 package ra.modules.ender
 
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import ra.core.TextFormat
 import ra.core.text
 import ra.core.textList
@@ -9,7 +10,6 @@ import io.github.ayfri.kore.features.predicates.providers.sub
 import ra.core.COMPUTE_SELF
 import ra.core.computeInto
 import ra.core.computeScore
-import ra.core.provider
 import ra.core.storeInt
 import ra.core.thisScoreOf
 import io.github.ayfri.kore.arguments.types.literals.self
@@ -94,7 +94,7 @@ object TeleportAnchor {
 	 * The zero-based targets row the signal names, for `/compute entity @s`: min(power, 15) - 1.
 	 * ra_lib reports 16 for a redstone block; the table only has fifteen rows, so that is 15.
 	 */
-	private val ANCHOR_SLOT = provider { sub(min(thisScoreOf(Obj.POWER), 15), constant(1)) }
+	private val ANCHOR_SLOT = numberProvider { sub(min(thisScoreOf(Obj.POWER), 15), constant(1)) }
 
 	fun Ra.registerTeleportAnchor() {
 		block(block)

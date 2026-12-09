@@ -5,6 +5,7 @@ import io.github.ayfri.kore.commands.function
 import io.github.ayfri.kore.commands.schedule
 import io.github.ayfri.kore.features.predicates.providers.floorDiv
 import io.github.ayfri.kore.features.predicates.providers.floorMod
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.predicates.providers.plus
 import io.github.ayfri.kore.functions.Function
 import ra.core.Ns
@@ -17,7 +18,6 @@ import ra.core.define
 import ra.core.defineProvider
 import ra.core.namedProvider
 import ra.core.executeRun
-import ra.core.provider
 import ra.core.raw
 import ra.core.ref
 import ra.core.scoreOf
@@ -82,8 +82,8 @@ object AirTank : PackPart {
 	private val AIR_SECONDS = namedProvider(Ns.WIRES, "diving/air_seconds")
 
 	override fun Ra.register() {
-		pack.defineProvider(AIR_MINUTES, provider { scoreOf("#at.air", T).floorDiv(60) })
-		pack.defineProvider(AIR_SECONDS, provider { scoreOf("#at.air", T).floorMod(60) })
+		pack.defineProvider(AIR_MINUTES, numberProvider { scoreOf("#at.air", T).floorDiv(60) })
+		pack.defineProvider(AIR_SECONDS, numberProvider { scoreOf("#at.air", T).floorMod(60) })
 		pack.define(read) { readAir() }
 
 		pack.define(second) {
@@ -137,8 +137,8 @@ object AirTank : PackPart {
 	private fun Function.gauge() {
 		raw("execute unless score @s ${Obj.USER_AIR_GAUGE} matches 1.. run return 0")
 		raw("""execute if score #at.air $T matches ..0 run return run title @s actionbar [{text:"Air tank empty",color:"red"}]""")
-		computeScore("#at.pct", T, provider { (scoreOf("#at.air", T) + (AIR_MAX / 100 - 1)).floorDiv(AIR_MAX / 100) })
-		computeScore("#at.seg", T, provider { (scoreOf("#at.pct", T) + (100 / SEGMENTS - 1)).floorDiv(100 / SEGMENTS) })
+		computeScore("#at.pct", T, numberProvider { (scoreOf("#at.air", T) + (AIR_MAX / 100 - 1)).floorDiv(AIR_MAX / 100) })
+		computeScore("#at.seg", T, numberProvider { (scoreOf("#at.pct", T) + (100 / SEGMENTS - 1)).floorDiv(100 / SEGMENTS) })
 		computeScore("#at.m", T, AIR_MINUTES)
 		computeScore("#at.s", T, AIR_SECONDS)
 		val g = "$S.gauge"

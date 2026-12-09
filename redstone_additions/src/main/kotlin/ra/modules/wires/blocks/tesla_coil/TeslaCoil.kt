@@ -8,6 +8,7 @@ import io.github.ayfri.kore.features.predicates.providers.constant
 import io.github.ayfri.kore.features.predicates.providers.floorDiv
 import io.github.ayfri.kore.features.predicates.providers.min
 import io.github.ayfri.kore.features.predicates.providers.mul
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.tags.entityTypeTag
 import io.github.ayfri.kore.functions.Function
 import io.github.ayfri.kore.generated.EntityTypes
@@ -29,7 +30,6 @@ import ra.core.block.soundListenersSel
 import ra.core.computeScore
 import ra.core.define
 import ra.core.executeRun
-import ra.core.provider
 import ra.core.raw
 import ra.core.ref
 import ra.core.scoreOf
@@ -65,9 +65,11 @@ object TeslaCoil : PackPart {
 	const val BLOCK = "minecraft:waxed_lightning_rod"
 
 	const val DEFAULT_RADIUS = 8
-	const val MAX_RADIUS = 16
-	/** A selector's sphere grows with the cube of its radius. */
-	const val ADMIN_MAX_RADIUS = 32
+	const val MAX_RADIUS = 24
+	/** Technical only (ra.core.Admin): a selector's `distance` takes any range. */
+	const val ADMIN_MAX_RADIUS = ra.core.Admin.WORLD
+	/** The arc drawn to a mob stops after this many half-block steps (64 blocks): it is a recursion, and only a picture. */
+	private const val ARC_STEPS = 128
 	const val DEFAULT_DAMAGE = 6
 	const val MAX_DAMAGE = 40
 	const val DEFAULT_EU = 200
@@ -96,12 +98,13 @@ object TeslaCoil : PackPart {
 		}
 		wrenchCycle(ID, WrenchCycle("Radius", "radius", cycleRadius))
 
-		// Shift+RMB with the Wrench: 4, 8, 12, 16 and round; anything else (an admin's radius)
-		// goes back to 4. As the marker, at it.
+		// Shift+RMB with the Wrench: 4, 8, ... MAX_RADIUS and round; an admin's radius stays. As the marker, at it.
 		pack.define(cycleRadius) {
 			readProperty("radius", default = DEFAULT_RADIUS, min = 1)
+			// A value outside the players' range was set by an admin: the wrench leaves it (ra.core.Admin).
+			raw("""execute unless score #prop ra.temp matches 1..${MAX_RADIUS} run return run tellraw $WRENCH_READOUT [{text:"[Wrench] ",color:"gold"},{text:"Set by an admin; change it with the Data Handler.",color:"gray"}]""")
 			raw("scoreboard players set #tc.r $T 4")
-			for (r in listOf(4, 8, 12)) raw("execute if score #prop ra.temp matches $r run scoreboard players set #tc.r $T ${r + 4}")
+			for (r in 4 until MAX_RADIUS step 4) raw("execute if score #prop ra.temp matches $r run scoreboard players set #tc.r $T ${r + 4}")
 			raw("execute store result entity @s data.properties.radius int 1 run scoreboard players get #tc.r $T")
 			raw("""tellraw $WRENCH_READOUT [{text:"[Wrench] ",color:"gold"},{text:"Tesla Coil radius: ",color:"gray"},{nbt:"data.properties.radius",entity:"@s",color:"aqua"},{text:" blocks",color:"aqua"}]""")
 			raw("playsound minecraft:block.lever.click block ${soundListenersSel(10)} ~ ~ ~ 0.6 1.4")
@@ -144,7 +147,7 @@ object TeslaCoil : PackPart {
 		pack.define(arc) {
 			raw("particle minecraft:electric_spark ~ ~ ~ 0.04 0.04 0.04 0 2 normal ${particleViewersSel()}")
 			raw("scoreboard players add #tc.step $T 1")
-			raw("execute if score #tc.step $T matches ${ADMIN_MAX_RADIUS * 2 + 4}.. run return 0")
+			raw("execute if score #tc.step $T matches $ARC_STEPS.. run return 0")
 			raw("execute if entity @s[dx=0,dy=0,dz=0] run return 0")
 			raw("execute positioned ^ ^ ^0.5 run function ${arc.asId()}")
 		}
@@ -190,15 +193,14 @@ object TeslaCoil : PackPart {
 		function(RaLib.Transport.Net.read)
 		raw("execute if score #net_amount ra.tr.tmp < #tc.cost $T run return run data modify entity @s data.status.coil set value \"No EU\"")
 
-		computeScore("#tc.n", T, provider { min(floorDiv(scoreOf("#net_amount", "ra.tr.tmp"), scoreOf("#tc.cost", T)), constant(MAX_TARGETS)) },
+		computeScore("#tc.n", T, numberProvider { min(floorDiv(scoreOf("#net_amount", "ra.tr.tmp"), scoreOf("#tc.cost", T)), constant(MAX_TARGETS)) },
 			"store result storage ra:wires tc.n int 1")
 		readProperty("damage", default = DEFAULT_DAMAGE, min = 1)
-		raw("execute if score #prop ra.temp matches ${MAX_DAMAGE + 1}.. run scoreboard players set #prop ra.temp $MAX_DAMAGE")
 		raw("execute store result storage ra:wires tc.d int 1 run scoreboard players get #prop ra.temp")
 		function(zap, Storage.WIRES, "tc")
 
 		// Pay for the mobs hit, in one take: n was what the grid could cover, so this is covered.
-		computeScore("#tc.pay", T, provider { mul(scoreOf("#tc.hit", T), scoreOf("#tc.cost", T)) },
+		computeScore("#tc.pay", T, numberProvider { mul(scoreOf("#tc.hit", T), scoreOf("#tc.cost", T)) },
 			"store result storage ra:wires eu.amount int 1")
 		executeRun("if score #tc.pay $T matches 1..", EuApi.takeEu, "with storage ra:wires eu")
 

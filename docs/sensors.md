@@ -52,12 +52,12 @@ off, the Tag Adder and Tag Remover do not fire.
 
 ### The tag list
 
-The Tag Adder and Tag Remover each take a list of up to 16 tags, `tags`; a new block starts with
+The Tag Adder and Tag Remover each take a list of up to 32 tags, `tags`; a new block starts with
 one, `custom_tag`. In the [Data Handler](tools.md) it is a header that counts them,
-`tags: list (1/16) [Add] [Edit all] [List]`; **[List]** shows one entry per line under it:
+`tags: list (1/32) [Add] [Edit all] [List]`; **[List]** shows one entry per line under it:
 **[Edit]** changes an entry, **[Remove]** deletes it,
 **[Add]** asks for a new one and puts it at the end (also on an empty list; greyed out, with
-"Maximum 16 entries" on hover, once the list is full), and **[Edit all]** takes the whole
+"Maximum 32 entries" on hover, once the list is full), and **[Edit all]** takes the whole
 list at once, written like `["red_team","in_zone"]`. A new entry is checked like the others
 before it is added. Like the selector, the list is changed
 by admins only unless *Players may edit entity selectors and tags* is on.
@@ -139,9 +139,9 @@ Turns on while the block at its **target** is its **block**.
   [Data Handler](tools.md): **[Edit]** on the `target` row, then move it with **[-X]**/**[+X]**,
   **[-Y]**/**[+Y]**, **[-Z]**/**[+Z]** by 1, 4 or 16 blocks, type an axis, or look at the block
   you want and press **[Pick]**. The block it points at is outlined while you edit. Players can
-  reach 16 blocks each way, server admins 64.
+  reach 32 blocks each way; server admins have no limit.
 - **block** is a block id such as `minecraft:oak_door` (or just `oak_door`), or a block tag such
-  as `#minecraft:logs`. Hold the block and use **[Set from hand]**, or type it. Empty (the default,
+  as `#minecraft:logs`. Hold the block and use **[Hand]**, or type it. Empty (the default,
   or **[Clear]**) means any block that is not air.
 
 It looks once a second, on the world sensors' clock. A target in an unloaded chunk, or a block id
@@ -152,8 +152,8 @@ they turn into **redstone blocks** while it is on.
 
 ## Player sensors
 
-These look for players near them, up to their **radius** (1 to 16 blocks, default 5; a server
-admin can set up to 64). Spectators are never counted. Like the world sensors they are read once
+These look for players near them, up to their **radius** (1 to 32 blocks, default 5; a server
+admin has no limit). Spectators are never counted. Like the world sensors they are read once
 a second, on the same clock.
 
 **Output:** like the Entity Detector, put **iron blocks** next to them (anywhere in the 3×3×3
@@ -172,7 +172,7 @@ Turns on while a player in range carries its **item** in the slots its **slot** 
 
 The item is an id such as `minecraft:diamond` (or just `diamond`), or an item tag such as
 `#minecraft:logs` for any log. Set it with the [Data Handler](tools.md): type it, or hold the item
-and use **[Set from hand]**. A new detector looks for a diamond. Shift+right-click it with the
+and use **[Hand]**. A new detector looks for a diamond. Shift+right-click it with the
 **Wrench** to step through the slot modes. Any count, name or enchantment matches.
 
 An id or tag the game does not know (a typo, an item from a pack that is no longer installed)

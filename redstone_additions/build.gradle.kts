@@ -7,6 +7,10 @@ plugins {
 
 repositories {
 	mavenCentral()
+	// Kore's SNAPSHOT library (gradle/libs.versions.toml).
+	maven("https://central.sonatype.com/repository/maven-snapshots/") {
+		mavenContent { snapshotsOnly() }
+	}
 }
 
 dependencies {
@@ -44,6 +48,8 @@ kore {
 		"ra.strict" to (findProperty("ra.strict")?.toString() ?: "true"),
 		// The pack version, from `version` in gradle.properties; read by RedstoneAdditions.VERSION.
 		"ra.version" to project.version.toString(),
+		// `-Pra.unreleased` adds the modules kept out of releases; see RedstoneAdditions.UNRELEASED.
+		"ra.unreleased" to (findProperty("ra.unreleased")?.toString()?.ifBlank { "true" } ?: "false"),
 	)
 }
 

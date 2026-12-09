@@ -77,7 +77,7 @@ internal fun Function.pulseCancel() {
 }
 
 /*
- * ANALOG OUTPUT (Signal Calculator, Sequencer): the target blocks of the 3x3x3 cube carry the
+ * ANALOG OUTPUT (Signal Calculator): the target blocks of the 3x3x3 cube carry the
  * level as their `power` state, the same mechanism as the Light Sensor (see [targetPowerFill]).
  */
 

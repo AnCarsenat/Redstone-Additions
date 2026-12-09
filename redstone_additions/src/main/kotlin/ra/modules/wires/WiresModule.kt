@@ -43,6 +43,7 @@ import ra.modules.wires.electric.EuApi
 import ra.modules.wires.electric.Fuel
 import ra.modules.wires.electric.Generator
 import ra.modules.wires.diving.AirTank
+import ra.modules.wires.diving.HeavyBoots
 import ra.modules.wires.diving.DivingItems
 import ra.modules.wires.fluid.Drain
 import ra.modules.wires.fluid.DrainExperience
@@ -86,7 +87,7 @@ object WiresModule : GameplayModule {
 		LiquidFilter, LiquidPipe, LiquidPump, LiquidTank, LiquidValve, SolarPanel,
 		Readout, NetworkGauge, UsageMeter,
 		MachineClock, TeslaCoil, Spout, WaterWheel, AirCharger,
-		DivingItems, AirTank,
+		DivingItems, AirTank, HeavyBoots,
 	)
 
 	override fun Ra.register() {

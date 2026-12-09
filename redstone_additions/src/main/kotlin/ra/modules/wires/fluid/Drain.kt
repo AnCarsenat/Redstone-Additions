@@ -151,7 +151,7 @@ object Drain : PackPart {
 			// second, 10000 = two, 100000 = one every tick. Compared as a score rather than baked
 			// into the selector, so a change applies at once.
 			scoreboard.players.add(self(), Obj.COOLDOWN, 1)
-			function(RaLib.Util.property, nbt { this["name"] = "rate"; this["default"] = DEFAULT_RATE; this["min"] = MIN_RATE })
+			function(RaLib.Util.property, nbt { this["name"] = "rate"; this["default"] = DEFAULT_RATE; this["min"] = 1 }) // an admin may go below MIN_RATE (ra.core.Admin)
 			scoreboard.players.set(literal("#dr.ticks"), "ra.wires.tmp", TICKS_AT_1_ML_PER_S)
 			scoreboard.players.operation(literal("#dr.ticks"), "ra.wires.tmp", Operation.DIVIDE, literal("#prop"), "ra.temp")
 			raw("execute if score @s ${Obj.COOLDOWN} < #dr.ticks ra.wires.tmp run return 0")

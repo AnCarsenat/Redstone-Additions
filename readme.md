@@ -5,7 +5,7 @@
 <h1 align="center">Redstone Additions</h1>
 
 <p align="center">
-  <strong>97 custom blocks. 9 tools. 116 recipes. 2 jetpacks and 3 upgrade kits. Vanilla datapack for Minecraft 26.3.</strong>
+  <strong>96 custom blocks. 9 tools. 115 recipes. 2 jetpacks and 3 upgrade kits. Vanilla datapack for Minecraft 26.3.</strong>
 </p>
 
 <p align="center">
@@ -15,10 +15,10 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Minecraft-26.3-2EA44F" alt="Minecraft 26.3">
-  <img src="https://img.shields.io/badge/Version-v6.0.3-blue" alt="Version v6.0.3">
-  <img src="https://img.shields.io/badge/Blocks-97-red" alt="97 blocks">
+  <img src="https://img.shields.io/badge/Version-v6.0.4-blue" alt="Version v6.0.4">
+  <img src="https://img.shields.io/badge/Blocks-96-red" alt="96 blocks">
   <img src="https://img.shields.io/badge/Tools-9-lightgrey" alt="9 tools">
-  <img src="https://img.shields.io/badge/Recipes-116-8A2BE2" alt="116 recipes">
+  <img src="https://img.shields.io/badge/Recipes-115-8A2BE2" alt="115 recipes">
 </p>
 
 <p align="center">
@@ -104,7 +104,6 @@ listed A to Z and grouped by module.
 - Counter
 - Edge Detector
 - Signal Calculator
-- Sequencer
 
 ### Interactive Machines (14)
 - Block Breaker
@@ -242,7 +241,7 @@ Items: Ram Upgrade (a minecart that hurts what it runs into) and Rail Builder (a
 ### Audio (3)
 - Alarm — sounds one of seven alarms while powered, heard within its range
 - Doorbell — a button that plays one of six chimes when pressed
-- Jukebox Controller — redstone plays, stops and skips the jukebox next to it; a chest of discs is the playlist
+- Parrot in a Box — plays any sound id while powered, no louder than a vanilla sound for players
 
 ### Multiblock Bases (5)
 - Copper Multiblock Base
@@ -397,7 +396,7 @@ Starter command:
 | `/function ra_security:items/give_all` | Keypad |
 | `/function ra_farming:items/give_all` | Sprinkler, Breeder, a Capture Net and a Master Capture Net |
 | `/function ra_railworks:items/give_all` | Route Rail, Ram Upgrade and Rail Builder |
-| `/function ra_audio:items/give_all` | Alarm, Doorbell and Jukebox Controller |
+| `/function ra_audio:items/give_all` | Alarm, Doorbell and Parrot in a Box |
 | `/function ra:tools/wrench/give` | Wrench |
 | `/function ra:tools/data_handler/give` | Data Handler |
 | `/function ra:tools/creative_data_handler/give` | Creative Data Handler |

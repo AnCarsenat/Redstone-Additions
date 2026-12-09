@@ -12,7 +12,7 @@ import io.github.ayfri.kore.features.tags.functionTag
  * A function is named ONCE, as a [FunctionArgument] value (usually a `val` in an `*Api` object
  * or a module file), and both its definition and every call site use that value. Renaming a
  * path is then one edit, and calling a function nobody defines is caught by
- * `PackValidator` at generation time instead of failing silently in game.
+ * Kore's validation at generation time instead of failing silently in game.
  */
 
 /** A reference to `ns:path`. Does not create anything. */

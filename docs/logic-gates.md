@@ -2,8 +2,8 @@
 
 Compact logic and timing blocks for redstone builds: one universal gate that does AND, OR, NOT
 and the rest, plus a clock, a delayer, a pulse extender, a pulse shortener, a randomizer, a
-counter and an edge detector, and two analog blocks that work with signal strengths: a signal
-calculator and a sequencer.
+counter and an edge detector, and an analog block that works with signal strengths: a signal
+calculator.
 
 ## Getting them
 
@@ -18,7 +18,6 @@ calculator and a sequencer.
 | Counter | ![Counter recipe](images/recipes/ra_gates/counter.png){ width="220" } |
 | Edge Detector | ![Edge Detector recipe](images/recipes/ra_gates/edge_detector.png){ width="220" } |
 | Signal Calculator | ![Signal Calculator recipe](images/recipes/ra_gates/signal_calculator.png){ width="220" } |
-| Sequencer | ![Sequencer recipe](images/recipes/ra_gates/sequencer.png){ width="220" } |
 
 Operators: `/function ra_gates:items/give_all`.
 
@@ -31,7 +30,7 @@ comparators, pressure plates.
 gate's output is on, those iron blocks turn into **redstone blocks**; when it switches off they
 turn back. Wire your circuit from those blocks.
 
-**Analog output (Signal Calculator, Sequencer):** put **target blocks** in the same 3×3×3 cube.
+**Analog output (Signal Calculator):** put **target blocks** in the same 3×3×3 cube.
 They take the gate's output level, 0 to 15, as their own signal strength: dust next to one
 carries that level, and a comparator behind one reads it. Iron blocks still work too, as on/off
 (see each block). A [Light Sensor](sensors.md) is itself a target block, so keep it out of the
@@ -42,15 +41,14 @@ cube.
 | Block | Does | Setting | Default |
 | --- | --- | --- | --- |
 | UNI Gate | A logic gate: `and`, `or`, `not`, `xor`, `nand`, `nor`, `xnor` | `gate_type` | `and` |
-| Clock | Pulses the output for one tick, every `cooldown` ticks, forever | `cooldown` (ticks, at least 2) | 20 |
-| Delayer | Turns on `delay` ticks after the input turns on | `delay` (ticks) | 20 |
-| Extender | Stays on for `extend` ticks after the input turns off | `extend` (ticks) | 20 |
+| Clock | Pulses the output for one tick, every `cooldown` ticks, forever | `cooldown` (ticks, 2 to 72000) | 20 |
+| Delayer | Turns on `delay` ticks after the input turns on | `delay` (ticks, 1 to 72000) | 20 |
+| Extender | Stays on for `extend` ticks after the input turns off | `extend` (ticks, 1 to 72000) | 20 |
 | Randomizer | Each time the input turns on, turns on with `chance`% probability | `chance` (0–100) | 50 |
-| Shortener | Turns any input into a pulse of exactly `pulse` ticks | `pulse` (ticks) | 2 |
-| Counter | Counts the times the input turns on; fires when the count reaches `target`. Top side resets | `target` (1–1000), `hold` | 10, off |
+| Shortener | Turns any input into a pulse of exactly `pulse` ticks | `pulse` (ticks, 1 to 1200) | 2 |
+| Counter | Counts the times the input turns on; fires when the count reaches `target`. Top side resets | `target` (1–100000), `hold` | 10, off |
 | Edge Detector | A pulse of `pulse` ticks when the input turns on, off, or both | `mode` (`rising`, `falling`, `both`), `pulse` (ticks) | `rising`, 2 |
 | Signal Calculator | Maths on two signal levels: A from the sides and bottom, B from the top | `operation` | `add` |
-| Sequencer | Steps 1, 2, … `steps`, one step per input pulse; the step is its output level. Top side resets | `steps` (1–15) | 4 |
 
 20 ticks = 1 second.
 
@@ -76,7 +74,7 @@ cube.
 | `falling` | the input turns off |
 | `both` | the input turns on or off |
 
-Each pulse lasts `pulse` ticks (1–200). An edge that arrives while a pulse is still on restarts
+Each pulse lasts `pulse` ticks (1–1200). An edge that arrives while a pulse is still on restarts
 it, so the output stays on rather than flickering. Any other value typed into `mode` acts as
 `rising`.
 
@@ -103,19 +101,6 @@ it, so the output stays on rather than flickering. Any other value typed into `m
 Shift + right-click with the Wrench steps through them in this order. Any other value typed into
 `operation` acts as `add`. The Goggles show the operation, A, B and the output.
 
-### Sequencer
-
-- **Stepping:** each time redstone on the bottom or any of the four sides turns **on**, the step
-  goes up by one: 1, 2, … up to `steps` (1–15, default 4), then back to 1.
-- **Reset:** redstone on the **top** sets the step to 0 (no output). While the top stays powered,
-  the input is ignored; the next pulse after it is step 1.
-- **Output:** the step number is the level on the target blocks around it, so a single dust line
-  carries the whole state. To act on one step, decode it: a Signal Calculator set to `equal`
-  with that level on its top, or a comparator in subtract mode. Iron blocks around it turn into
-  redstone blocks on the **last** step only, which is the carry for chaining Sequencers.
-- Shift + right-click with the Wrench adds one step (15 wraps to 2). The step is shown by the
-  Goggles and the Data Handler (read only).
-
 ### UNI Gate modes
 
 | Mode | Output is on when… |
@@ -134,9 +119,9 @@ repeater on one side keeps an AND gate off.
 ## Changing settings
 
 - **UNI Gate mode:** Shift + right-click the gate with the [Wrench](tools.md) to cycle modes.
-- **Counter hold, Edge Detector mode, Signal Calculator operation and Sequencer steps:**
+- **Counter hold, Edge Detector mode, and Signal Calculator operation:**
   Shift + right-click with the [Wrench](tools.md) too.
-- **Timings, chance, the Counter target and the Sequencer steps:** open the block with the [Data Handler](tools.md) and edit the value.
+- **Timings, chance and the Counter target:** open the block with the [Data Handler](tools.md) and edit the value.
 - **Defaults for newly placed gates:** server operators can change them in
   [Settings](settings.md) → Logic Gates.
 - **Check a gate:** wear the [Goggles](tools.md) to see its mode or timing above it.
@@ -153,7 +138,7 @@ repeater on one side keeps an AND gate off.
   when the result changes; the UNI Gate re-syncs it every 40 ticks, which also repairs a shell
   edited by hand.
 - Properties live on the block's marker in `data.properties` (`gate_type`, `cooldown`, `delay`,
-  `extend`, `chance`, `pulse`, `target`, `hold`, `count`, `mode`, `operation`, `steps`, `step`). The Clock also accepts an old
+  `extend`, `chance`, `pulse`, `target`, `hold`, `count`, `mode`, `operation`). The Clock also accepts an old
   `delay` property and renames it to `cooldown`.
 - The Counter and the Edge Detector only write anything when their input changes: a steady input
   costs the same side reads as any other gate and nothing more. The Counter reads its five
@@ -171,5 +156,3 @@ repeater on one side keeps an AND gate off.
   operation typed into the Data Handler and a target block placed since. The add, subtract,
   max, min and invert results are one `/compute` each. A, B and the output are kept in
   `data.status` for the Goggles.
-- The Sequencer reads its sides as the Counter does and writes only on an edge; every 40 ticks it
-  rewrites its output once, for target blocks placed since.

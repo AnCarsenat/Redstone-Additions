@@ -40,7 +40,7 @@ object Randomizer {
 	fun Ra.registerRandomizer() {
 		block(block)
 		properties(block) {
-			number("chance", min = 0, max = 100)
+			number("chance", min = 0, max = 100, adminMax = 100)
 		}
 		pack.blockGive(block)
 		pack.blockRecipe(block, unlockedBy = Items.DROPPER) {

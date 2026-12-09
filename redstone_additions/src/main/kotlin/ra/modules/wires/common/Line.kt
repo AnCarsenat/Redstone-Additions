@@ -12,7 +12,7 @@ import io.github.ayfri.kore.functions.Function
  * `executeReturnRun`. What is left here are the chains that test a function's result
  * (`execute unless function ra_lib:redstone/any run ...`), which neither the typed `execute { }`
  * builder nor `executeRun` can write. The chain stays vanilla text; every function in it is a
- * [FunctionArgument], so a typo is a compile error and `PackValidator` sees the call.
+ * [FunctionArgument], so a typo is a compile error and Kore's validation sees the call.
  *
  * ```
  * line("execute unless function", RaLib.Redstone.any, "run return 0")

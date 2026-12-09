@@ -1,5 +1,6 @@
 package ra.modules.ender
 
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import ra.core.block.particleViewersSel
 import ra.core.TextFormat
 import ra.core.text
@@ -9,7 +10,6 @@ import io.github.ayfri.kore.features.predicates.providers.floorDiv
 import io.github.ayfri.kore.features.predicates.providers.min
 import io.github.ayfri.kore.features.predicates.providers.sub
 import ra.core.computeScore
-import ra.core.provider
 import ra.core.scoreOf
 import io.github.ayfri.kore.arguments.types.literals.self
 import io.github.ayfri.kore.commands.function
@@ -84,7 +84,7 @@ object PowerVault {
 			// Pasted inside quotes into the link commands: no quote, no backslash.
 			text("channel", TextFormat.NAME)
 			text("mode")
-			number("transfer_rate", min = 1, max = 10000, readonly = true)
+			number("transfer_rate", min = 1, max = 10000, adminMax = 100_000_000, adminOnly = true)
 		}
 		pack.blockRegisterMessage(block)
 		pack.enderGive(block, item, """{text:" — wire into it like a switch",color:"gray"}""")
@@ -185,7 +185,7 @@ object PowerVault {
 		executeReturnRun("if score #ender.eu $T matches ..0", Link.done)
 
 		// One-way: up to the rate, whatever the far side holds.
-		computeScore("#ender.carry", T, provider { min(scoreOf("#ender.eu", T), scoreOf("#ender.rate", T)) })
+		computeScore("#ender.carry", T, numberProvider { min(scoreOf("#ender.eu", T), scoreOf("#ender.rate", T)) })
 
 		// Two-way: half the gap between the two GRIDS, and only downhill.
 		executeRun("if data entity @s data.properties{mode:\"link\"}", level)
@@ -203,7 +203,7 @@ object PowerVault {
 		function(Link.sendPower)
 
 		// Refund whatever the partner's grid could not hold.
-		computeScore("#ender.back", T, provider { sub(scoreOf("#ender.carry", T), scoreOf("#ender.sent", T)) })
+		computeScore("#ender.back", T, numberProvider { sub(scoreOf("#ender.carry", T), scoreOf("#ender.sent", T)) })
 		executeRun("if score #ender.back $T matches 1..", refund)
 
 		raw("execute if score #ender.sent $T matches 1.. run particle minecraft:portal ~ ~1 ~ 0.2 0.2 0.2 0.05 3 normal ${particleViewersSel()}")
@@ -222,10 +222,10 @@ object PowerVault {
 
 		raw("execute if score #ender.theirs $T matches ..-1 run return run scoreboard players set #ender.carry $T 0")
 
-		computeScore("#ender.gap", T, provider { sub(scoreOf("#ender.eu", T), scoreOf("#ender.theirs", T)) })
+		computeScore("#ender.gap", T, numberProvider { sub(scoreOf("#ender.eu", T), scoreOf("#ender.theirs", T)) })
 		raw("execute if score #ender.gap $T matches ..4 run return run scoreboard players set #ender.carry $T 0")
 
 		// carry = min(gap / 2, rate); the gap is at least 5 here, so the floor is a plain halving.
-		computeScore("#ender.carry", T, provider { min(floorDiv(scoreOf("#ender.gap", T), constant(2)), scoreOf("#ender.rate", T)) })
+		computeScore("#ender.carry", T, numberProvider { min(floorDiv(scoreOf("#ender.gap", T), constant(2)), scoreOf("#ender.rate", T)) })
 	}
 }

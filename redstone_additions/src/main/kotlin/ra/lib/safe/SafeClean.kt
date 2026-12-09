@@ -1,12 +1,15 @@
 package ra.lib.safe
 
 import io.github.ayfri.kore.commands.function
+import io.github.ayfri.kore.features.predicates.providers.intStorage
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.functions.Function
 import ra.api.RaLib
 import ra.core.Ns
 import ra.core.Obj
 import ra.core.Ra
 import ra.core.TextFormat
+import ra.core.computeScore
 import ra.core.define
 import ra.core.raw
 import ra.core.ref
@@ -143,10 +146,10 @@ object SafeClean {
 		// The DataHandler's number test, moved here: a storage number provider read twice with two
 		// fallbacks. A number reads the same both times; anything else falls back to each.
 		pack.define(number) {
-			fun provider(fallback: Int) = """{type:"minecraft:storage",storage:"ra:safe",path:"s",fallback:$fallback}"""
+			fun read(fallback: Int) = numberProvider { intStorage("ra:safe", "s", fallback) }
 			raw("data remove storage ra:safe n")
-			raw("execute store result score #sf.n0 $T run compute default integer ${provider(0)}")
-			raw("execute store result score #sf.n1 $T run compute default integer ${provider(1)}")
+			computeScore("#sf.n0", T, read(0))
+			computeScore("#sf.n1", T, read(1))
 			raw("execute unless score #sf.n0 $T = #sf.n1 $T run return 0")
 			raw("scoreboard players operation #sf.n $T = #sf.n0 $T")
 			raw("execute store result storage ra:safe n int 1 run scoreboard players get #sf.n $T")

@@ -1,5 +1,7 @@
 package ra
 
+import ra.modules.signal.SignalModule
+
 import io.github.ayfri.kore.DataPack
 import io.github.ayfri.kore.arguments.chatcomponents.textComponent
 import io.github.ayfri.kore.arguments.colors.Color
@@ -8,6 +10,12 @@ import io.github.ayfri.kore.dataPack
 import io.github.ayfri.kore.iconPath
 import io.github.ayfri.kore.path
 import io.github.ayfri.kore.pack.pack
+import io.github.ayfri.kore.validation.Severity
+import io.github.ayfri.kore.validation.checks.UndeclaredSymbolCheck
+import io.github.ayfri.kore.validation.checks.UndefinedReferenceCheck
+import io.github.ayfri.kore.validation.checks.UnknownCommandCheck
+import io.github.ayfri.kore.validation.checks.UnknownVanillaIdCheck
+import io.github.ayfri.kore.validation.validation
 import ra.advancements.AdvancementsPart
 import ra.core.GameplayModule
 import ra.core.PackPart
@@ -56,6 +64,13 @@ object RedstoneAdditions {
 	const val PACK_NAME = "redstone_additions"
 
 	/**
+	 * Modules kept in the source but left out of the pack unless the build is run with
+	 * `-Pra.unreleased` ([SignalModule]). The default build, DevWorld deploys included, and the
+	 * Modrinth release leave them out.
+	 */
+	val UNRELEASED: Boolean get() = System.getProperty("ra.unreleased", "false").toBoolean()
+
+	/**
 	 * Gameplay modules. `ra:load` and `ra:tick` call them in this order, which is the order the
 	 * beet version hard-coded in `ra:load` / `ra:tick`.
 	 */
@@ -78,7 +93,7 @@ object RedstoneAdditions {
 		FarmingModule,
 		RailworksModule,
 		AudioModule,
-	)
+	) + listOfNotNull(SignalModule.takeIf { UNRELEASED })
 
 	/**
 	 * Every part, in registration order. Parts that build shared dispatch functions from the
@@ -90,8 +105,9 @@ object RedstoneAdditions {
 		listOf(ExamplePart, AdvancementsPart, ToolsPart, HubPart)
 
 	/**
-	 * Strict mode fails generation on a call to an undefined function. Turned off with
-	 * `-Pra.strict=false` while only part of the pack is ported; the problems are then printed.
+	 * Strict mode fails generation on a reference to something the pack never defines (Kore's
+	 * `undefined-reference`). Turned off with `-Pra.strict=false` while only part of the pack is
+	 * ported; those problems are then printed as warnings. Every other check fails either way.
 	 */
 	private val strict get() = System.getProperty("ra.strict", "true").toBoolean()
 
@@ -102,6 +118,18 @@ object RedstoneAdditions {
 		configuration {
 			prettyPrint = true
 			prettyPrintIndent = "  "
+
+			// Kore checks the pack as it is written: command syntax against the 26.3 command
+			// tree, `$` lines without a `$(variable)`, references to functions, tags, predicates...
+			// the pack never defines, objectives used but never created, and unknown command
+			// words or vanilla ids. Every rule fails the build. [PackValidator] adds the checks
+			// Kore does not make.
+			validation {
+				this[UndefinedReferenceCheck] = if (strict) Severity.ERROR else Severity.WARNING
+				this[UndeclaredSymbolCheck] = Severity.ERROR
+				this[UnknownCommandCheck] = Severity.ERROR
+				this[UnknownVanillaIdCheck] = Severity.ERROR
+			}
 		}
 
 		pack {
@@ -117,6 +145,7 @@ object RedstoneAdditions {
 				textComponent("Ancar", Color.AQUA) { underlined = true }
 		}
 
+		if (UNRELEASED) SignalModule.hookIntoWires()
 		val ra = Ra(this)
 		for (part in parts) with(part) { ra.register() }
 		ra.runDeferred()
@@ -131,9 +160,7 @@ object RedstoneAdditions {
 			check(bad.isEmpty()) { "Persistent RA markers summoned without the purge stamp (the unloaded-area clean-up would kill them):\n" + bad.joinToString("\n") { "  - $it" } }
 		}
 
-		PackValidator.macroLinesWithoutVariables(this).let { bad ->
-			check(bad.isEmpty()) { "Macro lines Minecraft would reject (the whole function fails to load):\n" + bad.joinToString("\n") { "  - $it" } }
-		}
+		// The checks Kore's validation (configuration above) does not make.
 		PackValidator.itemSummonsWithoutItem(this).let { bad ->
 			check(bad.isEmpty()) { "Item entities summoned empty (discarded at once, and whatever fills them in hits another item):\n" + bad.joinToString("\n") { "  - $it" } }
 		}
@@ -146,6 +173,5 @@ object RedstoneAdditions {
 		PackValidator.undefinedProviders(this).let { bad ->
 			check(bad.isEmpty()) { "Named providers with no file (every function naming one fails to load):\n" + bad.joinToString("\n") { "  - $it" } }
 		}
-		if (strict) PackValidator.validate(this) else PackValidator.report(this)
 	}
 }

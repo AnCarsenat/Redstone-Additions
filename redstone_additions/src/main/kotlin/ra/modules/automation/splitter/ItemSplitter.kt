@@ -81,10 +81,16 @@ object ItemSplitter {
 	/** The output faces, in turn order: property name and offset. */
 	val faces = listOf("north" to "~ ~ ~-1", "east" to "~1 ~ ~", "south" to "~ ~ ~1", "west" to "~-1 ~ ~", "down" to "~ ~-1 ~")
 
-	const val MAX_SHARE = 16
+	const val MAX_SHARE = 64
 	const val DEFAULT_RATE = 8
 	const val MAX_RATE = 16
-	const val ADMIN_MAX_RATE = 64
+	/**
+	 * Technical only (ra.core.Admin): each item is one pass of a recursive move, and the game ends
+	 * a function chain at 65,536 commands, which would cut the rest of the tick short.
+	 */
+	const val ADMIN_MAX_RATE = 1024
+	/** Technical only: the five shares are summed in a 32-bit score. */
+	const val ADMIN_MAX_SHARE = 100_000_000
 
 	val registerBlock = block.fn("register_block")
 	val run get() = ItemSplitterRun.run
@@ -98,7 +104,7 @@ object ItemSplitter {
 	fun Ra.registerItemSplitter() {
 		block(block)
 		properties(block) {
-			for ((face, _) in faces) number(face, min = 0, max = MAX_SHARE, default = 1)
+			for ((face, _) in faces) number(face, min = 0, max = MAX_SHARE, adminMax = ADMIN_MAX_SHARE, default = 1)
 			number("per_second", min = 1, max = MAX_RATE, adminMax = ADMIN_MAX_RATE, default = DEFAULT_RATE)
 		}
 		wrenchCycle(block.id, WrenchCycle("Speed", "per_second", cycleRate))
@@ -133,6 +139,8 @@ object ItemSplitter {
 		// to 2. As the marker, at it.
 		pack.define(cycleRate) {
 			readCappedProperty("per_second", default = DEFAULT_RATE, min = 1, adminMax = ADMIN_MAX_RATE)
+			// A value outside the players' range was set by an admin: the wrench leaves it (ra.core.Admin).
+			raw("""execute unless score #prop ra.temp matches 1..${MAX_RATE} run return run tellraw $WRENCH_READOUT [{text:"[Wrench] ",color:"gold"},{text:"Set by an admin; change it with the Data Handler.",color:"gray"}]""")
 			raw("scoreboard players set #sp.r ra.temp 2")
 			for (r in listOf(2, 4, 8)) raw("execute if score #prop ra.temp matches $r run scoreboard players set #sp.r ra.temp ${r * 2}")
 			raw("execute store result entity @s data.properties.per_second int 1 run scoreboard players get #sp.r ra.temp")

@@ -1,6 +1,7 @@
 package ra.modules.enchanting
 
 import io.github.ayfri.kore.features.predicates.providers.mul
+import io.github.ayfri.kore.features.predicates.providers.numberProvider
 import io.github.ayfri.kore.features.recipes.types.key
 import io.github.ayfri.kore.features.recipes.types.pattern
 import io.github.ayfri.kore.functions.Function
@@ -34,7 +35,6 @@ import ra.core.computeScore
 import ra.core.define
 import ra.core.item.loreItem
 import ra.core.item.loreLine
-import ra.core.provider
 import ra.core.raw
 import ra.core.scoreOf
 import ra.core.storeInt
@@ -152,7 +152,7 @@ object Disenchanter {
 
 		// price = cost per enchantment x enchantments moved.
 		raw("execute store result score #dis.cost $T run function ${Settings.get.asId()} {key:\"$COST_KEY\",default:$DEFAULT_COST}")
-		computeScore("#dis.price", T, provider { mul(scoreOf("#dis.cost", T), scoreOf("#dis.n", T)) }, storeInt(Storage.ENCHANT, "pay.amount"))
+		computeScore("#dis.price", T, numberProvider { mul(scoreOf("#dis.cost", T), scoreOf("#dis.n", T)) }, storeInt(Storage.ENCHANT, "pay.amount"))
 		raw("execute store result entity @s data.status.price int 1 run scoreboard players get #dis.price $T")
 		raw("scoreboard players set #dis.paid $T 1")
 		raw("execute if score #dis.price $T matches 1.. store result score #dis.paid $T run function ${XpPay.pay.asId()}")

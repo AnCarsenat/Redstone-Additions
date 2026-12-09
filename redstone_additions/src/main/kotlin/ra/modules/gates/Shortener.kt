@@ -40,7 +40,7 @@ object Shortener {
 	fun Ra.registerShortener() {
 		block(block)
 		properties(block) {
-			number("pulse", min = 1, max = 200)
+			number("pulse", min = 1, max = 1200)
 		}
 		pack.blockGive(block)
 		pack.blockRecipe(block, unlockedBy = Items.REPEATER) {

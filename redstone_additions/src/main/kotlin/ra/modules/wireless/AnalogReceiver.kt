@@ -41,13 +41,21 @@ import ra.modules.wireless.Channel.LEVEL
  * cube gets the level as its `power` (see [targetPowerFill]), and iron blocks there turn into
  * redstone blocks while it is above 0, as on the Signal Calculator.
  *
+ * A LOCKED CONTAINER (#229). The block is a barrel, so a comparator reads the level too: it holds
+ * [FILL_ITEMS] for each level, sticks that do not stack, so that a comparator gives exactly that
+ * level. Players cannot open it (it is locked with a key nobody holds: [LOCK]), and a hopper that
+ * could reach its contents is broken off where it stands, every tick: one under it, one above it
+ * pointing down, one beside it pointing in. (A hopper minecart under it is not caught; the next
+ * resync puts the right items back.) Its contents never drop: a broken receiver removes them.
+ *
  * NOTHING RUNS WHILE THE CHANNEL IS STILL. The emitters push a new level ([Channel.push]) on the
  * tick it changes. A receiver works its level out itself ([resync]) only when it is placed and
  * once every [RESYNC] ticks, which picks up a channel edited in the Data Handler, a target block
  * placed next to it since, and an emitter that vanished without breaking (a /kill).
  */
 object AnalogReceiver {
-	val block = CustomBlock(Ns.WIRELESS, "analog_receiver", "Analog Receiver", model = "minecraft:amethyst_block")
+	const val PHYSICAL = "minecraft:barrel"
+	val block = CustomBlock(Ns.WIRELESS, "analog_receiver", "Analog Receiver", model = "minecraft:amethyst_block", physical = PHYSICAL)
 	val item = block.loreItem {}
 
 	const val RESYNC = 40
@@ -58,6 +66,30 @@ object AnalogReceiver {
 	private val resync = block.fn("resync")
 	private val apply = block.fn("apply")
 	private val output = block.fn("output")
+	private val guard = block.fn("guard")
+	private val fill = block.fn("fill")
+	private val dropContents = block.fn("drop_contents")
+	val lock = block.fn("lock")
+
+	/** The barrel's key: no item in the game carries it. */
+	const val LOCK = """{items:"minecraft:barrier",components:{"minecraft:custom_data":{ra:{analog_receiver_key:1b}}}}"""
+
+	/** One filler: a stick that does not stack, marked so a broken receiver's fillers can be found. */
+	private const val FILLER = """id:"minecraft:stick",count:1,components:{"minecraft:max_stack_size":1,"minecraft:custom_data":{ra:{analog_receiver_fill:1b}},"minecraft:item_name":"Analog Receiver level"}"""
+
+	/**
+	 * Fillers for level [s] in a 27-slot barrel of one-item stacks: a comparator gives
+	 * floor(1 + 14 * n / 27) for n of 1 or more, so the fewest that reach s are
+	 * ceil(27 * (s - 1) / 14), and at least one; none for 0.
+	 */
+	fun fillItems(s: Int) = if (s <= 0) 0 else maxOf(1, (27 * (s - 1) + 13) / 14)
+
+	/** Hoppers that could take from it: under it (any), above it facing down, beside it facing in. */
+	private val HOPPER_SPOTS = listOf(
+		"~ ~-1 ~" to "minecraft:hopper", "~ ~1 ~" to "minecraft:hopper[facing=down]",
+		"~ ~ ~-1" to "minecraft:hopper[facing=south]", "~ ~ ~1" to "minecraft:hopper[facing=north]",
+		"~-1 ~ ~" to "minecraft:hopper[facing=east]", "~1 ~ ~" to "minecraft:hopper[facing=west]",
+	)
 
 	private const val T = Obj.TEMP
 
@@ -81,6 +113,7 @@ object AnalogReceiver {
 		pack.define(block.handlePlacement) {
 			placementGuard(block, checkExisting = false)
 			placeBlock(block)
+			raw("function ${lock.asId()}")
 			setOnNew(block, "data.properties.channel", "\"default\"")
 			setOnNew(block, "data.status.level", "0")
 			finishPlacement(block)
@@ -109,8 +142,30 @@ object AnalogReceiver {
 			raw("execute store result entity @s data.status.level int 1 run scoreboard players get @s $LEVEL")
 			raw("execute store result storage ra:temp wl_out.level int 1 run scoreboard players get @s $LEVEL")
 			raw("function ${output.asId()} with storage ra:temp wl_out")
+			raw("function ${fill.asId()}")
 			raw("execute if score @s $LEVEL matches 1.. run fill ~-1 ~-1 ~-1 ~1 ~1 ~1 redstone_block replace iron_block")
 			raw("execute if score @s $LEVEL matches ..0 run fill ~-1 ~-1 ~-1 ~1 ~1 ~1 iron_block replace redstone_block")
+		}
+
+		// At the block: locked, so the barrel cannot be opened.
+		pack.define(lock) { raw("data modify block ~ ~ ~ lock set value $LOCK") }
+
+		// As the marker, at it: the barrel holds the fillers for its level, and nothing else.
+		pack.define(fill) {
+			for (s in 0..15) {
+				val items = (0 until fillItems(s)).joinToString(",", "[", "]") { "{Slot:${it}b,$FILLER}" }
+				raw("execute if score @s $LEVEL matches $s run return run data modify block ~ ~ ~ Items set value $items")
+			}
+		}
+
+		// As the marker, at it: break off any hopper that could reach the contents (drops the hopper and what it holds).
+		pack.define(guard) {
+			for ((at, b) in HOPPER_SPOTS) raw("execute if block $at $b run setblock $at minecraft:air destroy")
+		}
+
+		// At a broken receiver: the fillers the barrel dropped go.
+		pack.define(dropContents) {
+			raw("execute as @e[type=minecraft:item,distance=..3] if items entity @s contents minecraft:stick[minecraft:custom_data~{ra:{analog_receiver_fill:1b}}] run kill @s")
 		}
 
 		// Macro {level}: only ever the integer [apply] stored from a score.
@@ -126,11 +181,13 @@ object AnalogReceiver {
 		val onBreak = pack.blockOnBreak(
 			block, drop = { dropItem(item) }, sound = STONE_BREAK_SOUND, cloud = true,
 			afterVanillaKill = {
+				raw("function ${dropContents.asId()}")
 				outputShell(on = false)
 				raw(targetPowerFill(1, "0"))
 			},
 		)
-		pack.blockTick(block, onBreak, BreakTest.NotBlock(Blocks.AMETHYST_BLOCK)) {
+		pack.blockTick(block, onBreak, BreakTest.NotBlock(Blocks.BARREL)) {
+			raw("execute as ${block.markerSel()} at @s run function ${guard.asId()}")
 			// One counter for every receiver, as the Signal Calculator does.
 			raw("scoreboard players add #wl.resync $T 1")
 			raw("execute if score #wl.resync $T matches $RESYNC.. run tag ${block.markerSel()} remove $SYNCED")

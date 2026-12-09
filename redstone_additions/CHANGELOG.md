@@ -121,8 +121,9 @@
 
 - **Heavy Boots** (#224, #234): the wearer now stays on the bottom. You sink faster than before,
   about 4 blocks a second, and cannot swim: in water the boots bring your hunger bar down to 3
-  (too low to sprint), and give the food back when you leave the water or take them off. Jumping on
-  the bottom works like a jump on land (about 1.25 blocks). Climb out at a ledge by walking into it.
+  (too low to sprint), and give the food back 2 seconds after you leave the water (at once if you
+  take them off). Jumping on the bottom clears a full block whichever way you look (more if you
+  hold jump). Climb out at a ledge by walking into it.
 - **Input Data Handler**: its menu buttons did nothing (their trigger was never created, as in the
   beet version), and after the first use the tool stopped responding. Both work now.
 - **A transport rebuild too big for one tick no longer stops the rest of the pack** (#42). The

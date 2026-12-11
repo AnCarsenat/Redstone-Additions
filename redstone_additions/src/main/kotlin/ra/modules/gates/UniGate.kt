@@ -12,6 +12,7 @@ import io.github.ayfri.kore.commands.tag
 import io.github.ayfri.kore.features.recipes.types.key
 import io.github.ayfri.kore.features.recipes.types.pattern
 import io.github.ayfri.kore.functions.Function
+import io.github.ayfri.kore.generated.Blocks
 import io.github.ayfri.kore.generated.Items
 import io.github.ayfri.kore.generated.EntityTypes
 import ra.core.Ns
@@ -36,7 +37,7 @@ import ra.core.block.recipeResult
 import ra.core.block.Unlock
 import ra.core.block.finishPlacement
 import ra.core.block.dropBlockItem
-import ra.core.block.brokenMarkers
+import ra.core.block.breakCheck
 import ra.core.block.forEachMarker
 import ra.api.RaLib
 
@@ -129,14 +130,11 @@ object UniGate {
 	}
 
 	private fun Function.tick() {
-		// Already one function per broken marker in the beet version, so kept as it was.
-		raw("execute as @e[type=marker,tag=${block.tag}] at @s unless block ~ ~ ~ smooth_stone_slab run tag @s add ${Tag.BROKEN}")
-		execute {
-			asTarget(brokenMarkers(block))
-			at(self())
-			run { function(onBreakDrop) }
-		}
-		tag(brokenMarkers(block)) { remove(Tag.BROKEN) }
+		// A marker whose block is no longer a smooth stone slab (any state) breaks. This was three
+		// scans (tag ra.broken, run on_break_drop on the tagged, untag); one does the same work
+		// (#247). Breaks still all run before any process: the gate writes an output shell, which
+		// a broken neighbour's on_break_drop turns off (see blockTick's one-pass overload).
+		breakCheck(block, Blocks.SMOOTH_STONE_SLAB, onBreakDrop)
 
 		// Force the physical output back in sync every 40 ticks. process only rewrites the shell
 		// when its own result changes, so this is what repairs a gate whose blocks were altered by

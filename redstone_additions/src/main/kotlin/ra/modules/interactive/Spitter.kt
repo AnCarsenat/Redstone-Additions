@@ -10,15 +10,15 @@ import ra.core.Obj
 import ra.core.Ra
 import ra.core.Tag
 import ra.core.block.CustomBlock
+import ra.core.block.blockTick
+import ra.core.block.BreakTest
 import ra.core.block.gogglesHeader
 import ra.core.block.placeBlock
 import ra.core.define
 import ra.core.raw
 import ra.core.item.loreItem
-import ra.core.block.breakCheck
 import ra.core.block.finishPlacement
 import ra.core.blockRegisterMessage
-import ra.core.block.forEachMarker
 import ra.core.block.placementGuard
 import ra.core.block.dropItem
 import ra.core.block.blockOnBreak
@@ -65,11 +65,9 @@ object Spitter {
 			block, drop = { dropItem(item) }, sound = STONE_BREAK_SOUND, cloud = true,
 		)
 
-		pack.define(block.tick) {
-			breakCheck(block, Blocks.DROPPER, onBreak)
-			// Spit items if any in inventory.
-			forEachMarker(block, process)
-		}
+		// Spit items if any in inventory.
+		// One pass over the markers: a broken one breaks, the others process (#247).
+		pack.blockTick(block, onBreak, BreakTest.NotBlock(Blocks.DROPPER), process)
 	}
 
 	/** One spitter. As its marker, at the dropper. Hopper rate: every 4 ticks. */

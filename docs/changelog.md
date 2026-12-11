@@ -21,6 +21,12 @@ This page mirrors key datapack milestones from the main project changelog.
   catch-all. A vault's tick went from 10 world scans to 4 for the Item Vault, from 9 to 5 for the
   Fluid Vault and from 9 to 4 for the Power Vault (plus one scan per type once a second). Vaults
   behave as before; a mode changed by a hand-typed `/data` command takes effect within a second.
+- **Fewer entity scans per tick** (#247). The Item Mover, Spitter, Trash Can, Text Screen and
+  Gauge Bar find broken blocks and do their per-tick work in one pass over their markers instead
+  of two, and the UNI Gate finds broken gates in one pass instead of three. The block ticks now
+  walk the loaded entities 181 times a tick instead of 188. The other gates, the Entity Detector,
+  the wireless blocks and the Magic Crate keep two passes, because what they do depends on a
+  broken neighbour of the same kind being gone first. No change in game.
 
 ### Removed
 
@@ -39,6 +45,10 @@ This page mirrors key datapack milestones from the main project changelog.
   from its properties is up to date. The Data Handler, Creative Data Handler, Clipboard paste and
   the ender vaults' wrench cycle remove it after writing properties; the uninstall removes it too.
   The ender vaults' `setup` functions run only on markers without it.
+- `blockTick(block, onBreak, test, process, skipNew) { after }` (#247): the one-pass per-type tick,
+  `execute as <markers> at @s run function <ns:blocks/<dir>/tick_marker>`, where `tick_marker`
+  runs `on_break` and returns when the block is gone and `process` otherwise. Only for blocks
+  whose `process` cannot see a same-type neighbour's break (see docs/custom-blocks.md).
 
 ## [v6.0.4] - 2026-12-09 - Parrot in a Box, multiblock hints and bigger networks
 

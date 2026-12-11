@@ -9,13 +9,13 @@ import ra.core.Ns
 import ra.core.Obj
 import ra.core.Ra
 import ra.core.block.CustomBlock
+import ra.core.block.blockTick
+import ra.core.block.BreakTest
 import ra.core.block.STONE_BREAK_SOUND
 import ra.core.block.Unlock
 import ra.core.block.blockOnBreak
-import ra.core.block.breakCheck
 import ra.core.block.dropItem
 import ra.core.block.finishPlacement
-import ra.core.block.forEachMarker
 import ra.core.block.gogglesHeader
 import ra.core.block.particleViewersSel
 import ra.core.block.placeBlock
@@ -76,10 +76,8 @@ object TrashCan {
 		// A broken can spills what is in it like any barrel; there is never more than one tick's worth.
 		val onBreak = pack.blockOnBreak(block, drop = { dropItem(item) }, sound = STONE_BREAK_SOUND, cloud = true)
 
-		pack.define(block.tick) {
-			breakCheck(block, Blocks.BARREL, onBreak)
-			forEachMarker(block, process)
-		}
+		// One pass over the markers: a broken one breaks, the others process (#247).
+		pack.blockTick(block, onBreak, BreakTest.NotBlock(Blocks.BARREL), process)
 	}
 
 	/** One can. As its marker, at its block. */

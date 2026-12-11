@@ -4,6 +4,11 @@
 
 ### Changed
 
+- **Pipe and wire markers are no longer re-centred every tick** (#246). The wires tick and the
+  item pipe tick teleported every one of their markers onto its block centre each tick. Placement
+  already puts the marker there, nothing moves a marker, and the 6.0.1 migration straightened old
+  ones, so the teleports did nothing but cost time. No change in game.
+
 ### Removed
 
 ### For contributors

@@ -88,8 +88,8 @@ object ItemPipe {
 		}
 
 		pack.define(block.tick) {
-			// Keep marker anchors snapped to centred block coordinates.
-			raw("execute as ${block.markerSel()} at @s align xyz positioned ~0.5 ~0.5 ~0.5 run tp @s ~ ~ ~")
+			// No per-tick re-centring: handlePlacement snaps the marker once, nothing moves it
+			// afterwards, and the 6.0.1 migration straightened old ones.
 
 			breakCheck(block, Blocks.DISPENSER, onBreak)
 

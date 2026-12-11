@@ -2,7 +2,7 @@
 
 This page mirrors key datapack milestones from the main project changelog.
 
-## [v6.0.5] - Unreleased
+## [v6.0.5] - 2026-12-11 - Performance pass
 
 ### Changed
 
@@ -27,8 +27,6 @@ This page mirrors key datapack milestones from the main project changelog.
   walk the loaded entities 181 times a tick instead of 188. The other gates, the Entity Detector,
   the wireless blocks and the Magic Crate keep two passes, because what they do depends on a
   broken neighbour of the same kind being gone first. No change in game.
-
-### Removed
 
 ### Fixed
 

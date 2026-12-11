@@ -15,7 +15,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Minecraft-26.3-2EA44F" alt="Minecraft 26.3">
-  <img src="https://img.shields.io/badge/Version-v6.0.4-blue" alt="Version v6.0.4">
+  <img src="https://img.shields.io/badge/Version-v6.0.5-blue" alt="Version v6.0.5">
   <img src="https://img.shields.io/badge/Blocks-96-red" alt="96 blocks">
   <img src="https://img.shields.io/badge/Tools-9-lightgrey" alt="9 tools">
   <img src="https://img.shields.io/badge/Recipes-115-8A2BE2" alt="115 recipes">

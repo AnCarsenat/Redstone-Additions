@@ -75,6 +75,12 @@ object GogglesTool {
 			raw("kill @e[type=text_display,tag=ra.billboard]")
 			raw("kill @e[type=item_display,tag=ra.billboard]")
 
+			// Nobody wearing Goggles: stop here, after the kills. The sweep above still runs on every
+			// redraw so billboards saved in a chunk that unloaded before they could be removed (the
+			// last wearer logged out or teleported away) go as soon as that chunk loads again. The
+			// marker tags need no clearing when idle: a full redraw clears them at its end.
+			raw("execute unless entity @a[tag=ra.goggles_active] run return 0")
+
 			// Collect everything in range of any goggles wearer first, then draw each marker exactly
 			// once. Drawing per player meant every billboard was summoned twice when two wearers stood
 			// near the same block, and cost one whole-world sweep per block type per player.

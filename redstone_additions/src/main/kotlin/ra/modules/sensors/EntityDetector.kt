@@ -109,7 +109,7 @@ object EntityDetector {
 
 		pack.define(block.goggles) { goggles() }
 
-		val onBreak = pack.blockOnBreak(block, drop = { dropItem(item) }, sound = STONE_BREAK_SOUND, cloud = true)
+		val onBreak = pack.blockOnBreak(block, drop = { dropItem(item) }, sound = STONE_BREAK_SOUND, cloud = true, afterVanillaKill = { sensorOutputOff() })
 		pack.blockTick(block, onBreak) {
 			// Check for entities in range.
 			forEachMarker(block, detect)

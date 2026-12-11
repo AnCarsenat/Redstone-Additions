@@ -156,7 +156,7 @@ object HeldItemDetector {
 			dataLine("output", "Output: ", "yellow", y = 0.2)
 		}
 
-		val onBreak = pack.blockOnBreak(block, drop = { dropItem(item) }, sound = STONE_BREAK_SOUND, cloud = true)
+		val onBreak = pack.blockOnBreak(block, drop = { dropItem(item) }, sound = STONE_BREAK_SOUND, cloud = true, afterVanillaKill = { sensorOutputOff() })
 		pack.blockTick(block, onBreak) { startIfIdle(block) }
 	}
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [v6.0.5] - Unreleased
+
+### Changed
+
+### Removed
+
+### For contributors
+
 ## [v6.0.4] - 2026-12-09 - Parrot in a Box, multiblock hints and bigger networks
 
 ### Added

@@ -6,6 +6,10 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### Changed
 
+- **Goggles redraw idles when nobody wears Goggles** (#250). The once-a-second redraw no longer
+  kills billboards, clears marker tags and reads settings while no player wears or holds Goggles;
+  it cleans up once, on the first redraw after the last wearer takes them off, then does nothing.
+
 ### Removed
 
 ### For contributors

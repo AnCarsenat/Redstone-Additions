@@ -69,6 +69,13 @@ object GogglesTool {
 			// each use), so this only catches a helmet that changed hands.
 			raw("execute as @a if ${GogglesLens.LENSED} run scoreboard players enable @s ${GogglesLens.TRIGGER}")
 
+			// Nobody wearing Goggles: nothing to draw, and nothing to clean once the last wearer's
+			// billboards are gone. `#goggles_had` is how many wore Goggles at the last redraw that ran
+			// the sweep below, so the first redraw after the last wearer stops still runs it once
+			// (kill, clear tags) and every one after that stops here. An unset score (fresh install,
+			// or an upgrade) is not 0, so that first redraw also cleans whatever was left behind.
+			raw("execute unless entity @a[tag=ra.goggles_active] if score #goggles_had ${Obj.TEMP} matches 0 run return 0")
+
 			// Remove old billboards. Item displays as well as text ones since blocks can draw an item
 			// into their readout -- see billboard/item_line. A display left behind by this sweep is a
 			// display nothing will ever clean up.
@@ -80,6 +87,10 @@ object GogglesTool {
 			// near the same block, and cost one whole-world sweep per block type per player.
 			raw("tag @e[type=marker,tag=ra.goggles_seen] remove ra.goggles_seen")
 			raw("tag @e[type=marker,tag=${Goggles.FILTER_PREVIEW_TAG}] remove ${Goggles.FILTER_PREVIEW_TAG}")
+			// Remember whether anyone wears Goggles (the count, 0 when nobody), and stop after the
+			// clean-up when nobody does: no settings to read and no scan to run.
+			raw("execute store result score #goggles_had ${Obj.TEMP} if entity @a[tag=ra.goggles_active]")
+			raw("execute if score #goggles_had ${Obj.TEMP} matches 0 run return 0")
 			// Whether blocks may draw the item they filter for above their readout (server switch,
 			// Goggles page). Read once per redraw, here, so a block's draw tests a score instead of
 			// reading a setting -- and before the scan, which skips the per-player preview sweep

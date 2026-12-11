@@ -15,7 +15,7 @@ import ra.modules.automation.uncrafter.Uncrafter
 
 /**
  * The once-a-second clock of the Uncrafter, the Experience Absorber, the Item Pipe Splitter and the
- * Fake Player (disabled: [FakePlayer.ENABLED]; only its mob sweep is still run).
+ * Fake Player (disabled: [FakePlayer.ENABLED], and then off the clock entirely).
  *
  * NOTHING PER TICK. [run] is scheduled every [PERIOD] ticks from the module load ([startClock])
  * and always reschedules itself, so there is no per-tick test for "is one loaded" (a world-wide
@@ -43,8 +43,7 @@ object AutomationClock {
 			raw("execute as @e[type=minecraft:marker,tag=${ItemSplitter.block.tag}] at @s run function ${ItemSplitter.run.asId()}")
 			if (FakePlayer.ENABLED) raw("execute as @e[type=minecraft:marker,tag=${FakePlayer.block.tag}] at @s run function ${FakePlayer.run.asId()}")
 			// Mobs a Fake Player spawned that none has held for a while go back to the vanilla rules.
-			// Kept while it is disabled, so mobs from before are let go.
-			raw("execute if entity @e[tag=${FakePlayer.MOB},limit=1] run function ${FakePlayer.sweep.asId()}")
+			if (FakePlayer.ENABLED) raw("execute if entity @e[tag=${FakePlayer.MOB},limit=1] run function ${FakePlayer.sweep.asId()}")
 			schedule(run).replace(PERIOD.ticks)
 		}
 	}

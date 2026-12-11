@@ -178,8 +178,8 @@ object GaugeBar : DisplayBlock {
 		}
 
 		val onBreak = pack.blockOnBreak(block, drop = { dropItem(item) }, sound = STONE_BREAK_SOUND, cloud = true, cleanup = { killDisplays(TAG) })
-		// One pass over the markers (#247); the poll clock starts after it, so a gauge broken
-		// this tick no longer counts.
+		// One pass over the markers (#247). The poll start now runs after the pass instead of
+		// between the breaks and the processing; no behaviour change.
 		pack.blockTick(block, onBreak, BreakTest.NotBlock(Blocks.POLISHED_BLACKSTONE), process) { startIfIdle(block) }
 	}
 

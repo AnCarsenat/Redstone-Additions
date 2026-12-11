@@ -4,15 +4,35 @@
 
 ### Changed
 
-- **One entity scan per tick instead of two** (#247) for the Item Mover, Spitter, Trash Can, Text
-  Screen and Gauge Bar: the break check and the per-block work now share one pass over the
-  block's markers. The gates, Entity Detector, wireless blocks and Magic Crate keep two passes, because
-  what they do depends on a broken neighbour of the same kind being gone first.
+- **Pipe and wire markers are no longer re-centred every tick** (#246). The wires tick and the
+  item pipe tick teleported every one of their markers onto its block centre each tick. Placement
+  already puts the marker there, nothing moves a marker, and the 6.0.1 migration straightened old
+  ones, so the teleports did nothing but cost time. No change in game.
+- **Goggles redraw idles when nobody wears Goggles** (#250). The once-a-second redraw still sweeps
+  away old billboards each time, but while no player wears or holds Goggles it skips the rest: no
+  marker tag clears, settings reads, scan or drawing.
+- **Less background work** (#251). The disabled Fake Player's per-tick block scan and its
+  once-a-second mob sweep no longer run.
+- **Fewer entity scans per tick** (#247). The Item Mover, Spitter, Trash Can, Text Screen and
+  Gauge Bar find broken blocks and do their per-tick work in one pass over their markers instead
+  of two, and the UNI Gate finds broken gates in one pass instead of three. The block ticks now
+  walk the loaded entities 181 times a tick instead of 188. The other gates, the Entity Detector,
+  the wireless blocks and the Magic Crate keep two passes, because what they do depends on a
+  broken neighbour of the same kind being gone first. No change in game.
 
 ### Removed
 
 ### For contributors
 
+- **Fake Player leftovers removed** (#251, `ra/migrations/Step6_0_4To6_0_5.kt`). The Fake Player
+  was never in a release (disabled since 6.0.3, with no recipe, give or placement), so only dev
+  worlds can hold one. With `FakePlayer.ENABLED` false nothing of it is registered any more (no
+  `tick`, `on_break`, `sweep` or `release`); the sweep now lives in `registerFakePlayerRun`. The
+  6.0.4 -> 6.0.5 migration releases the loaded `ra.auto.fp_mob` mobs at the update (persistence
+  off unless named, tags removed; the rest are cleared by uninstall) and, as each leftover marker,
+  releases the mobs within 48 blocks, sets the player head to air with the break sound and cloud,
+  and kills the marker. No item is given back. The 6.0.3 -> 6.0.4 step no longer removes Note
+  Sequencers or their storage: none was ever released.
 - `blockTick(block, onBreak, test, process, skipNew) { after }` (#247): the one-pass per-type tick,
   `execute as <markers> at @s run function <ns:blocks/<dir>/tick_marker>`, where `tick_marker`
   runs `on_break` and returns when the block is gone and `process` otherwise. Only for blocks

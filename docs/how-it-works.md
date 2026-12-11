@@ -134,6 +134,9 @@ Common tags:
 - `ra.custom_block.<id>`: typed marker classification.
 - `ra.new`: one-tick setup marker.
 - `ra.broken`: break cleanup queue.
+- `ra.configured`: the block's state worked out from its properties (defaults, mode tags) is up
+  to date. The property-editing tools (Data Handler, Creative Data Handler, Clipboard, wrench)
+  remove it; a block that keeps such state works it out again on markers without it.
 
 This separation keeps user-edited values and transient machine state distinct.
 

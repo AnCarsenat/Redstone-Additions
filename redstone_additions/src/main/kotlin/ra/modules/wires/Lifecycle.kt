@@ -74,8 +74,8 @@ object WiresLifecycle : PackPart {
 
 			executeRun("unless data storage ra:wires {initialized:1b}", WiresLifecycle.load)
 
-			// Keep marker anchors snapped to centered block coordinates.
-			raw("execute as @e[type=marker,tag=ra.wires.node] at @s align xyz positioned ~0.5 ~0.5 ~0.5 run tp @s ~ ~ ~")
+			// No per-tick re-centring of the node markers: placement summons them at the block
+			// centre, nothing moves a marker, and the 6.0.1 migration straightened old ones.
 
 			function(Common.tickCleanup)
 			// Bridges move contents between two networks and belong to neither, so they are

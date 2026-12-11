@@ -6,7 +6,20 @@
 
 ### Removed
 
+- **Leftover Fake Players** (#251). The Fake Player was only in early 6.0.3 test builds and is
+  disabled, but its break check still scanned for it every tick and its mob sweep ran every
+  second. Both are gone. A Fake Player still in a world is broken once on update, as breaking it
+  did (its item drops), and the mobs Fake Players spawned go back to despawning normally.
+
 ### For contributors
+
+- **Migration 6.0.4 -> 6.0.5** (#251, `ra/migrations/Step6_0_4To6_0_5.kt`). The world part
+  releases every loaded `ra.auto.fp_mob` mob (persistence off unless named, tags removed) and
+  resets `#fp.sweep`; the `fake_player` part releases the mobs within 48 blocks, sets the player
+  head to air, drops the item, plays the break sound and cloud and kills the marker. With
+  `FakePlayer.ENABLED` false nothing of the Fake Player is registered any more (no `tick`,
+  `on_break`, `sweep` or `release`); the sweep now lives in `registerFakePlayerRun`. The 6.0.3 ->
+  6.0.4 step no longer removes Note Sequencers or their storage: none was ever released.
 
 ## [v6.0.4] - 2026-12-09 - Parrot in a Box, multiblock hints and bigger networks
 

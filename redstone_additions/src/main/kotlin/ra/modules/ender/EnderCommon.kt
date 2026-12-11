@@ -24,6 +24,7 @@ import ra.core.block.markerSel
 import ra.api.Goggles
 import ra.core.Storage
 import ra.core.TextFormat
+import ra.core.Tag
 import ra.lib.safe.SafeClean
 import ra.lib.safe.SafeClean.cleanFrom
 import io.github.ayfri.kore.commands.function
@@ -39,6 +40,12 @@ import ra.core.block.WRENCH_READOUT
 internal object EnderIds {
 	/** Per-block work timer. */
 	const val CD = "ra.ender.cd"
+
+	/**
+	 * Fake player on [CD] counting 0..19, advanced by the module tick: at 0 every vault is set up
+	 * again (see vaultSetup).
+	 */
+	const val RESYNC = "#ender.resync"
 
 	/** Teleport cooldown, on the anchor. */
 	const val TP_CD = "ra.ender.tp_cd"
@@ -56,7 +63,8 @@ internal object EnderIds {
 	const val SENDING = "ra.ender.sending"
 	const val PULL_TARGET = "ra.ender.pull_target"
 
-	// Who can receive / give this tick. Recomputed every tick from `mode`, never stored.
+	// Who can receive / give. Worked out from `mode` by the vault's `setup`, which runs at placement
+	// and again whenever the properties are written (see Tag.CONFIGURED), not every tick.
 	const val RECV_ITEM = "ra.ender.recv_item"
 	const val SEND_ITEM = "ra.ender.send_item"
 	const val RECV_FLUID = "ra.ender.recv_fluid"
@@ -117,11 +125,12 @@ internal fun DataPack.cycleLinkSendReceive(block: CustomBlock) = define(block.fn
 	raw("execute if score #ender.mode ${Obj.TEMP} matches 1 run ${wrenchSay(block.name, "receive", "aqua")}")
 	raw("execute if score #ender.mode ${Obj.TEMP} matches 2 run ${wrenchSay(block.name, "link (two-way)", "light_purple")}")
 	raw(WRENCH_CLICK)
+	raw("tag @s remove ${Tag.CONFIGURED}")
 }
 
 /**
- * Who can receive this tick: every marker of [block] not in [notMode] gets [tag]. Recomputed
- * every tick rather than stored, so changing the mode with the wrench takes effect immediately.
+ * As a vault marker: [tag] off, then on again unless the vault is in [notMode]. Part of the
+ * vault's `setup`, so the tag follows the mode from the tick after any edit.
  *
  * THESE WERE LOST IN v5.1.8, AND THE VAULTS HAVE NOT LINKED SINCE
  * They used to carry an `unless data.properties{enabled:0b}` clause. When the `enabled` property
@@ -130,8 +139,25 @@ internal fun DataPack.cycleLinkSendReceive(block: CustomBlock) = define(block.fn
  * added them again. A sending vault searched for a receiver wearing a tag no vault could be
  * wearing, found nothing, and silently did nothing.
  */
-internal fun Function.tagUnlessMode(block: CustomBlock, notMode: String, tag: String) =
-	raw("execute as ${block.markerSel()} unless data entity @s data.properties{mode:\"$notMode\"} run tag @s add $tag")
+internal fun Function.tagUnlessMode(notMode: String, tag: String) {
+	raw("tag @s remove $tag")
+	raw("execute unless data entity @s data.properties{mode:\"$notMode\"} run tag @s add $tag")
+}
+
+/** As a vault marker: `data.properties.<key>` set to [snbt] if it is missing. */
+internal fun Function.defaultOwnProperty(key: String, snbt: String) =
+	raw("execute unless data entity @s data.properties.$key run data modify entity @s data.properties.$key set value $snbt")
+
+/**
+ * The first lines of a vault's tick, after the break check. Once a second every vault of the type
+ * is set up again, which catches a property changed by a hand-typed `/data` command; otherwise only
+ * vaults that are not [Tag.CONFIGURED] -- new, just edited, or placed by an older version -- run
+ * [setup], which ends by tagging them. A configured vault costs one selector test and no NBT read.
+ */
+internal fun Function.vaultSetup(block: CustomBlock, setup: FunctionArgument) {
+	raw("execute if score ${EnderIds.RESYNC} ${EnderIds.CD} matches 0 run tag ${block.markerSel("tag=${Tag.CONFIGURED}")} remove ${Tag.CONFIGURED}")
+	raw("execute as ${block.markerSel("tag=!${Tag.CONFIGURED}")} run function ${setup.asId()}")
+}
 
 /**
  * `function ra:tools/goggles/billboard/stacked_text_line with storage ra:temp ender_line`. The

@@ -13,6 +13,7 @@ import ra.api.Goggles
 import ra.core.Obj
 import ra.core.Ra
 import ra.core.Storage
+import ra.core.Tag
 import ra.core.define
 import ra.core.executeRun
 import ra.core.raw
@@ -101,6 +102,9 @@ object DataHandler {
 
 		// Re-read the target block and show the menu again. As the player.
 		pack.define(refresh) {
+			// The manual add, remove and set edits end here, and so does the [Refresh] button: the
+			// block works out its derived state again (Tag.CONFIGURED).
+			raw("tag $TARGET remove ${Tag.CONFIGURED}")
 			executeRun("as $TARGET", updateStorage)
 			function(showMenu)
 		}

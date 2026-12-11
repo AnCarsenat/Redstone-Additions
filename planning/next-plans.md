@@ -121,8 +121,6 @@ Decided 2026-12-06: the Water Wheel does not stop when its network is full (kept
   `insert_or_drop` load failure. Needs the maintainer's EULA acceptance for the real-server run;
   otherwise read the game log after `/reload`.
 - Keep extending `PackValidator.preTwentySixThreeSyntax` whenever a new 26.3 parse trap is found.
-- The disabled Fake Player still costs one marker selector per tick (release of old mobs, break);
-  remove it once no world holds one.
 - Old placement items keep a visible bat until used up (no migration). Nothing to do unless
   players report it.
 

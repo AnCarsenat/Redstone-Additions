@@ -13,10 +13,22 @@ This page mirrors key datapack milestones from the main project changelog.
 - **Goggles redraw idles when nobody wears Goggles** (#250). The once-a-second redraw still sweeps
   away old billboards each time, but while no player wears or holds Goggles it skips the rest: no
   marker tag clears, settings reads, scan or drawing.
+- **Less background work** (#251). The disabled Fake Player's per-tick block scan and its
+  once-a-second mob sweep no longer run.
 
 ### Removed
 
 ### For contributors
+
+- **Fake Player leftovers removed** (#251, `ra/migrations/Step6_0_4To6_0_5.kt`). The Fake Player
+  was never in a release (disabled since 6.0.3, with no recipe, give or placement), so only dev
+  worlds can hold one. With `FakePlayer.ENABLED` false nothing of it is registered any more (no
+  `tick`, `on_break`, `sweep` or `release`); the sweep now lives in `registerFakePlayerRun`. The
+  6.0.4 -> 6.0.5 migration releases the loaded `ra.auto.fp_mob` mobs at the update (persistence
+  off unless named, tags removed; the rest are cleared by uninstall) and, as each leftover marker,
+  releases the mobs within 48 blocks, sets the player head to air with the break sound and cloud,
+  and kills the marker. No item is given back. The 6.0.3 -> 6.0.4 step no longer removes Note
+  Sequencers or their storage: none was ever released.
 
 ## [v6.0.4] - 2026-12-09 - Parrot in a Box, multiblock hints and bigger networks
 

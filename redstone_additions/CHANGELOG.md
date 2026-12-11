@@ -4,6 +4,15 @@
 
 ### Changed
 
+- **Pipe and wire markers are no longer re-centred every tick** (#246). The wires tick and the
+  item pipe tick teleported every one of their markers onto its block centre each tick. Placement
+  already puts the marker there, nothing moves a marker, and the 6.0.1 migration straightened old
+  ones, so the teleports did nothing but cost time. No change in game.
+- **Goggles redraw idles when nobody wears Goggles** (#250). The once-a-second redraw still sweeps
+  away old billboards each time, but while no player wears or holds Goggles it skips the rest: no
+  marker tag clears, settings reads, scan or drawing.
+- **Less background work** (#251). The disabled Fake Player's per-tick block scan and its
+  once-a-second mob sweep no longer run.
 - **Ender vaults no longer redo their setup every tick** (#248). Defaults, the old `shared` mode
   read as `link`, and the send and receive tags are now worked out once per vault: at placement,
   after a Data Handler, Creative Data Handler, Clipboard or wrench edit, and once a second as a
@@ -15,6 +24,15 @@
 
 ### For contributors
 
+- **Fake Player leftovers removed** (#251, `ra/migrations/Step6_0_4To6_0_5.kt`). The Fake Player
+  was never in a release (disabled since 6.0.3, with no recipe, give or placement), so only dev
+  worlds can hold one. With `FakePlayer.ENABLED` false nothing of it is registered any more (no
+  `tick`, `on_break`, `sweep` or `release`); the sweep now lives in `registerFakePlayerRun`. The
+  6.0.4 -> 6.0.5 migration releases the loaded `ra.auto.fp_mob` mobs at the update (persistence
+  off unless named, tags removed; the rest are cleared by uninstall) and, as each leftover marker,
+  releases the mobs within 48 blocks, sets the player head to air with the break sound and cloud,
+  and kills the marker. No item is given back. The 6.0.3 -> 6.0.4 step no longer removes Note
+  Sequencers or their storage: none was ever released.
 - New core tag `ra.configured` (`Tag.CONFIGURED`, #248): on a block marker whose state worked out
   from its properties is up to date. The Data Handler, Creative Data Handler, Clipboard paste and
   the ender vaults' wrench cycle remove it after writing properties; the uninstall removes it too.

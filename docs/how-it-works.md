@@ -301,7 +301,9 @@ Status overlay system:
 
 - Detects players wearing/holding goggles.
 - Throttles scans on timer (every 20 ticks — one second).
-- Clears old billboards each cycle.
+- Clears old billboards each cycle, whether or not anyone wears Goggles, so billboards left in a
+  chunk that unloaded are removed once it loads again. While nobody wears Goggles the cycle
+  stops after that: no marker tag clears, settings reads, scan or drawing.
 - Collects every marker in range of any goggles wearer **once**, then draws each
   one. Drawing per player duplicated billboards when two wearers stood near the
   same block, and cost a whole-world sweep per block type per player.

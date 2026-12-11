@@ -13,10 +13,10 @@ import ra.core.raw
  * `return` (that would end the whole step and skip the actions after it).
  */
 internal val m6_0_3 = migration("6.0.3", "6.0.4") {
-	// The Sequencer, the Note Sequencer and the Jukebox Controller are gone (#226).
+	// The Sequencer and the Jukebox Controller are gone (#226). The Note Sequencer went with them
+	// but was never released, so no 6.0.3 world holds one.
 	world { removedBlocksStorage() }
 	entity("sequencer") { removeSequencer() }
-	entity("note_sequencer") { removeBlock("note_sequencer", "minecraft:chiseled_quartz_block") }
 	entity("jukebox_controller") { removeJukeboxController() }
 	// The Wire's look is wider (#227): its displays are drawn again at the new size.
 	// The Analog Receiver is a locked barrel now (#229): the amethyst block becomes one, and the
@@ -26,7 +26,7 @@ internal val m6_0_3 = migration("6.0.3", "6.0.4") {
 }
 
 /** The removed blocks' ids. */
-private val REMOVED = listOf("sequencer", "note_sequencer", "jukebox_controller")
+private val REMOVED = listOf("sequencer", "jukebox_controller")
 
 /**
  * Their Data Handler schemas, which only their own `register_block` wrote, and the Jukebox
@@ -40,20 +40,6 @@ private fun Function.removedBlocksStorage() {
 		raw("data remove storage ra:dh defaults.$id")
 	}
 	raw("data remove storage ra:temp au")
-	raw("data remove storage ra:temp ns")
-}
-
-/**
- * As the marker of a removed block, at it: the block goes, with no item (no refund, by the
- * maintainer's decision), and so does the marker. A marker whose block is already something else
- * (broken while the pack was off) only loses the marker.
- */
-private fun Function.removeBlock(id: String, physical: String) {
-	val body = fn(Ns.MIGRATIONS, "6.0.3-to-6.0.4/remove_$id") {
-		raw("execute if block ~ ~ ~ $physical run setblock ~ ~ ~ minecraft:air")
-		raw("kill @s")
-	}
-	raw("execute at @s run function ${body.asId()}")
 }
 
 /**

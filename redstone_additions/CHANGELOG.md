@@ -28,6 +28,13 @@
 
 ### Removed
 
+### Fixed
+
+- **Sensors broken while on no longer leave their output on** (#257). The Block, Entity, Held Item
+  and Player Detectors, the Tag Adder and the Weather Sensor now turn their redstone blocks back to
+  iron when broken, as the logic gates do. Before, one broken while on left those redstone blocks
+  powering the circuit until someone replaced them by hand.
+
 ### For contributors
 
 - **Fake Player leftovers removed** (#251, `ra/migrations/Step6_0_4To6_0_5.kt`). The Fake Player

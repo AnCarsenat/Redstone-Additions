@@ -158,7 +158,7 @@ object PlayerDetector {
 			raw("execute if data entity @s data.status.skipped run function ${Goggles.Billboard.dataLine.asId()} {path:\"skipped\",label:\"Refused names: \",color:\"red\",suffix:\"\",y:0.2}")
 		}
 
-		val onBreak = pack.blockOnBreak(block, drop = { dropItem(item) }, sound = STONE_BREAK_SOUND, cloud = true)
+		val onBreak = pack.blockOnBreak(block, drop = { dropItem(item) }, sound = STONE_BREAK_SOUND, cloud = true, afterVanillaKill = { sensorOutputOff() })
 		pack.blockTick(block, onBreak) { startIfIdle(block) }
 	}
 

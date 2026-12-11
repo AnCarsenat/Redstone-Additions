@@ -57,3 +57,10 @@ object SensorPoll {
 		}
 	}
 }
+
+/**
+ * In a sensor's `on_break`: turns its output shell back to iron, as the gates do. A sensor broken
+ * while on would otherwise leave its redstone blocks powering the circuit for good. A neighbouring
+ * sensor sharing a shell cell is off until its next check, as with the gates.
+ */
+internal fun Function.sensorOutputOff() = raw("fill ~-1 ~-1 ~-1 ~1 ~1 ~1 minecraft:iron_block replace minecraft:redstone_block")

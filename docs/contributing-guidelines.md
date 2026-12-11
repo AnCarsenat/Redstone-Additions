@@ -146,6 +146,7 @@ these are contracts, not style. Shared ones are constants in `ra/core/Ids.kt` (`
 - `ra.billboard`, `ra.display` — goggles billboards and display entities
 - `ra.spawned`, `ra.place.<id>` — the bat a block item spawns (`Tag.place(id)`)
 - `ra.new` — a marker placed this tick; `ra.broken` — break cleanup
+- `ra.configured` — derived state is up to date (`Tag.CONFIGURED`). The property-editing tools remove it; a block that keeps state worked out from its properties should work it out again on markers without it
 - `ra.debug` — players who receive debug messages
 
 ### Player tags

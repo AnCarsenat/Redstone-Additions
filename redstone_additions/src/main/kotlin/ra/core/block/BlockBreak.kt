@@ -20,6 +20,7 @@ import net.benwoodworth.knbt.NbtString
 import ra.core.Obj
 import ra.core.Tag
 import ra.core.define
+import ra.core.executeReturnRun
 import ra.core.item.ItemSpec
 import ra.core.raw
 
@@ -79,7 +80,8 @@ fun Function.forEachMarker(block: CustomBlock, fn: FunctionArgument) = execute {
 
 /**
  * `ns:blocks/<dir>/tick`, the per-type tick: every marker whose block fails [test] runs
- * [onBreak], then [body] runs (typically [forEachMarker] with the block's `process`).
+ * [onBreak], then [body] runs. Two passes over the markers: a body that is only `process` on
+ * every marker should use the one-pass overload below, unless its order matters (see there).
  *
  * The beet version spelled break handling as one `execute as @e[tag=ra.broken,...]` line per
  * cleanup step. Routing each broken marker through one `on_break` function does the same work
@@ -93,6 +95,46 @@ fun DataPack.blockTick(
 ) = define(block.tick) {
 	breakCheck(block, test, onBreak)
 	body()
+}
+
+/**
+ * `ns:blocks/<dir>/tick` for the common shape "break check, then [process] on every marker", in
+ * ONE pass over the markers instead of two: `execute as <markers> at @s run function tick_marker`,
+ * where `tick_marker` runs [onBreak] and returns when the marker's block fails [test], and
+ * otherwise runs [process]. Every `@e` selector walks every loaded entity, so this halves what
+ * the block type costs a tick. [after] runs once, after the pass (when no broken marker is left).
+ *
+ * ORDER. The two-pass [blockTick] ran every break of the type before any `process`; here they
+ * interleave in entity order, so a marker may process before a neighbour of the same type breaks
+ * this tick. Use this only for a block whose `process` cannot tell the difference: one that does
+ * not read or write what a same-type neighbour's `on_break` changes (an output shell it shares,
+ * a redstone level it reads, items it picks up near the broken block). The others keep the
+ * two-pass form; issue #247 lists which and why.
+ *
+ * [skipNew] leaves markers still tagged `ra.new` out of the break test only, as in [breakCheck]:
+ * they still run [process].
+ */
+fun DataPack.blockTick(
+	block: CustomBlock,
+	onBreak: FunctionArgument,
+	test: BreakTest = BreakTest.Air,
+	process: FunctionArgument,
+	skipNew: Boolean = false,
+	after: Function.() -> Unit = {},
+): FunctionArgument {
+	val perMarker = define(block.fn("tick_marker")) {
+		val fresh = if (skipNew) "unless entity @s[tag=${Tag.NEW}] " else ""
+		val broken = when (test) {
+			BreakTest.Air -> "if block ~ ~ ~ ${Tags.Block.AIR.asString()}"
+			is BreakTest.NotBlock -> "unless block ~ ~ ~ ${test.physical.asString()}"
+		}
+		executeReturnRun("$fresh$broken", onBreak)
+		function(process)
+	}
+	return define(block.tick) {
+		forEachMarker(block, perMarker)
+		after()
+	}
 }
 
 /** The stone break sound most blocks play. */

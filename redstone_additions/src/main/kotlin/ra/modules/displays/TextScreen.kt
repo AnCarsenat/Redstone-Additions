@@ -22,7 +22,6 @@ import ra.core.block.blockTick
 import ra.core.block.dataLine
 import ra.core.block.dropItem
 import ra.core.block.finishPlacement
-import ra.core.block.forEachMarker
 import ra.core.block.gogglesHeader
 import ra.core.block.newMarkerSel
 import ra.core.block.placeBlock
@@ -174,10 +173,9 @@ object TextScreen : DisplayBlock {
 
 		// The barrel spills what it holds, as any barrel does.
 		val onBreak = pack.blockOnBreak(block, drop = { dropItem(item) }, sound = "minecraft:block.wood.break", cloud = true, cleanup = { killDisplays(TAG) })
-		pack.blockTick(block, onBreak, BreakTest.NotBlock(Blocks.BARREL)) {
-			startIfIdle(block)
-			forEachMarker(block, process)
-		}
+		// One pass over the markers (#247). The poll start now runs after the pass instead of
+		// between the breaks and the processing; no behaviour change.
+		pack.blockTick(block, onBreak, BreakTest.NotBlock(Blocks.BARREL), process) { startIfIdle(block) }
 	}
 
 	/** Every tick, as the marker at its block: read the level; look again only when it changed. */

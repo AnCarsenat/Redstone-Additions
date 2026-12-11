@@ -8,6 +8,8 @@ import ra.core.Ns
 import ra.core.Obj
 import ra.core.Ra
 import ra.core.block.CustomBlock
+import ra.core.block.blockTick
+import ra.core.block.BreakTest
 import ra.core.block.gogglesHeader
 import ra.core.block.placeBlock
 import ra.core.define
@@ -20,11 +22,9 @@ import ra.modules.interactive.ItemMoverIo.registerItemMoverIo
 import ra.modules.interactive.ItemMoverIo.selectInput
 import ra.modules.interactive.ItemMoverIo.tryInsert
 import io.github.ayfri.kore.commands.scoreboard.scoreboard
-import ra.core.block.breakCheck
 import ra.core.block.finishPlacement
 import ra.core.blockRegisterMessage
 import ra.core.executeRun
-import ra.core.block.forEachMarker
 import ra.core.block.placementGuard
 import ra.core.block.dropItem
 import ra.core.block.blockOnBreak
@@ -72,10 +72,8 @@ object ItemMover {
 
 		val onBreak = pack.blockOnBreak(block, drop = { dropItem(item) }, sound = STONE_BREAK_SOUND, cloud = true)
 
-		pack.define(block.tick) {
-			breakCheck(block, Blocks.DISPENSER, onBreak)
-			forEachMarker(block, process)
-		}
+		// One pass over the markers: a broken one breaks, the others process (#247).
+		pack.blockTick(block, onBreak, BreakTest.NotBlock(Blocks.DISPENSER), process)
 	}
 
 	/** One mover. As its marker (facing the output), at the dispenser. Hopper rate: every 4 ticks. */

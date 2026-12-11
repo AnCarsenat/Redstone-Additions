@@ -78,6 +78,10 @@ object EnderModule : GameplayModule {
 			// gives them one.
 			raw("scoreboard players add @a ${EnderIds.GRACE} 0")
 
+			// The vaults' once-a-second resync (see vaultSetup): 0 on one tick in twenty.
+			raw("scoreboard players add ${EnderIds.RESYNC} ${EnderIds.CD} 1")
+			raw("execute if score ${EnderIds.RESYNC} ${EnderIds.CD} matches 20.. run scoreboard players set ${EnderIds.RESYNC} ${EnderIds.CD} 0")
+
 			// Each block's tick opens with several @e scans over its own markers, so a world with
 			// none of them still paid for the scans. One existence check each is cheaper than the
 			// four or five selectors behind it.

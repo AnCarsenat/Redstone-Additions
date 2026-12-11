@@ -193,6 +193,8 @@ nearest diagonal one at 1.41. Placement (`ra_lib:placement/place`) summons every
 custom block's marker there, and older markers were centred by the 6.0.1
 migration. A block from another pack that calls `net/join` must centre its
 marker first (`execute align xyz positioned ~0.5 ~0.5 ~0.5 run tp @s ~ ~ ~`).
+Nothing re-centres markers every tick (the wires and item pipe ticks stopped in
+6.0.5, #246), so a marker left off-centre stays there.
 
 #### Multi-medium networks
 

@@ -15,6 +15,7 @@ import ra.core.Admin.outsidePlayerRange
 import ra.core.TextFormat
 import ra.core.Obj
 import ra.core.Ra
+import ra.core.Tag
 import ra.core.Storage
 import ra.core.callWith
 import ra.core.define
@@ -192,6 +193,7 @@ object Clipboard {
 		pack.define(apply) {
 			raw("data merge entity @s {data:{properties:{}}}")
 			raw("data modify entity @s data.properties merge from storage ra:temp clip.props")
+			tag(self()) { remove(Tag.CONFIGURED) }
 		}
 
 		// Take out of the copied settings what the holder may not set on this block, by its type's

@@ -35,7 +35,7 @@ grep -rn '"wrench/init_registry"\|"tools/wrench/init_registry"' src/main/kotlin
 | `core/item/` | `ItemSpec` (+ `fromSnbt`), `itemSpec { }`, the `Snbt` value classes (`SStr`, `SBool`, `SByte`, `SRaw`...), `loreLine`, `raData`, `flag`, `parseSnbt`; `CustomBlock.loreItem`, `entityDataSnbt` |
 | `core/block/CustomBlock.kt` | `CustomBlock`: one placeable block described once |
 | `core/block/BlockFunctions.kt` | `blockGive` |
-| `core/block/BlockBreak.kt` | `BreakTest`, `breakCheck`, `forEachMarker`, `blockTick`, `blockOnBreak`, `dropBlockItem`, `dropItem`, `killVanillaDrop`, `breakSound`, `breakCloud`, `STONE_BREAK_SOUND` |
+| `core/block/BlockBreak.kt` | `BreakTest`, `breakCheck`, `forEachMarker`, `blockTick` (two-pass, and the one-pass overload taking `process`), `blockOnBreak`, `dropBlockItem`, `dropItem`, `killVanillaDrop`, `breakSound`, `breakCloud`, `STONE_BREAK_SOUND` |
 | `core/block/Recipes.kt` | `RecipeResult`, `Unlock`, `shapedRecipe`, `recipeUnlock`, `blockRecipe` |
 | `core/block/Placement.kt` | `placementGuard`, `placeBlock`, `clearNewTag`, `finishPlacement`, `setOnNew`, `defaultProperty` |
 | `core/block/Redstone.kt` | `outputShell`, `readProperty` |

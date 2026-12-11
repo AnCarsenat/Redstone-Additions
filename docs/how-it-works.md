@@ -134,6 +134,9 @@ Common tags:
 - `ra.custom_block.<id>`: typed marker classification.
 - `ra.new`: one-tick setup marker.
 - `ra.broken`: break cleanup queue.
+- `ra.configured`: the block's state worked out from its properties (defaults, mode tags) is up
+  to date. The property-editing tools (Data Handler, Creative Data Handler, Clipboard, wrench)
+  remove it; a block that keeps such state works it out again on markers without it.
 
 This separation keeps user-edited values and transient machine state distinct.
 
@@ -298,7 +301,9 @@ Status overlay system:
 
 - Detects players wearing/holding goggles.
 - Throttles scans on timer (every 20 ticks — one second).
-- Clears old billboards each cycle.
+- Clears old billboards each cycle, whether or not anyone wears Goggles, so billboards left in a
+  chunk that unloaded are removed once it loads again. While nobody wears Goggles the cycle
+  stops after that: no marker tag clears, settings reads, scan or drawing.
 - Collects every marker in range of any goggles wearer **once**, then draws each
   one. Drawing per player duplicated billboards when two wearers stood near the
   same block, and cost a whole-world sweep per block type per player.

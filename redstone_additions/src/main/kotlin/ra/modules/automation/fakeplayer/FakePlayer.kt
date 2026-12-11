@@ -33,7 +33,6 @@ import ra.core.item.loreLine
 import ra.core.raw
 import ra.modules.automation.AutomationClock
 import ra.modules.automation.fakeplayer.FakePlayerRun.registerFakePlayerRun
-import ra.modules.automation.fakeplayer.FakePlayerRun.registerFakePlayerSweep
 import ra.core.block.WRENCH_READOUT
 
 /**
@@ -57,10 +56,11 @@ import ra.core.block.WRENCH_READOUT
  * spawning uses simplified biome lists and spawns single mobs, not vanilla's packs. Until it is,
  * [ENABLED] is false and the module never registers it: no recipe, no item in `give_all` or the
  * bundle, no advancement, no settings rows, nothing on the automation clock, and none of its
- * functions are written into the pack. The code is kept so it can come back by setting [ENABLED].
- * Only what a world that already has some needs stays on ([registerFakePlayerLeftovers]): a
- * broken block drops its item and loses its marker, and the mobs one spawned are let go by the
- * sweep on the automation clock.
+ * functions are written into the pack, not even its break check or mob sweep. The code is kept so
+ * it can come back by setting [ENABLED]. A Fake Player left in a world from an earlier 6.0.3 build
+ * is removed, with no item back, by the 6.0.4 -> 6.0.5 migration
+ * (`ra/migrations/Step6_0_4To6_0_5.kt`), which also lets its mobs go; it uses [MOB], [HELD] and
+ * [HOLD] from here.
  */
 object FakePlayer {
 	/** Off: see DISABLED above. Everything that registers or runs the Fake Player checks it. */
@@ -153,12 +153,6 @@ object FakePlayer {
 
 		registerBreak()
 		registerFakePlayerRun()
-	}
-
-	/** While disabled: the break check and the sweep, nothing else (see DISABLED above). */
-	fun Ra.registerFakePlayerLeftovers() {
-		registerBreak()
-		registerFakePlayerSweep()
 	}
 
 	private fun Ra.registerBreak() {

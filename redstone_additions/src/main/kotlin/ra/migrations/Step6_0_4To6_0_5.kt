@@ -5,7 +5,6 @@ import ra.core.Ns
 import ra.core.Obj
 import ra.core.block.breakCloud
 import ra.core.block.breakSound
-import ra.core.block.dropItem
 import ra.core.fn
 import ra.core.raw
 import ra.modules.automation.fakeplayer.FakePlayer
@@ -13,13 +12,18 @@ import ra.modules.automation.fakeplayer.FakePlayer
 /**
  * 6.0.4 -> 6.0.5.
  *
- * The world part is a list of actions, one per change: an action must not `return` (that would
- * end the whole step and skip the actions after it).
+ * The world part is a list of actions, one per change: add yours as one more call in `world { }`
+ * and a private function below (a second `world { }` fails the build). An action must not
+ * `return` (that would end the whole step and skip the actions after it); guard each line with
+ * `execute if/unless` instead.
  */
 internal val m6_0_4 = migration("6.0.4", "6.0.5") {
-	// The disabled Fake Player no longer has a break check or a mob sweep (#251): a leftover one
-	// is broken here, and the mobs Fake Players spawned are let go.
-	world { releaseFakePlayerMobs() }
+	world {
+		// The Fake Player's mob sweep is gone (#251): the loaded mobs it spawned are let go now.
+		releaseFakePlayerMobs()
+	}
+
+	// The disabled Fake Player no longer has a break check (#251): a leftover one is removed here.
 	entity("fake_player") { removeFakePlayer() }
 }
 
@@ -44,17 +48,16 @@ private fun Function.releaseFakePlayerMobs() {
 }
 
 /**
- * As a Fake Player marker, at it: what its break did. The mobs it held (within
- * [FakePlayer.HOLD] blocks, in chunks loaded only now) are released, the head goes, its item drops
- * as a broken one dropped it, with the break sound and cloud, and the marker goes. A marker whose
- * head is already gone (broken while the pack was off) still drops the item, as the old break
- * check did.
+ * As a Fake Player marker, at it. The mobs it held (within [FakePlayer.HOLD] blocks, in chunks
+ * loaded only now) are released, the head goes with the break sound and cloud, and the marker
+ * goes. No item comes back: it could not be placed any more (the block is disabled and has no
+ * placement), and the blocks 6.0.4 removed gave none either. A marker whose head is already gone
+ * (broken while the pack was off) only loses the marker.
  */
 private fun Function.removeFakePlayer() {
 	val body = fn(Ns.MIGRATIONS, "6.0.4-to-6.0.5/remove_fake_player") {
 		releaseMobs("tag=${FakePlayer.MOB},distance=..${FakePlayer.HOLD}")
 		raw("execute if block ~ ~ ~ minecraft:player_head run setblock ~ ~ ~ minecraft:air")
-		dropItem(FakePlayer.item)
 		breakSound()
 		breakCloud()
 		raw("kill @s")

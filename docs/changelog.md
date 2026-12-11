@@ -6,22 +6,22 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### Changed
 
-### Removed
+- **Less background work** (#251). The disabled Fake Player's per-tick block scan and its
+  once-a-second mob sweep no longer run.
 
-- **Leftover Fake Players** (#251). The Fake Player was only in early 6.0.3 test builds and is
-  disabled, but its break check still scanned for it every tick and its mob sweep ran every
-  second. Both are gone. A Fake Player still in a world is broken once on update, as breaking it
-  did (its item drops), and the mobs Fake Players spawned go back to despawning normally.
+### Removed
 
 ### For contributors
 
-- **Migration 6.0.4 -> 6.0.5** (#251, `ra/migrations/Step6_0_4To6_0_5.kt`). The world part
-  releases every loaded `ra.auto.fp_mob` mob (persistence off unless named, tags removed) and
-  resets `#fp.sweep`; the `fake_player` part releases the mobs within 48 blocks, sets the player
-  head to air, drops the item, plays the break sound and cloud and kills the marker. With
-  `FakePlayer.ENABLED` false nothing of the Fake Player is registered any more (no `tick`,
-  `on_break`, `sweep` or `release`); the sweep now lives in `registerFakePlayerRun`. The 6.0.3 ->
-  6.0.4 step no longer removes Note Sequencers or their storage: none was ever released.
+- **Fake Player leftovers removed** (#251, `ra/migrations/Step6_0_4To6_0_5.kt`). The Fake Player
+  was never in a release (disabled since 6.0.3, with no recipe, give or placement), so only dev
+  worlds can hold one. With `FakePlayer.ENABLED` false nothing of it is registered any more (no
+  `tick`, `on_break`, `sweep` or `release`); the sweep now lives in `registerFakePlayerRun`. The
+  6.0.4 -> 6.0.5 migration releases the loaded `ra.auto.fp_mob` mobs at the update (persistence
+  off unless named, tags removed; the rest are cleared by uninstall) and, as each leftover marker,
+  releases the mobs within 48 blocks, sets the player head to air with the break sound and cloud,
+  and kills the marker. No item is given back. The 6.0.3 -> 6.0.4 step no longer removes Note
+  Sequencers or their storage: none was ever released.
 
 ## [v6.0.4] - 2026-12-09 - Parrot in a Box, multiblock hints and bigger networks
 

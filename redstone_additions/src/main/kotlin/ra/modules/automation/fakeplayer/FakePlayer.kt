@@ -58,8 +58,9 @@ import ra.core.block.WRENCH_READOUT
  * bundle, no advancement, no settings rows, nothing on the automation clock, and none of its
  * functions are written into the pack, not even its break check or mob sweep. The code is kept so
  * it can come back by setting [ENABLED]. A Fake Player left in a world from an earlier 6.0.3 build
- * is broken by the 6.0.4 -> 6.0.5 migration (`ra/migrations/Step6_0_4To6_0_5.kt`), which also
- * lets its mobs go; it uses [item], [MOB], [HELD] and [HOLD] from here.
+ * is removed, with no item back, by the 6.0.4 -> 6.0.5 migration
+ * (`ra/migrations/Step6_0_4To6_0_5.kt`), which also lets its mobs go; it uses [MOB], [HELD] and
+ * [HOLD] from here.
  */
 object FakePlayer {
 	/** Off: see DISABLED above. Everything that registers or runs the Fake Player checks it. */

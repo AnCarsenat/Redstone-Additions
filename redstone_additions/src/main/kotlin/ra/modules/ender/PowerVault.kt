@@ -44,12 +44,12 @@ import ra.core.executeRun
 import ra.core.executeReturnRun
 import ra.core.block.placementGuard
 import ra.core.block.setOnNew
-import ra.core.block.defaultProperty
 import ra.core.block.finishPlacement
 import ra.core.block.blockTick
 import ra.core.block.BreakTest
 import ra.core.block.markerSel
 import ra.core.Tag
+import ra.core.block.newMarkerSel
 import ra.core.block.readProperty
 import ra.core.executeStoreRun
 
@@ -74,6 +74,7 @@ object PowerVault {
 	private val level = block.fn("level")
 	private val refund = block.fn("refund")
 	val cycleMode = block.fn("cycle_mode")
+	val setup = block.fn("setup")
 
 	private const val T = Obj.TEMP
 
@@ -105,11 +106,23 @@ object PowerVault {
 			setOnNew(block, "data.properties.transfer_rate", "80")
 
 			raw("tag ${block.markerSel("tag=${Tag.NEW}", "distance=..0.5")} add ${EnderIds.ELECTRIC_NODE}")
+			raw("execute as ${block.newMarkerSel()} run function ${setup.asId()}")
 
 			finishPlacement(block)
 		}
 
 		pack.cycleLinkSendReceive(block)
+		// Defaults, the electric-node tag a vault placed by an older build lacks, and the receive
+		// tag. As the vault marker, at placement and on any vault that is not configured (see
+		// vaultSetup), never every tick.
+		pack.define(setup) {
+			defaultOwnProperty("channel", "\"default\"")
+			defaultOwnProperty("mode", "\"link\"")
+			defaultOwnProperty("transfer_rate", "80")
+			tag(self()) { add(EnderIds.ELECTRIC_NODE) }
+			tagUnlessMode("send", EnderIds.RECV_POWER)
+			tag(self()) { add(Tag.CONFIGURED) }
+		}
 		pack.define(process) { process() }
 		pack.define(level) { level() }
 
@@ -136,14 +149,7 @@ object PowerVault {
 
 		val onBreak = pack.enderOnBreak(block, item)
 		pack.blockTick(block, onBreak, BreakTest.NotBlock(Blocks.PURPUR_PILLAR)) {
-			// Defaults, including the electric-node tag a vault placed by an older build lacks.
-			defaultProperty(block, "channel", "\"default\"")
-			defaultProperty(block, "mode", "\"link\"")
-			defaultProperty(block, "transfer_rate", "80")
-			raw("tag ${block.markerSel()} add ${EnderIds.ELECTRIC_NODE}")
-
-			raw("tag @e[type=marker,tag=${EnderIds.RECV_POWER}] remove ${EnderIds.RECV_POWER}")
-			tagUnlessMode(block, "send", EnderIds.RECV_POWER)
+			vaultSetup(block, setup)
 
 			raw("scoreboard players add ${block.markerSel()} ${EnderIds.CD} 1")
 			executeRun("as ${block.markerSel("scores={${EnderIds.CD}=5..}")} at @s", process)

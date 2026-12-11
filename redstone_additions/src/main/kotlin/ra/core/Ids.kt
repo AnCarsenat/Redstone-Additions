@@ -96,6 +96,14 @@ object Tag {
 	const val POWERED = "ra.powered"
 	const val DEBUG = "ra.debug"
 
+	/**
+	 * On a block marker whose state worked out from its properties (defaults, mode tags) is up
+	 * to date. A block that keeps such state sets it up only on markers without this tag, then adds
+	 * it. Anything that writes a block's properties (Data Handler, Creative Data Handler, Clipboard,
+	 * wrench) removes it, so the block sets itself up again on its next tick.
+	 */
+	const val CONFIGURED = "ra.configured"
+
 	fun customBlock(id: String) = "$CUSTOM_BLOCK.$id"
 	fun place(id: String) = "ra.place.$id"
 	fun multiblock(id: String) = "$MULTIBLOCK.$id"

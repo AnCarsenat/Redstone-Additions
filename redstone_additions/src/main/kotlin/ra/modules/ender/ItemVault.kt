@@ -17,6 +17,7 @@ import ra.core.Ns
 import ra.core.Obj
 import ra.core.Ra
 import ra.core.Storage
+import ra.core.Tag
 import ra.core.WrenchCycle
 import ra.core.block.CustomBlock
 import ra.core.block.gogglesHeader
@@ -32,7 +33,7 @@ import ra.core.executeRun
 import ra.core.executeReturnRun
 import ra.core.block.placementGuard
 import ra.core.block.setOnNew
-import ra.core.block.defaultProperty
+import ra.core.block.newMarkerSel
 import ra.core.block.finishPlacement
 import ra.core.block.blockTick
 import ra.core.block.BreakTest
@@ -64,6 +65,7 @@ object ItemVault {
 	val pushToPuller = block.fn("push_to_puller")
 	val where = block.fn("where")
 	val cycleMode = block.fn("cycle_mode")
+	val setup = block.fn("setup")
 
 	private const val T = Obj.TEMP
 
@@ -91,10 +93,12 @@ object ItemVault {
 			placeBlock(block)
 			setOnNew(block, "data.properties.channel", "\"default\"")
 			setOnNew(block, "data.properties.mode", "\"link\"")
+			raw("execute as ${block.newMarkerSel()} run function ${setup.asId()}")
 			finishPlacement(block)
 		}
 
 		pack.define(cycleMode) { cycleMode() }
+		pack.define(setup) { setup() }
 		pack.define(process) { process() }
 		registerMoves()
 
@@ -124,6 +128,7 @@ object ItemVault {
 		raw("execute if score #ender.mode $T matches 2 run ${wrenchSay(block.name, "receive", "aqua")}")
 		raw("execute unless score #ender.mode $T matches 1..2 run ${wrenchSay(block.name, "link (two-way)", "light_purple")}")
 		raw(WRENCH_CLICK)
+		raw("tag @s remove ${Tag.CONFIGURED}")
 	}
 
 	/**
@@ -170,22 +175,28 @@ object ItemVault {
 		function(Link.done)
 	}
 
-	/** The tick after break detection: defaults, the per-tick mode tags, the hopper-rate timer. */
-	private fun Function.tick() {
+	/**
+	 * Defaults and mode tags, worked out from the properties. As the vault marker. Runs at
+	 * placement and on any vault that is not [Tag.CONFIGURED] (see vaultSetup), never every tick.
+	 */
+	private fun Function.setup() {
 		// Defaults for vaults placed before a property existed.
-		defaultProperty(block, "channel", "\"default\"")
+		defaultOwnProperty("channel", "\"default\"")
 		// Migration: `shared` is gone. A vault still set to it becomes `link`, which is the closest
 		// of the three that remain -- two-way and demand driven.
-		raw("execute as ${block.markerSel()} if data entity @s data.properties{mode:\"shared\"} run data modify entity @s data.properties.mode set value \"link\"")
-		defaultProperty(block, "mode", "\"link\"")
+		raw("execute if data entity @s data.properties{mode:\"shared\"} run data modify entity @s data.properties.mode set value \"link\"")
+		defaultOwnProperty("mode", "\"link\"")
 
 		// The `ra.ender.occupied` and `ra.ender.share` bookkeeping went with `shared`: both existed
-		// only to work out which vault a player was standing at. Two whole-world sweeps a tick, gone.
-		raw("tag @e[type=marker,tag=${EnderIds.RECV_ITEM}] remove ${EnderIds.RECV_ITEM}")
-		raw("tag @e[type=marker,tag=${EnderIds.SEND_ITEM}] remove ${EnderIds.SEND_ITEM}")
+		// only to work out which vault a player was standing at.
+		tagUnlessMode("send", EnderIds.RECV_ITEM)
+		tagUnlessMode("receive", EnderIds.SEND_ITEM)
+		tag(self()) { add(Tag.CONFIGURED) }
+	}
 
-		tagUnlessMode(block, "send", EnderIds.RECV_ITEM)
-		tagUnlessMode(block, "receive", EnderIds.SEND_ITEM)
+	/** The tick after break detection: setup where needed, the hopper-rate timer. */
+	private fun Function.tick() {
+		vaultSetup(block, setup)
 
 		// Hopper rate: one stack every 4 ticks per sending vault.
 		raw("scoreboard players add ${block.markerSel()} ${EnderIds.CD} 1")

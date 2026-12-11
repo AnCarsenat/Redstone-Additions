@@ -11,6 +11,7 @@ import net.benwoodworth.knbt.NbtByte
 import ra.api.Goggles
 import ra.core.Obj
 import ra.core.Ra
+import ra.core.Tag
 import ra.core.Storage
 import ra.core.callWith
 import ra.core.define
@@ -93,6 +94,9 @@ object CreativeDataHandler {
 		pack.define(refresh) {
 			function(DataHandlerSelection.select)
 			raw(NO_TARGET)
+			// Every edit made from this menu ends here, and so does its [Refresh] button: the block
+			// works out its derived state again (Tag.CONFIGURED).
+			raw("tag $TARGET remove ${Tag.CONFIGURED}")
 			executeRun("as $TARGET", updateStorage)
 			raw("data modify storage ra:cdh m set value {}")
 			raw("execute store result storage ra:cdh m.mid int 1 run scoreboard players get @s ${DataHandlerSelection.SEL}")

@@ -296,11 +296,12 @@ with fifteen empty entries.
 
 | Name | Meaning |
 | ---- | ------- |
-| `ra.ender.cd` | Per-vault work timer |
+| `ra.ender.cd` | Per-vault work timer. Its fake player `#ender.resync` counts 0 to 19: at 0 every vault is set up again |
 | `ra.ender.tp_cd` | Ticks before an anchor may fire again |
 | `ra.ender.grace` | Ticks before a player may be teleported again |
-| `ra.ender.recv_item` / `recv_fluid` / `recv_power` | Recomputed each tick: this vault can accept |
-| `ra.ender.send_item` | Recomputed each tick: this vault can be pulled from |
+| `ra.ender.recv_item` / `recv_fluid` / `recv_power` | Set by the vault's `setup` from its mode: this vault can accept |
+| `ra.ender.send_item` | Set by the vault's `setup` from its mode: this vault can be pulled from |
+| `ra.configured` | The vault's defaults and mode tags are up to date. `setup` runs at placement and on any vault without it; the Data Handler, Creative Data Handler, Clipboard and wrench remove it when they write properties, and the once-a-second resync removes it from every vault |
 | `ra.ender.self` | Held for one cycle so a vault or anchor never links to itself |
 | `ra.ender.pull_target` | The vault a refill is being fetched for, for one command |
 | `ra.ender.tell` | Players told that an anchor's name was changed, for one command |

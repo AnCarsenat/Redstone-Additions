@@ -139,6 +139,7 @@ internal fun DataPack.registerUninstallConfirm() {
 		untagMarkers("ra.wires.liquid_node")
 		untagMarkers("ra.wires.gas_node")
 		untagMarkers("ra.wires.electric_node")
+		untagMarkers(Tag.CONFIGURED)
 		untagMarkers("ra.wires.legacy_gas_pipe")
 		tag(allPlayers()) { remove("ra.settings_admin") }
 		tag(allPlayers()) { remove("ra.admin") }

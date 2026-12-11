@@ -8,6 +8,7 @@ import ra.api.RaLib
 import ra.api.Tools
 import ra.core.Obj
 import ra.core.Ra
+import ra.core.Tag
 import ra.core.callWith
 import ra.core.define
 import ra.core.executeReturnRun
@@ -81,6 +82,8 @@ object DataHandlerActions {
 			raw("$NO_TARGET run scoreboard players set @s ra.dh.action 0")
 			raw("$NO_TARGET run scoreboard players enable @s ra.dh.action")
 			raw("$NO_TARGET run return 0")
+			// Whatever this action writes, the block works out its derived state again (Tag.CONFIGURED).
+			raw("tag $TARGET remove ${Tag.CONFIGURED}")
 
 			// What this player's block holds now. storage ra:dh is shared scratch, and the last
 			// player to refresh would otherwise decide what every other player's buttons read.
@@ -151,6 +154,7 @@ object DataHandlerActions {
 			// The block as it is now: the write below checks against it, not against what it held
 			// when the question was asked.
 			executeRun("as $TARGET", updateStorage)
+			raw("tag $TARGET remove ${Tag.CONFIGURED}")
 			scoreboard.players.set(literal("#dh.ok"), Obj.TEMP, 0)
 			executeRun("store result score #dh.ok ${Obj.TEMP}", genericApply)
 			raw("""execute if score #dh.ok ${Obj.TEMP} matches 1 run tellraw @s [$PREFIX,{text:"Property updated.",color:"green"}]""")

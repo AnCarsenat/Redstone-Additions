@@ -4,9 +4,21 @@
 
 ### Changed
 
+- **Ender vaults no longer redo their setup every tick** (#248). Defaults, the old `shared` mode
+  read as `link`, and the send and receive tags are now worked out once per vault: at placement,
+  after a Data Handler, Creative Data Handler, Clipboard or wrench edit, and once a second as a
+  catch-all. A vault's tick went from 10 world scans to 4 for the Item Vault, from 9 to 5 for the
+  Fluid Vault and from 9 to 4 for the Power Vault (plus one scan per type once a second). Vaults
+  behave as before; a mode changed by a hand-typed `/data` command takes effect within a second.
+
 ### Removed
 
 ### For contributors
+
+- New core tag `ra.configured` (`Tag.CONFIGURED`, #248): on a block marker whose state worked out
+  from its properties is up to date. The Data Handler, Creative Data Handler, Clipboard paste and
+  the ender vaults' wrench cycle remove it after writing properties; the uninstall removes it too.
+  The ender vaults' `setup` functions run only on markers without it.
 
 ## [v6.0.4] - 2026-12-09 - Parrot in a Box, multiblock hints and bigger networks
 

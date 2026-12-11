@@ -23,7 +23,6 @@ import ra.core.block.blockTick
 import ra.core.block.dataLine
 import ra.core.block.dropItem
 import ra.core.block.finishPlacement
-import ra.core.block.forEachMarker
 import ra.core.block.gogglesHeader
 import ra.core.block.newMarkerSel
 import ra.core.block.placeBlock
@@ -179,10 +178,9 @@ object GaugeBar : DisplayBlock {
 		}
 
 		val onBreak = pack.blockOnBreak(block, drop = { dropItem(item) }, sound = STONE_BREAK_SOUND, cloud = true, cleanup = { killDisplays(TAG) })
-		pack.blockTick(block, onBreak, BreakTest.NotBlock(Blocks.POLISHED_BLACKSTONE)) {
-			startIfIdle(block)
-			forEachMarker(block, process)
-		}
+		// One pass over the markers (#247); the poll clock starts after it, so a gauge broken
+		// this tick no longer counts.
+		pack.blockTick(block, onBreak, BreakTest.NotBlock(Blocks.POLISHED_BLACKSTONE), process) { startIfIdle(block) }
 	}
 
 	/** Every tick, as the marker at its block: read the level; redraw only when it changed. */

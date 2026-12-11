@@ -4,9 +4,19 @@
 
 ### Changed
 
+- **One entity scan per tick instead of two** (#247) for the Item Mover, Spitter, Trash Can, Text
+  Screen and Gauge Bar: the break check and the per-block work now share one pass over the
+  block's markers. The gates, Entity Detector, wireless blocks and Magic Crate keep two passes, because
+  what they do depends on a broken neighbour of the same kind being gone first.
+
 ### Removed
 
 ### For contributors
+
+- `blockTick(block, onBreak, test, process, skipNew) { after }` (#247): the one-pass per-type tick,
+  `execute as <markers> at @s run function <ns:blocks/<dir>/tick_marker>`, where `tick_marker`
+  runs `on_break` and returns when the block is gone and `process` otherwise. Only for blocks
+  whose `process` cannot see a same-type neighbour's break (see docs/custom-blocks.md).
 
 ## [v6.0.4] - 2026-12-09 - Parrot in a Box, multiblock hints and bigger networks
 

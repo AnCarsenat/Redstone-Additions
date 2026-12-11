@@ -8,6 +8,9 @@
   item pipe tick teleported every one of their markers onto its block centre each tick. Placement
   already puts the marker there, nothing moves a marker, and the 6.0.1 migration straightened old
   ones, so the teleports did nothing but cost time. No change in game.
+- **Goggles redraw idles when nobody wears Goggles** (#250). The once-a-second redraw still sweeps
+  away old billboards each time, but while no player wears or holds Goggles it skips the rest: no
+  marker tag clears, settings reads, scan or drawing.
 
 ### Removed
 

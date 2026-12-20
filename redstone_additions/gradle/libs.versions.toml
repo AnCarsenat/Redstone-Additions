@@ -1,11 +1,10 @@
 # Documentation on libs.versions.toml: https://docs.gradle.org/current/userguide/platforms.html#sub::toml-dependencies-format
 
 [versions]
-# The library is on Kore's SNAPSHOT (Kore master, with the fixes this pack used to work around).
-# The Gradle plugin has no matching snapshot and stays on the release. Move both back to one
-# version when Kore 2.28.x is released.
-kore = "2.28.0-26.3-SNAPSHOT"
-kore-plugin = "2.28.0-26.3"
+# Kore targets 26.3 (no 26.4 build yet); the pack declares 26.4 support itself, see
+# `pack { }` in RedstoneAdditions.kt.
+kore = "2.29.0-26.3"
+kore-plugin = "2.29.0-26.3"
 kotlin = "2.4.20"
 
 [libraries]

@@ -41,8 +41,8 @@ fun main() {
 | `build(output)` | Creates the `DataPack`: output path, icon, JSON style, `pack.mcmeta`, then runs the parts, the deferred actions and the validator |
 
 `build` sets `prettyPrint = true` with two-space indents, so generated JSON is readable and
-diffs cleanly. `pack.mcmeta` leaves `min_format` / `max_format` at Kore's default, the format of
-the Minecraft version Kore targets (121 for 26.3); the description is the beet one, with the
+diffs cleanly. `pack.mcmeta` sets `min_format` 121 (26.3, the version Kore targets) and `max_format`
+129 (26.4 and 26.4.1); the description is the beet one, with the
 version filled in from `VERSION`.
 
 ## Parts

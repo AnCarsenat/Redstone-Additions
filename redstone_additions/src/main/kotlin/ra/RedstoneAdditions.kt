@@ -2,6 +2,7 @@ package ra
 
 import ra.modules.signal.SignalModule
 
+import io.github.ayfri.kore.pack.packFormat
 import io.github.ayfri.kore.DataPack
 import io.github.ayfri.kore.arguments.chatcomponents.textComponent
 import io.github.ayfri.kore.arguments.colors.Color
@@ -133,8 +134,11 @@ object RedstoneAdditions {
 		}
 
 		pack {
-			// min/max format default to the version Kore targets (26.3); the pack supports
-			// exactly that version, so they are not set here.
+			// 121 = 26.3 (what Kore targets), 129 = 26.4 and 26.4.1. Nothing 26.4 changed reaches
+			// this pack (it removed or renamed no command, component, tag, particle or sound the
+			// pack uses), so one build serves both. Kore validates against 26.3 only.
+			minFormat = packFormat(121)
+			maxFormat = packFormat(129)
 			description = textComponent("⚡ ", Color.RED) { bold = true } +
 				textComponent("Redstone Additions", Color.GOLD) { bold = true } +
 				textComponent(" v$VERSION\n", Color.YELLOW) +

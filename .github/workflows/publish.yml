@@ -11,10 +11,10 @@ name: Publish to Modrinth
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  # Every Minecraft version the pack supports, as Modrinth names them. The Kore build
-  # targets exactly the version Kore targets (gradle/libs.versions.toml: kore = "x-26.3"),
-  # and pack.mcmeta declares only that format.
-  GAME_VERSIONS: "26.3"
+  # Every Minecraft version the pack supports, as Modrinth names them: the latest release only,
+  # matching min_format = max_format in pack.mcmeta (RedstoneAdditions.kt), which may be ahead
+  # of the version Kore targets.
+  GAME_VERSIONS: "26.4 26.4.1"
 
 on:
   push:

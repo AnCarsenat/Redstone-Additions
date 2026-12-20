@@ -100,8 +100,8 @@ The workflow, step by step:
 | Publish | `modrinth_publish.py`: checks `gradle.properties` and the built `pack.mcmeta` again, takes the `## [vX.Y.Z]` section of `redstone_additions/CHANGELOG.md` as release notes, zips `build/kore/redstone_additions/`, builds the jar, uploads both | the description lacks `vX.Y.Z`; the changelog has no `## [vX.Y.Z]` heading; `MODRINTH_TOKEN` is unset |
 | Upload packages | keeps both files as a workflow artifact | |
 
-`GAME_VERSIONS` in the workflow is `"26.3"`. When Kore moves to a new Minecraft version
-(`gradle/libs.versions.toml`), update it there too.
+`GAME_VERSIONS` in the workflow is `"26.4 26.4.1"`: the latest release only, matching the
+`min_format` / `max_format` set in `RedstoneAdditions.kt`. Update both on each Minecraft release.
 
 A version number already on Modrinth is skipped, so re-running a half-failed workflow is safe.
 

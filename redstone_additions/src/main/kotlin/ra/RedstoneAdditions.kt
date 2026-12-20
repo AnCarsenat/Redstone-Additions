@@ -2,6 +2,7 @@ package ra
 
 import ra.modules.signal.SignalModule
 
+import io.github.ayfri.kore.pack.packFormat
 import io.github.ayfri.kore.DataPack
 import io.github.ayfri.kore.arguments.chatcomponents.textComponent
 import io.github.ayfri.kore.arguments.colors.Color
@@ -11,6 +12,7 @@ import io.github.ayfri.kore.iconPath
 import io.github.ayfri.kore.path
 import io.github.ayfri.kore.pack.pack
 import io.github.ayfri.kore.validation.Severity
+import io.github.ayfri.kore.validation.checks.TargetVersionCheck
 import io.github.ayfri.kore.validation.checks.UndeclaredSymbolCheck
 import io.github.ayfri.kore.validation.checks.UndefinedReferenceCheck
 import io.github.ayfri.kore.validation.checks.UnknownCommandCheck
@@ -129,12 +131,17 @@ object RedstoneAdditions {
 				this[UndeclaredSymbolCheck] = Severity.ERROR
 				this[UnknownCommandCheck] = Severity.ERROR
 				this[UnknownVanillaIdCheck] = Severity.ERROR
+				// Kore targets 26.3 (format 121); the pack declares 26.4 (129) on purpose, see `pack { }`.
+				this[TargetVersionCheck] = Severity.OFF
 			}
 		}
 
 		pack {
-			// min/max format default to the version Kore targets (26.3); the pack supports
-			// exactly that version, so they are not set here.
+			// The pack supports the latest release only: 26.4 and 26.4.1 (format 129). Kore still
+			// targets 26.3 (format 121), so the formats are set here rather than left at its
+			// default, and Kore's command check runs against the 26.3 tree.
+			minFormat = packFormat(129)
+			maxFormat = packFormat(129)
 			description = textComponent("⚡ ", Color.RED) { bold = true } +
 				textComponent("Redstone Additions", Color.GOLD) { bold = true } +
 				textComponent(" v$VERSION\n", Color.YELLOW) +

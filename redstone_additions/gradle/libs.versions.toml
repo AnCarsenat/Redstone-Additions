@@ -1,7 +1,7 @@
 # Documentation on libs.versions.toml: https://docs.gradle.org/current/userguide/platforms.html#sub::toml-dependencies-format
 
 [versions]
-# Kore targets 26.3 (no 26.4 build yet); the pack declares 26.4 support itself, see
+# Kore targets 26.3 (no 26.4 build yet); the pack declares 26.4 itself, see
 # `pack { }` in RedstoneAdditions.kt.
 kore = "2.29.0-26.3"
 kore-plugin = "2.29.0-26.3"

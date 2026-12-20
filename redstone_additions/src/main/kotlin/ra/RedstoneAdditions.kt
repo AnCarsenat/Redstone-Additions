@@ -12,6 +12,7 @@ import io.github.ayfri.kore.iconPath
 import io.github.ayfri.kore.path
 import io.github.ayfri.kore.pack.pack
 import io.github.ayfri.kore.validation.Severity
+import io.github.ayfri.kore.validation.checks.TargetVersionCheck
 import io.github.ayfri.kore.validation.checks.UndeclaredSymbolCheck
 import io.github.ayfri.kore.validation.checks.UndefinedReferenceCheck
 import io.github.ayfri.kore.validation.checks.UnknownCommandCheck
@@ -130,14 +131,16 @@ object RedstoneAdditions {
 				this[UndeclaredSymbolCheck] = Severity.ERROR
 				this[UnknownCommandCheck] = Severity.ERROR
 				this[UnknownVanillaIdCheck] = Severity.ERROR
+				// Kore targets 26.3 (format 121); the pack declares 26.4 (129) on purpose, see `pack { }`.
+				this[TargetVersionCheck] = Severity.OFF
 			}
 		}
 
 		pack {
-			// 121 = 26.3 (what Kore targets), 129 = 26.4 and 26.4.1. Nothing 26.4 changed reaches
-			// this pack (it removed or renamed no command, component, tag, particle or sound the
-			// pack uses), so one build serves both. Kore validates against 26.3 only.
-			minFormat = packFormat(121)
+			// The pack supports the latest release only: 26.4 and 26.4.1 (format 129). Kore still
+			// targets 26.3 (format 121), so the formats are set here rather than left at its
+			// default, and Kore's command check runs against the 26.3 tree.
+			minFormat = packFormat(129)
 			maxFormat = packFormat(129)
 			description = textComponent("⚡ ", Color.RED) { bold = true } +
 				textComponent("Redstone Additions", Color.GOLD) { bold = true } +

@@ -12,6 +12,7 @@ import io.github.ayfri.kore.iconPath
 import io.github.ayfri.kore.path
 import io.github.ayfri.kore.pack.pack
 import io.github.ayfri.kore.validation.Severity
+import io.github.ayfri.kore.validation.checks.CommandSyntaxCheck
 import io.github.ayfri.kore.validation.checks.TargetVersionCheck
 import io.github.ayfri.kore.validation.checks.UndeclaredSymbolCheck
 import io.github.ayfri.kore.validation.checks.UndefinedReferenceCheck
@@ -133,6 +134,8 @@ object RedstoneAdditions {
 				this[UnknownVanillaIdCheck] = Severity.ERROR
 				// Kore targets 26.3 (format 121); the pack declares 26.4 (129) on purpose, see `pack { }`.
 				this[TargetVersionCheck] = Severity.OFF
+				// Skipped by Kore for a pack that leaves 26.3 out; Main.kt runs it on the written pack.
+				this[CommandSyntaxCheck] = Severity.OFF
 			}
 		}
 

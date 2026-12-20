@@ -2,7 +2,7 @@
 
 This page mirrors key datapack milestones from the main project changelog.
 
-## [v6.1.0] - Unreleased
+## [v6.1.0] - 2026-12-20 - Minecraft 26.4, vanilla Block Placer
 
 ### Changed
 
@@ -28,6 +28,9 @@ This page mirrors key datapack milestones from the main project changelog.
 - Kore 2.29.0-26.3 (library and plugin). Kore has no 26.4 build yet: the pack sets
   `min_format` = `max_format` = 129 itself and turns Kore's `target-version` rule off; 26.4-only
   files are written with `rawResource`.
+- Kore skips its command-syntax check for a pack that leaves out the version it targets, so
+  `Main.kt` runs it again on the written pack with `pack.mcmeta` set to Kore's format: a command
+  Minecraft cannot parse still fails the build.
 
 ## [v6.0.5] - 2026-12-11 - Performance pass
 

@@ -2,6 +2,14 @@
 
 This page mirrors key datapack milestones from the main project changelog.
 
+## [v6.1.0] - Unreleased
+
+### Changed
+
+### Removed
+
+### For contributors
+
 ## [v6.0.5] - 2026-12-11 - Performance pass
 
 ### Changed

@@ -33,8 +33,8 @@ Operators: `/function ra_interactive:items/give_all`.
 
 | Block | Needs redstone? | Does |
 | --- | --- | --- |
-| Block Breaker | while powered | Breaks the block in front of it, once a second; the block drops as an item |
-| Block Placer | while powered | Places a block from its inventory into the empty space in front, once a second |
+| Block Breaker | on each pulse | Breaks the block in front of it; the block drops as an item |
+| Block Placer | on each pulse | Places a block from its inventory in front, the way a player would |
 | Item Pipe | no | Carries items forward from container to container, and can sort them |
 | Item Mover | no | Moves items from the container behind it to the container in front |
 | Spitter | no | Throws its items out of its face as dropped items |
@@ -50,14 +50,19 @@ Operators: `/function ra_interactive:items/give_all`.
 
 ## Block Breaker and Block Placer
 
-- Face them at the spot to work on and power them (a lever keeps them running, a clock works too).
-- Each acts at most once per `cooldown` ticks: 20 (once a second) by default, 10–1200 with the
-  [Data Handler](tools.md); faster than 10 is a server admin's (players with server-settings
-  access).
+- Face them at the spot to work on and give them a redstone pulse: each pulse breaks or places
+  one block, like a dispenser fires once per pulse. Holding the power does nothing more; use a
+  clock for a steady rate.
 - The Block Breaker cannot break unbreakable blocks such as bedrock.
-- The Block Placer places the first stack in its inventory, and only into air (cave air
-  counts too). If that stack is not a block (a diamond, say), it waits and uses none of it: take
-  it out to let the placer carry on.
+- The Block Placer is a dispenser that places its blocks instead of dropping them, picking a
+  stack the way a dispenser does. The block is placed as a player would place it: facing out of
+  the placer (stairs, logs, pistons, observers), with its data (a shulker box keeps its contents,
+  a banner its pattern, a head its skin) and its own sound. An item that is not a block stays in
+  the placer.
+- Stacks inside a Block Placer carry a "place as a block" mark (the `dispense_behavior`
+  component). It comes off when the stack reaches a player's inventory or the placer is broken.
+  A stack a hopper, Item Pipe or Item Mover pulls out of a placer keeps it until a player picks it up: until then it only
+  stacks with marked stacks, and an ordinary dispenser places it.
 
 ## Item Pipe
 
@@ -201,8 +206,9 @@ then change the row. The [Goggles](tools.md) show the current values.
 
 ## Advanced
 
-- **Physical blocks.** The Block Breaker and Block Placer are real dispensers and react to
-  `dispenser[triggered=true]`. The Big Torch is an end rod (the light source) wearing an
+- **Physical blocks.** The Block Breaker and Block Placer are real dispensers. The Breaker acts
+  on the rising edge of `dispenser[triggered=true]`; the Placer is fired by the game itself, its
+  stacks carrying `minecraft:dispense_behavior` `[{type:"minecraft:place_block"}]`. The Big Torch is an end rod (the light source) wearing an
   enlarged torch display; the Magic Crate and the Trash Can are plain barrels.
 - **Big Torch.** Sweeps every 10 ticks. It remembers every hostile mob in a band reaching 16
   blocks past the radius; a mob inside the radius that it never saw there is removed. Mobs are

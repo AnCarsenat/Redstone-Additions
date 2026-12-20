@@ -5,7 +5,7 @@
 <h1 align="center">Redstone Additions</h1>
 
 <p align="center">
-  <strong>96 custom blocks. 9 tools. 115 recipes. 2 jetpacks and 3 upgrade kits. Vanilla datapack for Minecraft 26.3.</strong>
+  <strong>96 custom blocks. 9 tools. 115 recipes. 2 jetpacks and 3 upgrade kits. Vanilla datapack for Minecraft 26.4.</strong>
 </p>
 
 <p align="center">
@@ -14,8 +14,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Minecraft-26.3-2EA44F" alt="Minecraft 26.3">
-  <img src="https://img.shields.io/badge/Version-v6.0.5-blue" alt="Version v6.0.5">
+  <img src="https://img.shields.io/badge/Minecraft-26.4-2EA44F" alt="Minecraft 26.4">
+  <img src="https://img.shields.io/badge/Version-v6.1.0-blue" alt="Version v6.1.0">
   <img src="https://img.shields.io/badge/Blocks-96-red" alt="96 blocks">
   <img src="https://img.shields.io/badge/Tools-9-lightgrey" alt="9 tools">
   <img src="https://img.shields.io/badge/Recipes-115-8A2BE2" alt="115 recipes">
@@ -42,13 +42,14 @@ There is also client side settings.
 
 ## Version Compatibility
 
-**Supported: Minecraft 26.3** (data pack format 121).
+**Supported: Minecraft 26.4 and 26.4.1** (data pack format 129). Redstone Additions follows the
+latest Minecraft release only.
 
 The pack is generated from Kotlin by [Kore](https://kore.ayfri.com), which writes every file in
-the exact shape 26.3 reads. `pack.mcmeta` declares format 121 only, so other versions refuse the
-pack rather than loading it half-broken.
+the exact shape the game reads. `pack.mcmeta` declares format 129 only, so other versions refuse
+the pack rather than loading it half-broken.
 
-On 1.21.9 – 26.2, use **v5.1.17**, the last release of the old build: it covers 1.21.9 – 26.3
+On 26.3, use **v6.0.5**. On 1.21.9 – 26.2, use **v5.1.17**, the last release of the old build: it covers 1.21.9 – 26.3
 through overlays that the single-version build no longer needs.
 
 I recommend using [Bundles Beyond](https://modrinth.com/mod/bundles-beyond) for better bundle previews.

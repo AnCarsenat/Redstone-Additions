@@ -19,6 +19,7 @@ import ra.core.define
 import ra.core.raw
 import ra.hub.tick
 import ra.modules.chunkloader.ChunkLoader
+import ra.modules.interactive.BlockPlacer
 import ra.modules.displays.DisplayPoll
 import ra.modules.security.keypad.KeypadUse
 import ra.modules.sensors.SensorPoll
@@ -87,6 +88,10 @@ internal fun DataPack.registerUninstallConfirm() {
 		// exactly the set that forceloaded (see ChunkLoader.kt), so a chunk an operator forceloaded
 		// by hand next to an unpowered loader is left alone.
 		raw("execute as @e[type=minecraft:marker,tag=${ChunkLoader.block.tag},tag=ra.was_powered] at @s run forceload remove ~ ~")
+
+		// Block Placer contents lose the place_block behavior the placer gave them; the dispensers
+		// stay, as ordinary dispensers.
+		raw("execute as @e[type=minecraft:marker,tag=${BlockPlacer.block.tag}] at @s run function ${BlockPlacer.stripContents.asId()}")
 
 		// Markers, goggles billboards (text and item lines), the Clock and UNI Gate's floating
 		// items, skins, pipe and wire displays.

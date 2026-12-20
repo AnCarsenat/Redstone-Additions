@@ -2,8 +2,8 @@
 
 <img src="images/icon.png" alt="Redstone Additions" width="128">
 
-**Version:** v6.0.5  
-**Minecraft:** 26.3  
+**Version:** v6.1.0  
+**Minecraft:** 26.4 / 26.4.1  
 **Author:** [AnCarsenat](https://github.com/AnCarsenat)
 
 ---
@@ -14,9 +14,10 @@ multiblock machines, jetpacks and more.
 
 ## Version Compatibility
 
-**Supported: Minecraft 26.3.** The pack will not load on other versions.
+**Supported: Minecraft 26.4 and 26.4.1.** Redstone Additions follows the latest Minecraft release
+only; the pack will not load on other versions.
 
-On Minecraft 1.21.9 – 26.2, use **v5.1.17** from [Modrinth](https://modrinth.com/datapack/redstone-additions).
+On Minecraft 26.3, use **v6.0.5**. On 1.21.9 – 26.2, use **v5.1.17** from [Modrinth](https://modrinth.com/datapack/redstone-additions).
 
 ## Quick Start
 

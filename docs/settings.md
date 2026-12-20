@@ -92,7 +92,7 @@ Every setting is also a command, so you can tab-complete your way through them:
 | every module | which of its blocks may be placed |
 
 A few block settings are kept for players with server-settings access, whatever the pages say:
-the Block Breaker, Block Placer, generator and Magic Crate cooldowns and the Fluid Drain rate.
+the generator and Magic Crate cooldowns and the Fluid Drain rate.
 A Message Block's **text** is no longer one of them (since v6.0.3): it is shown exactly as typed,
 so any player may change it. Its selector follows *Players may edit entity selectors and tags*.
 

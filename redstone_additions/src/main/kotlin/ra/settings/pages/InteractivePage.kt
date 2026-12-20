@@ -12,8 +12,6 @@ val InteractivePage = Page(
 		// Ranges go to the admin ceiling: only an admin reaches these rows (ra.core.Admin).
 		PropRow("magic_crate", "radius", "Magic Crate radius", default = 8, min = 5, max = MagicCrate.ADMIN_MAX_RADIUS, step = 1),
 		PropRow("magic_crate", "cooldown", "Magic Crate interval", default = 20, min = 1, max = 1200, step = 5),
-		PropRow("block_breaker", "cooldown", "Block Breaker interval", default = 20, min = 1, max = 1200, step = 5),
-		PropRow("block_placer", "cooldown", "Block Placer interval", default = 20, min = 1, max = 1200, step = 5),
 		PropRow("message_block", "range", "Message Block range", default = 16, min = 1, max = MessageBlock.ADMIN_MAX_RANGE, step = 4),
 		PropRow("elevator", "range", "Elevator range", default = Elevator.DEFAULT_RANGE, min = 2, max = Elevator.ADMIN_MAX_RANGE, step = 4),
 		PropRow("fan", "range", "Fan range", default = Fan.DEFAULT_RANGE, min = 1, max = Fan.ADMIN_MAX_RANGE, step = 1),

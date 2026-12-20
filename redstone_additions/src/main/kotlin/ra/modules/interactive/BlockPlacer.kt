@@ -1,56 +1,79 @@
 package ra.modules.interactive
 
-import io.github.ayfri.kore.arguments.types.literals.self
-import io.github.ayfri.kore.commands.scoreboard.scoreboard
-import io.github.ayfri.kore.functions.Function
 import io.github.ayfri.kore.generated.Blocks
+import io.github.ayfri.kore.features.rawResource
+import io.github.ayfri.kore.functions.Function
 import io.github.ayfri.kore.generated.Items
 import ra.core.Ns
-import ra.core.Obj
 import ra.core.Ra
 import ra.core.block.CustomBlock
 import ra.core.block.gogglesHeader
 import ra.core.block.placeBlock
-import ra.core.block.readProperty
-import ra.core.block.setOnNew
-import ra.core.executeStoreRun
-import io.github.ayfri.kore.commands.returnValue
 import ra.core.define
 import ra.core.raw
 import ra.core.item.loreItem
-import ra.core.block.breakCheck
 import ra.core.block.finishPlacement
 import ra.core.blockRegisterMessage
-import ra.core.executeRun
 import ra.core.block.placementGuard
 import ra.core.block.dropItem
 import ra.core.block.blockOnBreak
+import ra.core.block.blockTick
+import ra.core.block.BreakTest
 import ra.core.block.STONE_BREAK_SOUND
 import ra.core.block.Unlock
 import ra.core.block.recipeResult
 import ra.core.block.shapedRecipe
-import ra.core.block.markerSel
-import ra.core.block.soundListenersSel
-import ra.core.block.particleViewersSel
 import io.github.ayfri.kore.features.recipes.types.pattern
 import io.github.ayfri.kore.features.recipes.types.key
 
-/** Block Placer: a dispenser that places its first stack as a block in front, once per `cooldown` ticks (20) while powered. */
+/**
+ * Block Placer: a dispenser that places the blocks it holds, the vanilla way, once per redstone
+ * pulse.
+ *
+ * HOW. Since 26.4 an item can carry `minecraft:dispense_behavior`, which a dispenser uses instead
+ * of the item's default. The placer's tick gives every stack inside it [BEHAVIOR], a lone
+ * `place_block`, and the dispenser itself does the rest when it fires: the block takes its state
+ * from the dispenser's facing (stairs, logs, pistons...), keeps its data (a shulker box keeps its
+ * contents, a banner its pattern, a head its skin), plays its own sound, and one item is used. An
+ * item that is no block fails `place_block` and stays where it is.
+ *
+ * Up to 6.0.5 the placer ran `setblock <id>` itself every `cooldown` ticks while powered: default
+ * states only, and every component lost, so a full shulker box was placed empty.
+ *
+ * THE TAG LEAVES WITH THE ITEM, so it is taken off again wherever the pack can see it go:
+ * - a player's inventory ([STRIP_ADVANCEMENT], `inventory_changed`), whichever way it got there;
+ * - the contents the dispenser drops when the placer breaks ([onBreak]);
+ * - every placer's contents on uninstall ([stripContents], from ra:uninstall/confirm).
+ * A hopper, Item Pipe or Item Mover pulling from a placer is the way out the pack does not see: the stack keeps the tag
+ * (it stacks only with tagged stacks, and an ordinary dispenser places it) until a player picks it
+ * up.
+ */
 object BlockPlacer {
 	val block = CustomBlock(Ns.INTERACTIVE, "block_placer", "Block Placer", model = "minecraft:dispenser", dirType = 2)
 	val item = block.loreItem {}
 	val registerBlock = block.fn("register_block")
-	private val fire = block.fn("fire")
-	private val placeBlockFn = block.fn("place_block")
-	private const val DEFAULT_COOLDOWN = 20
+	private val tagContents = block.fn("tag_contents")
+	/** As any entity, at a placer: takes the tag off every stack in it. */
+	val stripContents = block.fn("strip_contents")
+	private val stripPlayer = block.fn("strip_player")
+
+	/** The `minecraft:dispense_behavior` every stack in a placer carries, as SNBT. */
+	private const val BEHAVIOR = """[{type:"minecraft:place_block"}]"""
+	private const val BEHAVIOR_JSON = """[{"type": "minecraft:place_block"}]"""
+	/** An item predicate matching a stack that carries [BEHAVIOR]. */
+	private const val TAGGED = "*[minecraft:dispense_behavior=$BEHAVIOR]"
+	private const val UNTAGGED = "*[!minecraft:dispense_behavior]"
+
+	private val TAG_MODIFIER = "${Ns.INTERACTIVE.id}:block_placer/tag"
+	private val STRIP_MODIFIER = "${Ns.INTERACTIVE.id}:block_placer/strip"
+	private const val STRIP_ADVANCEMENT_PATH = "block_placer/strip"
+	private val STRIP_ADVANCEMENT = "${Ns.INTERACTIVE.id}:$STRIP_ADVANCEMENT_PATH"
+
+	/** The slots of a player a placed-from stack can land in. */
+	private val PLAYER_SLOTS = (0..35).map { "container.$it" } + listOf("weapon.offhand", "armor.head")
 
 	fun Ra.registerBlockPlacer() {
 		block(block)
-		// Ticks between two placements; players down to 10, admins down to 1, like the Block Breaker's.
-		properties(block) {
-			// Players down to 10 ticks (two blocks a second); faster is an admin's.
-			number("cooldown", min = 10, max = 1200, adminMin = 1, goggles = false, default = DEFAULT_COOLDOWN)
-		}
 		pack.blockRegisterMessage(block)
 		pack.specGive(block, item)
 		pack.shapedRecipe(block.ns, block.id, item.recipeResult(), Unlock(Items.PISTON), count = null) {
@@ -60,71 +83,56 @@ object BlockPlacer {
 			key("R", listOf(Items.REDSTONE))
 		}
 
+		// Kore 2.29 has no builder for 26.4's dispense_behavior: the three files are written raw.
+		pack.rawResource("item_modifier", "block_placer/tag", Ns.INTERACTIVE.id) {
+			"""{"type": "minecraft:set_components", "components": {"minecraft:dispense_behavior": $BEHAVIOR_JSON}}"""
+		}
+		pack.rawResource("item_modifier", "block_placer/strip", Ns.INTERACTIVE.id) {
+			"""{"type": "minecraft:set_components", "components": {"!minecraft:dispense_behavior": {}}}"""
+		}
+		pack.rawResource("advancement", STRIP_ADVANCEMENT_PATH, Ns.INTERACTIVE.id) {
+			"""{
+				"criteria": {"tagged": {"trigger": "minecraft:inventory_changed", "conditions": {
+					"items": [{"components": {"minecraft:dispense_behavior": $BEHAVIOR_JSON}}]
+				}}},
+				"rewards": {"function": "${stripPlayer.asId()}"}
+			}"""
+		}
+
 		pack.define(block.handlePlacement) {
 			placementGuard(block, checkExisting = false)
 			placeBlock(block)
-			setOnNew(block, "data.properties.cooldown", "$DEFAULT_COOLDOWN")
 			finishPlacement(block, removePlaceTag = false, withinBlock = false)
 		}
 		pack.define(block.goggles) { gogglesHeader(block, nameY = 1.0) }
-		pack.define(fire) { fire() }
-		pack.define(placeBlockFn) { placeFromMacro() }
+		pack.define(tagContents) { tagContents() }
+		pack.define(stripContents) {
+			for (slot in 0..8) raw("execute if items block ~ ~ ~ container.$slot $TAGGED run item modify block ~ ~ ~ container.$slot $STRIP_MODIFIER")
+		}
+		pack.define(stripPlayer) {
+			raw("advancement revoke @s only $STRIP_ADVANCEMENT")
+			for (slot in PLAYER_SLOTS) raw("execute if items entity @s $slot $TAGGED run item modify entity @s $slot $STRIP_MODIFIER")
+		}
 
+		// The dispenser drops its contents when it breaks: they leave without the tag.
 		val onBreak = pack.blockOnBreak(
 			block, drop = { dropItem(item) }, sound = STONE_BREAK_SOUND, cloud = true,
+			cleanup = {
+				raw("execute as @e[type=minecraft:item,distance=..1.5] if items entity @s contents $TAGGED run item modify entity @s contents $STRIP_MODIFIER")
+			},
 		)
 
-		pack.define(block.tick) {
-			breakCheck(block, Blocks.DISPENSER, onBreak)
-
-			// One placement per cooldown (a second by default) while held. This used to fire on
-			// every tick a signal was present, which emptied a stocked placer in under two seconds
-			// and made it impossible to use with anything but a single pulse.
-			raw("scoreboard players add ${block.markerSel()} ${Obj.COOLDOWN} 1")
-
-			// One gated call instead of five identical selector sweeps. See fire for why the reset
-			// has to happen before the block is placed. `#minecraft:air`, not `air`: cave air and
-			// void air are just as empty, and a placer facing into a cave used to place nothing.
-			executeRun("as ${block.markerSel()} at @s if block ~ ~ ~ dispenser[triggered=true] if block ^ ^ ^1 #minecraft:air if data block ~ ~ ~ Items[0]", fire)
-		}
+		// One pass: tagging a placer's own contents reads nothing a neighbour's break changes.
+		pack.blockTick(block, onBreak, BreakTest.NotBlock(Blocks.DISPENSER), tagContents)
 	}
 
 	/**
-	 * Place one block in front. As the marker, at the placer, already confirmed powered, with air
-	 * in front and something in the inventory.
-	 *
-	 * The cooldown is reset before anything is placed, for the same reason the Block Breaker
-	 * resets first: the old version placed the block and then re-tested `if block ^ ^ ^1 air`
-	 * before resetting. Placing a block makes that space not air, so the reset never ran, the
-	 * counter climbed for ever, and the placer emptied itself at one block per tick.
+	 * As the marker, at the placer: gives [BEHAVIOR] to every stack in it that has no dispense
+	 * behavior yet. One test for the whole inventory first, so a stocked placer costs one command
+	 * a tick. A stack with a dispense behavior of its own (another pack's) is left as it is.
 	 */
-	private fun Function.fire() {
-		readProperty("cooldown", default = DEFAULT_COOLDOWN, min = 1)
-		raw("execute unless score @s ${Obj.COOLDOWN} >= #prop ${Obj.TEMP} run return 0")
-		scoreboard.players.set(self(), Obj.COOLDOWN, 0)
-		raw("data modify storage ra:temp place_item set from block ~ ~ ~ Items[0]")
-		// Effects only for a block actually placed. A first stack that is no block (an item id
-		// setblock rejects) places nothing and loses nothing.
-		raw("scoreboard players set #placed ${Obj.TEMP} 0")
-		executeStoreRun("positioned ^ ^ ^1", "#placed", placeBlockFn, "with storage ra:temp place_item")
-		raw("execute if score #placed ${Obj.TEMP} matches 1.. run playsound minecraft:block.stone.place block ${soundListenersSel()} ^ ^ ^1 1 0.8")
-		raw("execute if score #placed ${Obj.TEMP} matches 1.. run particle minecraft:cloud ^ ^ ^1 0.2 0.2 0.2 0.02 5 normal ${particleViewersSel()}")
-	}
-
-	/**
-	 * Macro `{id, count}`: place the block here (the cell in front) and take one from the stack
-	 * behind. Named apart from core `placeBlock(block)`, the placement-handler step.
-	 */
-	private fun Function.placeFromMacro() {
-		// The stack shrinks only when setblock succeeded. It used to shrink whatever happened, so
-		// an item that is not a block (or a block setblock refused) was eaten one per cooldown.
-		raw("\$execute store success score #placed ${Obj.TEMP} run setblock ~ ~ ~ \$(id)")
-		raw("execute unless score #placed ${Obj.TEMP} matches 1.. run return 0")
-		// Decrement the item count by 1 at the dispenser (^ ^ ^-1 from here).
-		raw("\$scoreboard players set @s ${Obj.TEMP} \$(count)")
-		scoreboard.players.remove(self(), Obj.TEMP, 1)
-		raw("execute if score @s ${Obj.TEMP} matches 1.. positioned ^ ^ ^-1 store result block ~ ~ ~ Items[0].count int 1 run scoreboard players get @s ${Obj.TEMP}")
-		raw("execute if score @s ${Obj.TEMP} matches ..0 positioned ^ ^ ^-1 run data remove block ~ ~ ~ Items[0]")
-		returnValue(1)
+	private fun Function.tagContents() {
+		raw("execute unless items block ~ ~ ~ container.* $UNTAGGED run return 0")
+		for (slot in 0..8) raw("execute if items block ~ ~ ~ container.$slot $UNTAGGED run item modify block ~ ~ ~ container.$slot $TAG_MODIFIER")
 	}
 }

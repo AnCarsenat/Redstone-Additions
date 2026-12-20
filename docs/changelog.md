@@ -6,9 +6,28 @@ This page mirrors key datapack milestones from the main project changelog.
 
 ### Changed
 
+- **Minecraft 26.4** (#261). Redstone Additions now follows the latest Minecraft release only:
+  26.4 and 26.4.1 (data pack format 129). On 26.3, stay on v6.0.5.
+- **The Block Placer places blocks like a player** (#263). It is a dispenser that places its
+  blocks itself now (26.4's `dispense_behavior`): blocks face out of the placer (stairs, logs,
+  pistons, observers), keep their data, and play their own sound. Up to 6.0.5 every block was
+  placed in its default state with its data lost, so a full shulker box was placed empty and its
+  contents were gone. It places once per redstone pulse, like any dispenser; holding the power no
+  longer repeats. Stacks inside carry a mark that comes off in a player's inventory or when the
+  placer breaks; a hopper, Item Pipe or Item Mover pulling from a placer keeps it until a player picks the stack up.
+- **The Block Breaker breaks once per pulse** (#264), on the rising edge, like the Block Placer.
+  Use a clock for repeated breaks. A breaker powered during the update waits for the next pulse.
+
 ### Removed
 
+- **Block Breaker and Block Placer `cooldown`** (#263, #264), with their server-default rows on
+  the Interactive settings page. Existing blocks and worlds lose the value on update.
+
 ### For contributors
+
+- Kore 2.29.0-26.3 (library and plugin). Kore has no 26.4 build yet: the pack sets
+  `min_format` = `max_format` = 129 itself and turns Kore's `target-version` rule off; 26.4-only
+  files are written with `rawResource`.
 
 ## [v6.0.5] - 2026-12-11 - Performance pass
 
